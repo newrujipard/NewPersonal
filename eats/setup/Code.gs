@@ -12,10 +12,10 @@ const SHEET = 'ร้าน';
 const FOLDER_NAME = 'รูปร้านอาหาร (เว็บรวมร้าน)';
 const HEAD = ['id', 'ชื่อร้าน', 'ย่าน', 'ประเภท', 'วันที่ไป', 'ลิงก์แผนที่',
               'ดาวฟีม', 'รีวิวฟีม', 'ดาวนิว', 'รีวิวนิว', 'รูป', 'แก้ไขล่าสุด',
-              'สถานะ', 'ราคา', 'เมนูเด็ด'];
+              'สถานะ', 'ราคา', 'เมนูเด็ด', 'lat', 'lng', 'ที่อยู่'];
 const C = { id: 0, name: 1, area: 2, type: 3, date: 4, map: 5,
             feemStars: 6, feemReview: 7, newStars: 8, newReview: 9, photos: 10, updated: 11,
-            status: 12, price: 13, dish: 14 };
+            status: 12, price: 13, dish: 14, lat: 15, lng: 16, addr: 17 };
 
 /** กด Run ฟังก์ชันนี้ 1 ครั้งตอนติดตั้ง เพื่อสร้างชีต โฟลเดอร์รูป และขอสิทธิ์ */
 function setup() {
@@ -44,6 +44,8 @@ function doPost(e) {
     const who = a.who;
     if (b.action === 'login') return json_({ ok: true, who: who, created: !!a.created });
 
+    if (b.action === 'resolve') return json_({ ok: true, places: resolve_(b.q) });
+
     lock.waitLock(20000);
     const sh = sheet_();
 
@@ -64,6 +66,13 @@ function doPost(e) {
       const price = Math.max(0, Math.min(4, Math.round(Number(it.price) || 0)));
       sh.getRange(row, C.status + 1, 1, 3).setValues([[it.status === 'wish' ? 'wish' : 'been',
         price ? String(price) : '', clean_(it.dish, 200)]]);
+      const lat = Number(it.lat), lng = Number(it.lng);
+      const okGeo = it.lat !== '' && it.lat != null && isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+      if (okGeo || it.clearGeo) {
+        sh.getRange(row, C.lat + 1, 1, 3).setValues([okGeo
+          ? [String(Math.round(lat * 1e6) / 1e6), String(Math.round(lng * 1e6) / 1e6), clean_(it.addr, 300)]
+          : ['', '', '']]);
+      }
       touch_(sh, row);
     }
 
@@ -122,6 +131,78 @@ function doPost(e) {
   } finally {
     try { lock.releaseLock(); } catch (x) {}
   }
+}
+
+/* ---------- หาร้านจาก Google Maps ---------- */
+
+// รับลิงก์ Google Maps (ลิงก์แชร์แบบสั้นก็ได้) หรือชื่อร้าน แล้วคืนรายการสถานที่ให้เลือก
+function resolve_(q) {
+  q = String(q || '').trim().slice(0, 500);
+  if (!q) return [];
+  const link = (q.match(/https?:\/\/[^\s]+/) || [])[0];
+  if (link) {
+    if (!/^https:\/\/((maps\.app\.goo\.gl|goo\.gl)\/|(www\.|maps\.)?google\.[a-z.]+\/maps)/.test(link)) return [];
+    const full = expand_(link);
+    const dec = decodeURIComponent(full.replace(/\+/g, ' '));
+    let name = ((dec.match(/\/maps\/place\/([^\/@?]+)/) || [])[1] || '').trim();
+    if (!name) name = ((dec.match(/[?&](?:q|query)=([^&]+)/) || [])[1] || '').trim();
+    const c = dec.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || dec.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+              dec.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+    if (c) {
+      const lat = Number(c[1]), lng = Number(c[2]);
+      const rev = geo_().reverseGeocode(lat, lng);
+      const top = rev.results && rev.results[0];
+      if (/^-?\d+\.\d+,/.test(name)) name = '';
+      return [place_(name || (top ? top.formatted_address.split(' ')[0] : 'ร้านที่ปักหมุด'), lat, lng, top, link)];
+    }
+    if (name) return search_(name, link).slice(0, 1);
+    return [];
+  }
+  return search_(q, '');
+}
+
+function search_(name, link) {
+  const res = geo_().geocode(name);
+  return (res.results || []).slice(0, 5).map(function (g) {
+    const loc = g.geometry.location;
+    return place_(name, loc.lat, loc.lng, g, link ||
+      'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(name) +
+      (g.place_id ? '&query_place_id=' + g.place_id : ''));
+  });
+}
+
+function place_(name, lat, lng, g, map) {
+  const comps = (g && g.address_components) || [];
+  const pick = function (t) { for (const c of comps) if (c.types.indexOf(t) > -1) return c.long_name; return ''; };
+  const area = pick('sublocality_level_1') || pick('locality') || pick('administrative_area_level_2') || pick('administrative_area_level_1');
+  return {
+    name: String(name).slice(0, 100),
+    lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6,
+    address: g ? g.formatted_address : '',
+    area: area.replace(/^เขต\s*/, '').replace(/^อำเภอ\s*/, ''),
+    map: map || ('https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lng)
+  };
+}
+
+function geo_() { return Maps.newGeocoder().setRegion('th').setLanguage('th'); }
+
+function expand_(url) {
+  let u = url;
+  for (let i = 0; i < 6; i++) {
+    if (/\/maps\/place\/|[?&](q|query|ll)=/.test(u) && !/goo\.gl/.test(u)) break;
+    const r = UrlFetchApp.fetch(u, { followRedirects: false, muteHttpExceptions: true });
+    const h = r.getHeaders();
+    const loc = h.Location || h.location;
+    if (!loc) break;
+    u = /^https?:/.test(loc) ? loc : 'https://www.google.com' + loc;
+  }
+  return u;
+}
+
+/** ใช้ทดสอบในหน้า Apps Script: กด Run แล้วดูผลใน Execution log */
+function testResolve() {
+  Logger.log(JSON.stringify(resolve_('Sushi Masato Bangkok')));
+  Logger.log(JSON.stringify(resolve_('https://www.google.com/maps/place/Jay+Fai/@13.752,100.504,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d13.7523!4d100.5045')));
 }
 
 /* ---------- ตัวช่วย ---------- */
@@ -216,7 +297,10 @@ function list_() {
       photos: String(r[C.photos]).split(',').filter(String),
       status: r[C.status] === 'wish' ? 'wish' : 'been',
       price: Number(r[C.price]) || 0,
-      dish: String(r[C.dish] == null ? '' : r[C.dish])
+      dish: String(r[C.dish] == null ? '' : r[C.dish]),
+      lat: r[C.lat] === '' || r[C.lat] == null ? null : Number(r[C.lat]),
+      lng: r[C.lng] === '' || r[C.lng] == null ? null : Number(r[C.lng]),
+      address: String(r[C.addr] == null ? '' : r[C.addr])
     });
   }
   return out;
