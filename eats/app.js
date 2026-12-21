@@ -237,7 +237,8 @@ function fit(pts, anim = true) {
   pts = pts || Object.values(marks).map(m => m.getLatLng());
   if (!map || !pts.length) return;
   if (pts.length === 1) map.setView(pts[0], 15, {animate: anim && !calm});
-  else map.fitBounds(L.latLngBounds(pts), {padding: [60, 60], maxZoom: 16, animate: anim && !calm});
+  else { const pw = sheetMode() ? 0 : (document.body.classList.contains("panel-on") ? 432 : 0), sh = sheetMode() ? sheetH(sheetState) : 0;
+    map.fitBounds(L.latLngBounds(pts), {paddingTopLeft: [60, 130], paddingBottomRight: [60 + pw, 60 + sh], maxZoom: 16, animate: anim && !calm}); }
 }
 function hiPin(id) {
   document.querySelectorAll(".pin").forEach(p => p.classList.toggle("on", p.dataset.pid === id));
