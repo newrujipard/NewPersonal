@@ -59,10 +59,12 @@ label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
 .meta span+span::before{content:"·";margin-inline-end:7px}
 .th{width:92px;height:92px;border-radius:12px;overflow:hidden;position:relative;background:var(--pink-soft);flex:none}
 .th img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
-.tile{position:absolute;inset:0;display:grid;place-items:center;background:var(--tc,#f59ab8);color:#fff}
-.tile svg{width:46%;height:46%}
-.tile.wish{background:#fff;color:var(--pink);box-shadow:inset 0 0 0 2px var(--pink-mid)}
-.tile.wait{background:linear-gradient(135deg,#fff,#fdebf1);color:var(--pink-d);box-shadow:inset 0 0 0 2px var(--pink-mid)}
+.tile{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#fff 0 34%,color-mix(in srgb,var(--tc,#f59ab8) 22%,#fff) 70%)}
+.tile .fi{width:62%;height:62%;object-fit:contain;filter:drop-shadow(0 6px 8px #2a172022)}
+.tile.wish{background:radial-gradient(circle at 50% 42%,#fff 0 34%,#fdebf1 70%)}
+.tile.wait{background:radial-gradient(circle at 50% 42%,#fff 0 34%,#fbeef3 70%)}
+.seg .ti{width:22px;height:22px;margin-inline-end:6px;vertical-align:-5px}
+#fTypes button{display:inline-flex;align-items:center;padding:0 14px 0 10px}
 .empty{text-align:center;padding:36px 18px;background:var(--paper);border:1px dashed var(--pink-mid);border-radius:var(--r)}
 .empty svg{width:64px;height:64px;margin:0 auto 10px}
 .empty h2{font-size:20px;margin-bottom:6px}
@@ -164,18 +166,19 @@ label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
 .leaflet-control-attribution{font-size:10px;background:#ffffffcc!important}
 .leaflet-control-zoom{border:0!important;box-shadow:var(--sh)!important;border-radius:12px!important;overflow:hidden}
 .leaflet-control-zoom a{width:36px!important;height:36px!important;line-height:36px!important;color:var(--ink)!important}
-.pin{position:relative;width:44px;height:44px;transition:transform .2s;--c:var(--t3)}
-.pin .c{position:absolute;inset:0;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--c);box-shadow:0 6px 14px #2a172033,0 0 0 3px #fff}
-.pin .ic{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
-.pin .ic svg{width:22px;height:22px}
-.pin b{position:absolute;right:-9px;top:-9px;min-width:26px;height:22px;padding:0 5px;border-radius:999px;background:#fff;color:var(--c);font:700 12px/22px var(--f-n);text-align:center;box-shadow:0 2px 6px #0002}
+.pin{position:relative;width:52px;height:60px;transition:transform .2s;transform-origin:50% 100%;--c:var(--t3)}
+.pin .c{position:absolute;left:0;top:0;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--c),0 8px 18px #2a172040;display:grid;place-items:center}
+.pin::after{content:"";position:absolute;left:50%;bottom:0;width:14px;height:14px;background:var(--c);transform:translateX(-50%) rotate(45deg);border-radius:0 0 4px 0;z-index:-1}
+.pin .fi{width:36px;height:36px;object-fit:contain;pointer-events:none}
+.pin b{position:absolute;right:-10px;top:-8px;min-width:28px;height:22px;padding:0 6px;border-radius:999px;background:var(--c);color:#fff;font:700 12px/22px var(--f-n);text-align:center;box-shadow:0 0 0 2px #fff,0 2px 6px #0003}
+.pin b.im{background:#fff;min-width:24px;width:24px;height:24px;padding:2px;display:grid;place-items:center}
+.pin b.im img{width:18px;height:18px}
 .pin.t1{--c:var(--t1)}.pin.t2{--c:var(--t2)}.pin.t3{--c:var(--t3)}.pin.t4{--c:var(--t4)}
-.pin.wait .c,.pin.wish .c{background:#fff;box-shadow:0 6px 14px #2a172022,0 0 0 2.5px var(--pink)}
-.pin.wait .ic,.pin.wish .ic{color:var(--pink-d)}
-.pin.wait b{color:var(--pink-d);font-size:0;width:22px;min-width:22px;padding:0;display:grid;place-items:center}
-.pin.wait b svg{width:12px;height:12px}
-.pin.wish .c{box-shadow:0 6px 14px #2a172022,0 0 0 2px var(--pink),0 0 0 5px #fff}
-.pin.on{transform:scale(1.25) translateY(-4px)}
+.pin.wait{--c:#f3c6d5}
+.pin.wish{--c:#fff}
+.pin.wish .c{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--pink),0 8px 18px #2a172033}
+.pin.wish::after{background:var(--pink)}
+.pin.on{transform:scale(1.22)}
 .pin.pop{animation:drop .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes drop{from{transform:translateY(-40px) scale(.6);opacity:0}}
 .mtools{position:absolute;z-index:500;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;right:60px}
@@ -184,8 +187,9 @@ label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
 .legend{position:absolute;z-index:500;top:12px;left:12px;background:#fffffff2;border-radius:14px;box-shadow:var(--sh);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12.5px;max-width:calc(100% - 24px)}
 .legend b{font:600 12.5px var(--f-d);color:var(--ink)}
 .legend span{display:inline-flex;align-items:center;gap:5px;color:var(--muted);white-space:nowrap}
-.legend i{width:12px;height:12px;border-radius:50% 50% 50% 2px;transform:rotate(-45deg);background:var(--c);display:inline-block}
-.legend i.w{background:#fff;box-shadow:inset 0 0 0 2px var(--pink)}
+.legend i{width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px var(--c);display:inline-block}
+.legend i.w{box-shadow:inset 0 0 0 3px #f3c6d5}
+.legend i.h{box-shadow:inset 0 0 0 2px var(--pink),0 0 0 1.5px #fff,0 0 0 2.5px var(--pink)}
 @media(max-width:599px){.mtools{top:12px;bottom:auto;right:12px}.legend{top:auto;bottom:12px;right:56px}}
 .peek{position:absolute;z-index:600;left:12px;right:12px;bottom:66px;max-width:420px;background:var(--paper);border-radius:18px;box-shadow:0 16px 40px #2a172033;display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;cursor:pointer;animation:up .25s ease}
 .peek .th{width:84px;height:84px}
@@ -298,7 +302,7 @@ label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
       </div>
     </div>
     <div id="list" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
-    <div class="foot">คะแนนและรีวิวเป็นความเห็นส่วนตัวของฟีมกับนิว · แผนที่ © OpenFreeMap, OpenMapTiles, OpenStreetMap</div>
+    <div class="foot">คะแนนและรีวิวเป็นความเห็นส่วนตัวของฟีมกับนิว · แผนที่ © OpenFreeMap, OpenMapTiles, OpenStreetMap · ภาพอาหาร Fluent Emoji © Microsoft (MIT)</div>
   </aside>
 </section>
 
@@ -645,6 +649,6 @@ dialog[open]{animation:up .22s ease}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
-<script src="app.js?v=202612211241"></script>
+<script src="app.js?v=202612211253"></script>
 </body>
 </html>

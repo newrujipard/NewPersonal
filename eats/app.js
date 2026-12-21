@@ -3,7 +3,7 @@
 /* ============ ตั้งค่า ============ */
 const API = "https://script.google.com/macros/s/AKfycbzR3lsyg7umfVlKn6G4RGInyogRdmDBuzRBgamKD_GckINQCOJfsUXbSeDPs4ZVE1edpg/exec";
 const PEOPLE = { feem: "ฟีม", new: "นิว" };
-const TYPES = ["คาเฟ่","อาหารไทย","ญี่ปุ่น","เกาหลี","จีน","ชาบู ปิ้งย่าง","อิตาเลียน","ฝรั่ง สเต๊ก","ของหวาน","สตรีทฟู้ด","บาร์"];
+const TYPES = ["คาเฟ่","ชานม","เบเกอรี่","ของหวาน","ไอศกรีม","อาหารไทย","ญี่ปุ่น","เกาหลี","จีน","ชาบู ปิ้งย่าง","สเต๊ก","อิตาเลียน","เบอร์เกอร์","ไก่ทอด","สลัด สุขภาพ","ก๋วยเตี๋ยว ราเมน","บาร์"];
 const PRICE = ["", "฿", "฿฿", "฿฿฿", "฿฿฿฿"];
 const PRICE_MID = [0, 200, 500, 1100, 2000];
 const HOME = [13.7466, 100.5393];
@@ -40,21 +40,32 @@ const FOOD = {
   steak: '<path d="M4 11a8 5.5 0 0 1 16 0z"/><path d="M3 14h18"/><path d="M5 17h14a2 2 0 0 1-2 2.5H7A2 2 0 0 1 5 17z"/>',
   dish: '<path d="M7 3v7M5 3v4.5a2 2 0 0 0 4 0V3M7 10v11"/><path d="M17 21V3c-2.5 1.6-3.5 5.5-3 9h3"/>'
 };
+// ภาพอาหาร: Fluent Emoji 3D © Microsoft (MIT) อยู่ในโฟลเดอร์ food/
 const FOOD_KEYS = [
-  ["cafe", /คาเฟ่|กาแฟ|coffee|cafe|café|ชา(?!บู)|tea|matcha|มัทฉะ/i],
-  ["cake", /ของหวาน|เค้ก|เบเกอรี่|ขนม|bakery|dessert|cake|ไอศกรีม|ไอติม|gelato|ice ?cream|บิงซู|bingsu|pancake/i],
-  ["bar", /บาร์|bar|pub|beer|เบียร์|ไวน์|wine|cocktail|ค็อกเทล|izakaya|อิซากายะ/i],
-  ["hotpot", /ชาบู|สุกี้|หมูกระทะ|ปิ้งย่าง|บุฟเฟ่ต์|shabu|suki|bbq|ยากินิกุ|yakiniku|หม่าล่า|mala|hotpot/i],
-  ["jp", /ญี่ปุ่น|ซูชิ|sushi|โอมากาเสะ|omakase|ดงบุริ|ด้ง|donburi|tonkatsu|ทงคัตสึ|คัตสึ|katsu|japan|เทมปุระ|ยากิโทริ/i],
-  ["noodle", /ราเมน|ramen|ก๋วยเตี๋ยว|บะหมี่|noodle|สตรีทฟู้ด|street|อุด้ง|udon|โซบะ|soba|เฝอ|pho/i],
-  ["korea", /เกาหลี|korea|kimchi|กิมจิ|บิบิมบับ|ไก่ทอดเกาหลี/i],
-  ["chinese", /จีน|ติ่มซำ|dim ?sum|เป็ดย่าง|chinese|เสี่ยวหลง|ข้าวมันไก่/i],
+  ["bubbletea", /ชานม|ชาไข่มุก|ไข่มุก|bubble ?tea|boba|milk ?tea/i],
+  ["icecream", /ไอศกรีม|ไอติม|gelato|ice ?cream|soft ?serve|ซอฟต์เสิร์ฟ/i],
+  ["bakery", /เบเกอรี่|bakery|ครัวซองต์|croissant|ขนมปัง|bread|โดนัท|donut|ทาร์ต/i],
+  ["cake", /ของหวาน|เค้ก|ขนม|dessert|cake|บิงซู|bingsu|pancake|แพนเค้ก|วาฟเฟิล|waffle/i],
+  ["cafe", /คาเฟ่|กาแฟ|coffee|cafe|café|espresso|latte|ชา(?!บู)|tea|matcha|มัทฉะ/i],
+  ["beer", /เบียร์|beer|craft|คราฟต์|brewery|pub/i],
+  ["bar", /บาร์|bar|ไวน์|wine|cocktail|ค็อกเทล|izakaya|อิซากายะ|rooftop/i],
+  ["hotpot", /ชาบู|สุกี้|หมูกระทะ|ปิ้งย่าง|บุฟเฟ่ต์|shabu|suki|bbq|ยากินิกุ|yakiniku|หม่าล่า|mala|hotpot|จิ้มจุ่ม/i],
+  ["bento", /เบนโตะ|bento|ข้าวกล่อง|คัตสึ|katsu|ทงคัตสึ|ดงบุริ|donburi|ด้ง|teishoku|เทมปุระ|tempura|ยากิโทริ/i],
+  ["jp", /ญี่ปุ่น|ซูชิ|sushi|โอมากาเสะ|omakase|ซาชิมิ|sashimi|japan|โรล/i],
+  ["noodle", /ราเมน|ramen|ก๋วยเตี๋ยว|บะหมี่|noodle|อุด้ง|udon|โซบะ|soba|เฝอ|pho|เย็นตาโฟ|เกาเหลา/i],
+  ["korea", /เกาหลี|korea|kimchi|กิมจิ|บิบิมบับ|ต๊อกบกกี/i],
+  ["chicken", /ไก่ทอด|fried chicken|ไก่ย่าง|wings|ปีกไก่/i],
+  ["chinese", /จีน|ติ่มซำ|dim ?sum|เป็ดย่าง|chinese|เสี่ยวหลง|ข้าวมันไก่|เกี๊ยว/i],
   ["pizza", /อิตาเลียน|italian|พิซซ่า|pizza|พาสต้า|pasta|trattoria/i],
-  ["steak", /สเต๊ก|steak|เบอร์เกอร์|burger|ฝรั่ง|western|grill|brunch|บรันช์/i],
-  ["thai", /อาหารไทย|ไทย|thai|ส้มตำ|อีสาน|ต้มยำ|ข้าวแกง|แกง/i]
+  ["steak", /สเต๊ก|steak|เนื้อวากิว|wagyu|grill|ย่างเนื้อ/i],
+  ["burger", /เบอร์เกอร์|burger|ฝรั่ง|western|brunch|บรันช์|แซนด์วิช|sandwich/i],
+  ["salad", /สลัด|salad|สุขภาพ|healthy|vegan|วีแกน|มังสวิรัติ|poke|โพเคะ/i],
+  ["curry", /ข้าวแกง|แกง|curry|กะหรี่|ข้าวราด|อาหารตามสั่ง/i],
+  ["thai", /อาหารไทย|ไทย|thai|ส้มตำ|อีสาน|ต้มยำ|สตรีทฟู้ด|street/i]
 ];
-const foodKey = it => { const s = `${it.type || ""} ${it.name || ""} ${it.dish || ""}`; for (const [k, re] of FOOD_KEYS) if (re.test(s)) return k; return "dish"; };
-const foodIcon = it => I(FOOD[foodKey(it)]);
+const foodKey = it => { for (const s of [it.type || "", `${it.name || ""} ${it.dish || ""}`]) if (s.trim()) for (const [k, re] of FOOD_KEYS) if (re.test(s)) return k; return "dish"; };
+const foodSrc = k => `food/${k}.png`;
+const foodIcon = it => `<img class="fi" src="${foodSrc(foodKey(it))}" alt="" draggable="false">`;
 
 /* ---------- คะแนนและสี ---------- */
 const avg = it => it.revealed ? (it.feem.stars + it.new.stars) / 2 : 0;
@@ -70,7 +81,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 const hasGeo = it => it.lat != null && it.lng != null && it.lat !== "" && Number.isFinite(+it.lat) && Number.isFinite(+it.lng);
 const pUrl = (p, w) => p.startsWith("data:") ? p : /^[\w-]+$/.test(p) ? `https://lh3.googleusercontent.com/d/${p}=w${w}` : "";
 const pImg = (p, w, alt, lazy = true) => `<img src="${esc(pUrl(p, w))}" alt="${esc(alt)}" ${lazy ? 'loading="lazy"' : ""} decoding="async" data-fb="${p.startsWith("data:") ? "" : esc(p)}" data-w="${w}">`;
-const tile = it => { const t = tier(it); return `<div class="tile ${t === "wish" ? "wish" : t === "wait" ? "wait" : ""}" style="--tc:${tierColor(it)}">${t === "wish" ? HEART_O : foodIcon(it)}</div>`; };
+const tile = it => { const t = tier(it); return `<div class="tile ${t}" style="--tc:${tierColor(it)}">${foodIcon(it)}</div>`; };
 const thumb = (it, w = 300) => it.photos[0] ? pImg(it.photos[0], w, it.name) : tile(it);
 const metaHtml = (it, withDate = true) => [it.type, it.area, it.price ? PRICE[it.price] : "", withDate && it.status !== "wish" ? thDate(it.date) : ""].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
 const been = () => items.filter(i => i.status !== "wish");
@@ -194,10 +205,10 @@ function initMap() {
 }
 function pinHtml(it) {
   const t = tier(it);
-  return `<div class="pin ${t}" data-pid="${esc(it.id)}"><div class="c"></div><div class="ic">${t === "wish" ? HEART_O : foodIcon(it)}</div>${t === "wish" ? "" : t === "wait" ? `<b>${LOCK}</b>` : `<b>${f1(avg(it))}</b>`}</div>`;
+  return `<div class="pin ${t}" data-pid="${esc(it.id)}"><div class="c">${foodIcon(it)}</div>${t === "wish" ? `<b class="im"><img src="${foodSrc("wish")}" alt=""></b>` : t === "wait" ? `<b class="im"><img src="${foodSrc("lock")}" alt=""></b>` : `<b>${f1(avg(it))}</b>`}</div>`;
 }
 function legend() {
-  $("legend").innerHTML = tab === "wish" ? `<span><i class="w"></i>ร้านที่อยากไป</span>` :
+  $("legend").innerHTML = tab === "wish" ? `<span><i class="h"></i>ร้านที่อยากไป</span>` :
     `<b>ความอร่อย</b>${TIERS.map(t => `<span><i style="--c:${t[3]}"></i>${t[2]}${t[1] ? ` ${t[1]}+` : ""}</span>`).join("")}<span><i class="w"></i>รอเปิดดาว</span>`;
 }
 function drawMap(shown) {
@@ -206,7 +217,7 @@ function drawMap(shown) {
   const pts = [];
   for (const it of shown) {
     if (!hasGeo(it)) continue;
-    const m = L.marker([+it.lat, +it.lng], {icon: L.divIcon({className: "", html: pinHtml(it), iconSize: [44, 44], iconAnchor: [22, 50]}), title: it.name, riseOnHover: true});
+    const m = L.marker([+it.lat, +it.lng], {icon: L.divIcon({className: "", html: pinHtml(it), iconSize: [52, 60], iconAnchor: [26, 60]}), title: it.name, riseOnHover: true});
     m.on("click", e => { L.DomEvent.stopPropagation(e); select(it.id, true); });
     m.addTo(layer); marks[it.id] = m; pts.push([+it.lat, +it.lng]);
   }
@@ -514,7 +525,7 @@ async function uploadAll(id, files) {
 /* ---------- เพิ่ม / แก้ร้าน ---------- */
 let eId = null, eStatus = "been", ePrice = 0, eStars = 0, eFiles = [], eGeo = null, eMap = "", gList = [];
 function segSet(box, v) { for (const b of $(box).children) b.setAttribute("aria-pressed", String(b.dataset.v) === String(v)); }
-$("fTypes").innerHTML = TYPES.map(t => `<button type="button" data-v="${esc(t)}">${esc(t)}</button>`).join("");
+$("fTypes").innerHTML = TYPES.map(t => `<button type="button" data-v="${esc(t)}"><img class="ti" src="${foodSrc(foodKey({type: t}))}" alt="">${esc(t)}</button>`).join("");
 $("fPick").innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ดาว">★</button>`).join("");
 const paintE = () => { for (const b of $("fPick").children) b.style.setProperty("--f", Math.max(0, Math.min(1, eStars - (b.dataset.n - 1)))); };
 const paintThumbs = () => { $("fThumbs").innerHTML = eFiles.map((f, i) => `<div><img src="${f.u}" alt=""><button type="button" data-i="${i}" aria-label="เอารูปออก">×</button></div>`).join("") + `<label class="addph">+ เพิ่มรูป<input type="file" id="fFile" accept="image/*" multiple hidden></label>`; $("fFile").onchange = e => { for (const f of e.target.files) eFiles.push({f, u: URL.createObjectURL(f)}); paintThumbs(); }; };
@@ -939,7 +950,7 @@ async function shareCard(it, btn) {
   c.save(); rr(c, 60, 60, 960, 600, 48); c.rect(60, 400, 960, 260); c.clip();
   const im = it.photos[0] ? await loadImg(pUrl(it.photos[0], 1200)) : null;
   if (im) cover(c, im, 60, 60, 960, 600);
-  else { c.fillStyle = it.revealed ? tierColor(it) : "#f59ab8"; c.fillRect(60, 60, 960, 600); const ic = await svgImg(I(FOOD[foodKey(it)]), "#ffffff"); if (ic) c.drawImage(ic, 390, 210, 300, 300); }
+  else { const g2 = c.createLinearGradient(60, 60, 1020, 660); g2.addColorStop(0, "#fff1f5"); g2.addColorStop(1, "#ffd3e1"); c.fillStyle = g2; c.fillRect(60, 60, 960, 600); const ic = await loadImg(foodSrc(foodKey(it))); if (ic) c.drawImage(ic, 380, 200, 320, 320); }
   c.restore();
   if (it.revealed) { rr(c, 100, 100, 210, 84, 42); c.fillStyle = "#fff"; c.fill(); c.fillStyle = "#c02c60"; c.font = `700 46px ${FD}`; c.textAlign = "center"; c.fillText("★ " + f1(avg(it)), 205, 159); }
   c.textAlign = "left"; c.fillStyle = "#2a1720"; c.font = `700 64px ${FD}`;
