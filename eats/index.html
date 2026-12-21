@@ -87,6 +87,7 @@ label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
 }
 .nomap{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:20px}
 .leaflet-container{font-family:var(--f-b);background:#f2e9ec}
+.leaflet-tile-pane{filter:saturate(.7) brightness(1.04)}
 .leaflet-control-attribution{font-size:10px;background:#ffffffcc!important}
 .leaflet-control-zoom{border:0!important;box-shadow:var(--sh)!important;border-radius:12px!important;overflow:hidden}
 .leaflet-control-zoom a{width:36px!important;height:36px!important;line-height:36px!important;color:var(--ink)!important}
@@ -221,7 +222,7 @@ label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
     </div>
   </div>
   <div id="list" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
-  <div class="foot">คะแนนและรีวิวเป็นความเห็นส่วนตัวของฟีมกับนิว · แผนที่ © OpenStreetMap, CARTO</div>
+  <div class="foot">คะแนนและรีวิวเป็นความเห็นส่วนตัวของฟีมกับนิว · แผนที่ © OpenStreetMap</div>
 </aside>
 </div>
 <button class="btn fab" id="fab" hidden>+ เพิ่มร้าน</button>
@@ -454,7 +455,7 @@ function initMap() {
   if (!window.L) { $("noMap").hidden = false; $("mtools").hidden = true; return; }
   map = L.map("map", {zoomControl: false}).setView(HOME, 12);
   L.control.zoom({position: "bottomright"}).addTo(map);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {maxZoom: 19, subdomains: "abcd", attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
   layer = L.layerGroup().addTo(map);
   map.on("click", () => select(null));
 }
