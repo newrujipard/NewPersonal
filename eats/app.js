@@ -166,28 +166,23 @@ function place(it) {
 const OSM_ATTR = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 function osm(m) { return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: OSM_ATTR}).addTo(m); }
 // แผนที่โทนสว่างของ OpenFreeMap (ฟรี ไม่ต้องใช้ key) ป้ายชื่อเป็นภาษาไทย ถ้าโหลดไม่ได้จะใช้ OpenStreetMap แทน
-function baseMap(m) {
-  if (!L.maplibreGL || !window.maplibregl) return osm(m);
-  let ok = false, fell = false, gl;
-  const fallback = () => { if (ok || fell) return; fell = true; try { m.removeLayer(gl); } catch (e) {} osm(m); };
-  try { gl = L.maplibreGL({style: "https://tiles.openfreemap.org/styles/positron", attribution: '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> ' + OSM_ATTR}).addTo(m); } catch (e) { return osm(m); }
-  const mg = gl.getMaplibreMap();
-  mg.on("error", e => { if (!ok && /style|Failed to fetch|404|403/i.test(String(e?.error?.message || e?.error || ""))) fallback(); });
-  mg.on("load", () => {
-    ok = true;
-    const style = mg.getStyle();
-    for (const ly of style.layers) {
-      try {
-        if (ly.type === "symbol" && ly.layout && ly.layout["text-field"]) mg.setLayoutProperty(ly.id, "text-field", ["coalesce", ["get", "name:th"], ["get", "name"], ["get", "name_en"]]);
-        if (ly.type === "background") mg.setPaintProperty(ly.id, "background-color", "#faf7f8");
-        if (ly.id === "water" || ly.id.startsWith("water")) { if (ly.type === "fill") mg.setPaintProperty(ly.id, "fill-color", "#dfe9f1"); }
-      } catch (e) {}
+const GL_ATTR = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> ' + OSM_ATTR;
+let glStyle = null;
+function getStyle() {
+  if (!glStyle) glStyle = fetch("https://tiles.openfreemap.org/styles/positron").then(r => { if (!r.ok) throw new Error("style"); return r.json(); }).then(st => {
+    for (const ly of st.layers) {
+      if (ly.type === "symbol" && ly.layout && ly.layout["text-field"]) ly.layout["text-field"] = ["coalesce", ["get", "name:th"], ["get", "name:nonlatin"], ["get", "name"], ["get", "name_en"]];
+      if (ly.type === "background") ly.paint = {...ly.paint, "background-color": "#faf7f8"};
+      if (ly.type === "fill" && /^water/.test(ly.id)) ly.paint = {...ly.paint, "fill-color": "#dde8f0"};
     }
+    return st;
   });
-  setTimeout(() => { if (!ok) fallback(); }, 9000);
-  return gl;
+  return glStyle;
 }
-let map = null, layer = null, line = null, marks = {}, fitted = false, popId = null;
+function baseMap(m) {
+  if (!L.maplibreGL || !window.maplibregl) { osm(m); return; }
+  getStyle().then(st => { try { L.maplibreGL({style: st, attribution: GL_ATTR}).addTo(m); } catch (e) { osm(m); } }).catch(() => osm(m));
+}
 function initMap() {
   if (!window.L) { $("noMap").hidden = false; $("mtools").hidden = true; $("legend").hidden = true; return; }
   map = L.map("map", {zoomControl: false}).setView(HOME, 12);
