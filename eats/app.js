@@ -183,6 +183,7 @@ function baseMap(m) {
   if (!L.maplibreGL || !window.maplibregl) { osm(m); return; }
   getStyle().then(st => { try { L.maplibreGL({style: st, attribution: GL_ATTR}).addTo(m); } catch (e) { osm(m); } }).catch(() => osm(m));
 }
+let map = null, layer = null, line = null, marks = {}, fitted = false, popId = null;
 function initMap() {
   if (!window.L) { $("noMap").hidden = false; $("mtools").hidden = true; $("legend").hidden = true; return; }
   map = L.map("map", {zoomControl: false}).setView(HOME, 12);
