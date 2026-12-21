@@ -65,7 +65,7 @@ label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px;color:var(-
 #demo{background:var(--ink);color:#fff;font-size:14px;padding:10px 0}
 #demo b{color:#ffb3c9}
 </style>
-<div id="demo" hidden><div class="wrap">หน้านี้กำลังแสดง<b>ข้อมูลตัวอย่าง</b> เพราะยังไม่ได้เชื่อม Google Sheet ลองเข้าสู่ระบบด้วยรหัส 1111 (ฟีม) หรือ 2222 (นิว) ได้ ข้อมูลที่ลองใส่จะหายเมื่อรีเฟรช</div></div>
+<div id="demo" hidden><div class="wrap">หน้านี้กำลังแสดง<b>ข้อมูลตัวอย่าง</b> เพราะยังไม่ได้เชื่อม Google Sheet ลองเข้าสู่ระบบเป็นฟีม (รหัส 1111) หรือนิว (รหัส 2222) ได้ ข้อมูลที่ลองใส่จะหายเมื่อรีเฟรช</div></div>
 <section class="hero"><div class="wrap">
   <h1 id="title">ร้านที่เราไป</h1>
   <p id="sub">รวมร้านอาหารและคาเฟ่ที่ฟีมกับนิวไปมาแล้ว ให้ดาวกันคนละเสียง รีวิวตามจริง</p>
@@ -153,9 +153,11 @@ dialog.sm{width:min(400px,calc(100% - 20px))}
 <dialog id="pinDlg" class="sm"><button class="x" data-close aria-label="ปิด">×</button>
   <form class="dp" id="pinForm">
     <h2 style="font-size:28px">เข้าสู่ระบบ</h2>
-    <p class="hint">สำหรับเจ้าของเว็บ ใส่รหัสของตัวเองเพื่อให้ดาว เขียนรีวิว และเพิ่มรูป</p>
-    <label for="pin">รหัส</label>
+    <p class="hint">สำหรับเจ้าของเว็บ เลือกชื่อแล้วใส่รหัสของตัวเองเพื่อให้ดาว เขียนรีวิว และเพิ่มรูป</p>
+    <div class="chips" id="whoPick" role="radiogroup" aria-label="คุณคือใคร" style="padding-top:4px"></div>
+    <label for="pin" id="pinLbl">รหัส</label>
     <input id="pin" type="password" inputmode="numeric" autocomplete="off" required>
+    <div id="pin2Box" hidden><label for="pin2">ใส่รหัสใหม่อีกครั้ง</label><input id="pin2" type="password" inputmode="numeric" autocomplete="off"></div>
     <p class="hint" id="pinErr" style="color:var(--rose-d);min-height:20px"></p>
     <button class="btn" style="width:100%">เข้าสู่ระบบ</button>
   </form>
@@ -193,8 +195,8 @@ const TYPES = ["คาเฟ่","อาหารไทย","อาหารญ�
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const demo = !API;
-let items = [], me = null, pin = "", q = "", type = "", sort = "new", openId = null, draft = null, busy = false;
-try { pin = localStorage.getItem("eats_pin") || ""; } catch (e) {}
+let items = [], me = null, pin = "", pinWho = "feem", pinSet = {feem: true, new: true}, q = "", type = "", sort = "new", openId = null, draft = null, busy = false;
+try { pin = localStorage.getItem("eats_pin") || ""; pinWho = localStorage.getItem("eats_who") || "feem"; } catch (e) {}
 
 $("brand").textContent = $("title").textContent = document.title = SITE.name;
 $("sub").textContent = SITE.sub;
@@ -208,9 +210,9 @@ const SAMPLE = [
   {id:"s3",name:"หมูกระทะตัวอย่าง",area:"ลาดพร้าว",type:"ชาบู ปิ้งย่าง",date:"2026-11-08",map:"",feem:{stars:4.5,review:"น้ำจิ้มเด็ด"},new:{stars:5,review:"คุ้มสุดในย่านนี้ หมูหมักนุ่ม"},photos:[]},
   {id:"s4",name:"พาสต้าตัวอย่าง",area:"สาทร",type:"อิตาเลียน",date:"2026-10-19",map:"",feem:{stars:3.5,review:""},new:{stars:0,review:""},photos:[]}
 ];
-const DEMO_PIN = { "1111": "feem", "2222": "new" };
+const DEMO_PIN = { feem: "1111", new: "2222" };
 function demoApi(action, p) {
-  const who = DEMO_PIN[pin];
+  const who = DEMO_PIN[pinWho] === pin ? pinWho : null;
   if (!who) throw new Error("pin");
   const it = items.find(x => x.id === p.id);
   if (action === "save") {
@@ -227,12 +229,12 @@ function demoApi(action, p) {
 /* ---------- ติดต่อ Apps Script ---------- */
 async function api(action, payload = {}) {
   if (demo) return demoApi(action, payload);
-  const r = await fetch(API, {method: "POST", body: JSON.stringify({action, pin, ...payload})});
+  const r = await fetch(API, {method: "POST", body: JSON.stringify({action, pin, who: pinWho, ...payload})});
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || "error");
   return j;
 }
-const ERR = {pin: "รหัสไม่ถูกต้อง", locked: "ใส่รหัสผิดหลายครั้ง กรุณารอ 10 นาทีแล้วลองใหม่", notfound: "ไม่พบร้านนี้แล้ว ลองรีเฟรชหน้า", toomany: "ร้านนี้มีรูปครบ 30 รูปแล้ว", noname: "กรุณาใส่ชื่อร้าน"};
+const ERR = {pin: "รหัสไม่ถูกต้อง", pinshort: "รหัสต้องเป็นตัวเลข 4–12 หลัก", locked: "ใส่รหัสผิดหลายครั้ง กรุณารอ 10 นาทีแล้วลองใหม่", notfound: "ไม่พบร้านนี้แล้ว ลองรีเฟรชหน้า", toomany: "ร้านนี้มีรูปครบ 30 รูปแล้ว", noname: "กรุณาใส่ชื่อร้าน"};
 const msg = e => ERR[e.message] || "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง";
 let toastT;
 function toast(t, keep) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toastT); if (!keep) toastT = setTimeout(() => el.hidden = true, 2800); }
@@ -362,12 +364,30 @@ $("editForm").onsubmit = async e => {
 
 /* ---------- เข้าสู่ระบบ ---------- */
 function logout() { me = null; pin = ""; draft = null; try { localStorage.removeItem("eats_pin"); } catch (e) {} render(); }
-$("loginBtn").onclick = () => { if (me) { logout(); toast("ออกจากระบบแล้ว"); } else { $("pin").value = ""; $("pinErr").textContent = ""; $("pinDlg").showModal(); } };
+function paintWho() {
+  $("whoPick").innerHTML = Object.keys(PEOPLE).map(k => `<button type="button" role="radio" data-k="${k}" aria-pressed="${k === pinWho}" aria-checked="${k === pinWho}">${esc(PEOPLE[k])}</button>`).join("");
+  const fresh = !pinSet[pinWho];
+  $("pinLbl").textContent = fresh ? `ตั้งรหัสของ${PEOPLE[pinWho]} (ตัวเลข 4–12 หลัก)` : "รหัส";
+  $("pin2Box").hidden = !fresh;
+  $("pinErr").textContent = fresh ? `${PEOPLE[pinWho]}ยังไม่มีรหัส ตั้งได้เลย ครั้งต่อไปใช้รหัสนี้เข้าสู่ระบบ` : "";
+  $("pinErr").style.color = fresh ? "var(--soft)" : "";
+}
+$("whoPick").onclick = e => { const b = e.target.closest("button"); if (b) { pinWho = b.dataset.k; paintWho(); } };
+$("loginBtn").onclick = () => { if (me) { logout(); toast("ออกจากระบบแล้ว"); } else { $("pin").value = ""; $("pin2").value = ""; paintWho(); $("pinDlg").showModal(); } };
 $("pinForm").onsubmit = async e => {
   e.preventDefault();
-  pin = $("pin").value.trim();
-  try { const r = await api("login"); me = r.who; try { localStorage.setItem("eats_pin", pin); } catch (x) {} $("pinDlg").close(); render(); toast("สวัสดี " + PEOPLE[me]); }
-  catch (err) { pin = ""; $("pinErr").textContent = ERR[err.message] || "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง"; }
+  const v = $("pin").value.trim();
+  const err = t => { $("pinErr").style.color = ""; $("pinErr").textContent = t; };
+  if (!pinSet[pinWho]) {
+    if (!/^\d{4,12}$/.test(v)) return err(ERR.pinshort);
+    if (v !== $("pin2").value.trim()) return err("รหัสสองช่องไม่ตรงกัน");
+  }
+  pin = v;
+  try {
+    const r = await api("login"); me = r.who; pinSet[me] = true;
+    try { localStorage.setItem("eats_pin", pin); localStorage.setItem("eats_who", me); } catch (x) {}
+    $("pinDlg").close(); render(); toast(r.created ? `ตั้งรหัสของ${PEOPLE[me]}แล้ว` : "สวัสดี " + PEOPLE[me]);
+  } catch (x) { pin = ""; err(ERR[x.message] || "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง"); }
 };
 $("addBtn").onclick = () => openEdit(null);
 
@@ -386,7 +406,7 @@ async function start() {
   try {
     const j = await (await fetch(API)).json();
     if (!j.ok) throw new Error(j.error);
-    items = j.items; render();
+    items = j.items; if (j.pinSet) pinSet = j.pinSet; render();
   } catch (e) { $("grid").innerHTML = '<div class="empty"><h2>โหลดข้อมูลไม่ได้</h2><p>ตรวจอินเทอร์เน็ตแล้วรีเฟรชอีกครั้ง</p></div>'; return; }
   if (pin) { try { me = (await api("login")).who; render(); } catch (e) { logout(); } }
 }

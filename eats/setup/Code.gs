@@ -1,14 +1,12 @@
 /**
  * เว็บรวมร้านของฟีมกับนิว — ฝั่งเก็บข้อมูล (Google Apps Script)
- * วางไฟล์นี้ใน ส่วนขยาย > Apps Script ของ Google Sheet ที่จะใช้เก็บข้อมูล
+ * โปรเจกต์ Apps Script แบบแยก: ตอนรัน setup ครั้งแรกจะสร้าง Google Sheet เก็บข้อมูลให้เอง
  */
 
-// ===== 1) เปลี่ยนรหัสตรงนี้ก่อนใช้งาน (แนะนำ 6 หลัก และห้ามซ้ำกัน) =====
-const PINS = {
-  feem: 'เปลี่ยนรหัสฟีม', // รหัสของฟีม
-  new:  'เปลี่ยนรหัสนิว'  // รหัสของนิว
-};
-// =====================================================================
+// รหัสของฟีมและนิวไม่ได้อยู่ในไฟล์นี้: แต่ละคนตั้งเองในหน้าเว็บตอนเข้าสู่ระบบครั้งแรก
+// ระบบเก็บไว้เป็นค่าแฮชใน Script Properties (ไม่มีใครอ่านรหัสจริงได้)
+// ลืมรหัส: ลบ property ชื่อ PIN_feem หรือ PIN_new ใน การตั้งค่าโปรเจกต์ แล้วตั้งใหม่ในหน้าเว็บ
+const PEOPLE = ['feem', 'new'];
 
 const SHEET = 'ร้าน';
 const FOLDER_NAME = 'รูปร้านอาหาร (เว็บรวมร้าน)';
@@ -19,13 +17,17 @@ const C = { id: 0, name: 1, area: 2, type: 3, date: 4, map: 5,
 
 /** กด Run ฟังก์ชันนี้ 1 ครั้งตอนติดตั้ง เพื่อสร้างชีต โฟลเดอร์รูป และขอสิทธิ์ */
 function setup() {
-  sheet_();
+  const sh = sheet_();
   folder_();
+  Logger.log('ชีตข้อมูล: ' + sh.getParent().getUrl());
 }
 
 function doGet() {
   try {
-    return json_({ ok: true, items: list_() });
+    const p = PropertiesService.getScriptProperties();
+    const pinSet = {};
+    PEOPLE.forEach(function (k) { pinSet[k] = !!p.getProperty('PIN_' + k); });
+    return json_({ ok: true, items: list_(), pinSet: pinSet });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   }
@@ -35,10 +37,10 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     const b = JSON.parse(e.postData.contents);
-    const a = auth_(b.pin);
+    const a = auth_(b.who, b.pin);
     if (!a.who) return json_({ ok: false, error: a.error });
     const who = a.who;
-    if (b.action === 'login') return json_({ ok: true, who: who });
+    if (b.action === 'login') return json_({ ok: true, who: who, created: !!a.created });
 
     lock.waitLock(20000);
     const sh = sheet_();
@@ -119,22 +121,53 @@ function doPost(e) {
 
 /* ---------- ตัวช่วย ---------- */
 
-// เช็กรหัส และล็อก 10 นาทีถ้าใส่ผิดเกิน 8 ครั้ง (กันคนไล่เดารหัส)
-function auth_(pin) {
+// เช็กรหัส ถ้าคนนั้นยังไม่เคยตั้งรหัส จะตั้งให้ตอนนี้
+// ใส่ผิดเกิน 8 ครั้ง ล็อก 10 นาที (กันคนไล่เดารหัส)
+function auth_(who, pin) {
+  who = String(who || '');
+  pin = String(pin || '');
+  if (PEOPLE.indexOf(who) < 0) return { error: 'pin' };
   const cache = CacheService.getScriptCache();
   const fails = Number(cache.get('fails') || 0);
   if (fails >= 8) return { error: 'locked' };
-  pin = String(pin || '');
-  for (const k in PINS) if (pin && PINS[k] === pin) return { who: k };
+  const p = PropertiesService.getScriptProperties();
+  let salt = p.getProperty('SALT');
+  if (!salt) { salt = Utilities.getUuid(); p.setProperty('SALT', salt); }
+  const h = hash_(salt + who + pin);
+  const saved = p.getProperty('PIN_' + who);
+  if (!saved) {
+    if (!/^\d{4,12}$/.test(pin)) return { error: 'pinshort' };
+    const lock = LockService.getScriptLock();
+    lock.waitLock(10000);
+    try {
+      if (p.getProperty('PIN_' + who)) return { error: 'pin' };
+      p.setProperty('PIN_' + who, h);
+    } finally { lock.releaseLock(); }
+    return { who: who, created: true };
+  }
+  if (saved === h) return { who: who };
   cache.put('fails', String(fails + 1), 600);
   return { error: 'pin' };
 }
 
+function hash_(s) {
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8));
+}
+
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const props = PropertiesService.getScriptProperties();
+  let ss = null;
+  const sid = props.getProperty('SHEET_ID');
+  if (sid) { try { ss = SpreadsheetApp.openById(sid); } catch (x) {} }
+  if (!ss) {
+    ss = SpreadsheetApp.create('ร้านที่เราไป (ข้อมูลเว็บ)');
+    props.setProperty('SHEET_ID', ss.getId());
+  }
   let sh = ss.getSheetByName(SHEET);
   if (!sh) {
+    const first = ss.getSheets()[0];
     sh = ss.insertSheet(SHEET);
+    if (first && first.getLastRow() === 0) ss.deleteSheet(first);
     sh.getRange(1, 1, sh.getMaxRows(), HEAD.length).setNumberFormat('@');
     sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#ffe4ec');
     sh.setFrozenRows(1);
