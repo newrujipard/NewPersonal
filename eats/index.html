@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ร้านที่เราไป</title>
+<meta name="description" content="รวมร้านอาหารและคาเฟ่ที่ไปมาแล้ว พร้อมดาวและรีวิว">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Trirong:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--blush:#ffeef3;--pink:#ffd6e2;--line:#f6dde5;--rose:#e23d74;--rose-d:#b9265a;--ink:#2c1a22;--soft:#8b6b78;--sh:0 10px 30px #b9265a1a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Trirong,"IBM Plex Sans Thai",serif;line-height:1.15;margin:0}
+img{max-width:100%;display:block}
+[hidden]{display:none!important}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,4vw)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.btn{min-height:44px;padding:0 20px;border-radius:999px;background:var(--rose);color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:background .2s}
+.btn:hover{background:var(--rose-d)}
+.btn.line{background:#fff;color:var(--rose-d);box-shadow:inset 0 0 0 1.5px var(--pink)}
+.btn.line:hover{background:var(--blush)}
+.btn.sm{min-height:44px;padding:0 14px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:16px}
+textarea{resize:vertical;min-height:96px}
+label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px;color:var(--soft)}
+.stars{display:inline-block;position:relative;font-size:var(--s,16px);line-height:1;letter-spacing:1px;white-space:nowrap;font-family:Arial,sans-serif}
+.stars::before{content:"★★★★★";color:var(--pink)}
+.stars::after{content:"★★★★★";position:absolute;inset:0 auto 0 0;width:calc(var(--v)/5*100%);overflow:hidden;color:var(--rose)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:#ffffffee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:64px}
+.brand{font:700 20px Trirong,serif;margin-inline-end:auto;display:flex;align-items:center;gap:10px}
+.brand svg{width:30px;height:30px;flex:none}
+#who{font-size:14px;color:var(--soft)}
+</style>
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffd6e2"/><circle cx="16" cy="16" r="9.5" fill="#fff"/><circle cx="16" cy="16" r="5.5" fill="#e23d74"/></svg>
+    <span id="brand">ร้านที่เราไป</span>
+  </div>
+  <span id="who"></span>
+  <button class="btn sm" id="addBtn" hidden>+ เพิ่มร้าน</button>
+  <button class="btn sm line" id="loginBtn">เข้าสู่ระบบ</button>
+</div></header>
+
+<style>
+.hero{background:linear-gradient(160deg,#ffeef3,#ffdbe6);padding-block:clamp(32px,6vw,64px)}
+.hero h1{font-size:clamp(34px,6vw,52px)}
+.hero p{margin:12px 0 0;color:var(--soft);max-width:34em}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px;max-width:560px}
+.stat{background:#fff;border-radius:20px;padding:16px;box-shadow:var(--sh)}
+.stat b{display:block;font:700 clamp(26px,5vw,36px)/1 Trirong,serif;color:var(--rose-d)}
+.stat span{font-size:13px;color:var(--soft)}
+#demo{background:var(--ink);color:#fff;font-size:14px;padding:10px 0}
+#demo b{color:#ffb3c9}
+</style>
+<div id="demo" hidden><div class="wrap">หน้านี้กำลังแสดง<b>ข้อมูลตัวอย่าง</b> เพราะยังไม่ได้เชื่อม Google Sheet ลองเข้าสู่ระบบด้วยรหัส 1111 (ฟีม) หรือ 2222 (นิว) ได้ ข้อมูลที่ลองใส่จะหายเมื่อรีเฟรช</div></div>
+<section class="hero"><div class="wrap">
+  <h1 id="title">ร้านที่เราไป</h1>
+  <p id="sub">รวมร้านอาหารและคาเฟ่ที่ฟีมกับนิวไปมาแล้ว ให้ดาวกันคนละเสียง รีวิวตามจริง</p>
+  <div class="stats">
+    <div class="stat"><b id="stN">–</b><span>ร้านทั้งหมด</span></div>
+    <div class="stat"><b id="stF">–</b><span>ฟีมให้เฉลี่ย</span></div>
+    <div class="stat"><b id="stW">–</b><span>นิวให้เฉลี่ย</span></div>
+  </div>
+</div></section>
+
+<style>
+.tools{padding-block:22px 6px}
+.tools .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
+.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;background:var(--blush);color:var(--rose-d);font-weight:500;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--rose);color:#fff}
+@media(max-width:480px){.tools .r{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="tools"><div class="wrap">
+  <div class="r">
+    <input id="q" type="search" placeholder="ค้นหาชื่อร้าน ย่าน หรือประเภท" aria-label="ค้นหา">
+    <select id="sort" aria-label="เรียงตาม">
+      <option value="new">ไปล่าสุดก่อน</option>
+      <option value="avg">คะแนนรวมสูงสุด</option>
+      <option value="feem">ฟีมให้สูงสุด</option>
+      <option value="new_">นิวให้สูงสุด</option>
+      <option value="name">ตามชื่อร้าน</option>
+    </select>
+  </div>
+  <div class="chips" id="chips"></div>
+</div></section>
+
+<style>
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px;padding-block:14px 64px}
+.card{background:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line);cursor:pointer;text-align:start;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-3px);box-shadow:0 16px 40px #b9265a2b}
+.cover{aspect-ratio:4/3;position:relative;background:var(--blush)}
+.cover img{width:100%;height:100%;object-fit:cover}
+.ph{width:100%;height:100%}
+.badge{position:absolute;left:12px;bottom:12px;background:#fff;border-radius:999px;padding:5px 12px;font-weight:600;display:flex;gap:6px;align-items:center;box-shadow:0 4px 14px #0002}
+.badge i{color:var(--rose);font-style:normal;font-family:Arial,sans-serif}
+.cnt{position:absolute;right:12px;bottom:12px;background:#2c1a22cc;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px}
+.cb{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cb h3{font-size:22px}
+.meta{font-size:14px;color:var(--soft);margin:0}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:auto;padding-top:12px;border-top:1px dashed var(--line)}
+.duo div{font-size:14px}.duo b{display:block;font-weight:500;color:var(--soft);font-size:13px}
+.none{color:#c9a9b5;font-size:13px}
+.empty{grid-column:1/-1;text-align:center;padding:56px 16px;background:var(--blush);border-radius:24px;color:var(--soft)}
+.empty h2{font-size:26px;color:var(--ink);margin-bottom:8px}
+footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:13px;color:var(--soft);text-align:center}
+</style>
+<main class="wrap"><div id="grid"><div class="empty"><h2>กำลังโหลดร้าน…</h2></div></div></main>
+<footer><div class="wrap" id="foot">คะแนนและรีวิวทั้งหมดเป็นความเห็นส่วนตัว</div></footer>
+
+<style>
+dialog{border:0;padding:0;border-radius:26px;width:min(720px,calc(100% - 20px));max-height:92dvh;color:var(--ink);background:#fff;box-shadow:0 30px 80px #2c1a2255}
+dialog::backdrop{background:#2c1a2288}
+dialog.sm{width:min(400px,calc(100% - 20px))}
+.dp{padding:22px clamp(18px,4vw,30px) 26px}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0002;font-size:22px;line-height:1;z-index:2}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:var(--blush);scrollbar-width:none}
+.gal figure{flex:none;width:100%;margin:0;scroll-snap-align:center;aspect-ratio:4/3;position:relative}
+.gal img{width:100%;height:100%;object-fit:cover}
+.gal .del{position:absolute;right:12px;bottom:12px;background:#fff;border-radius:999px;min-height:44px;padding:0 14px;font-size:14px;font-weight:600;color:var(--rose-d)}
+.gn{text-align:center;font-size:13px;color:var(--soft);padding:8px 0 0}
+.dh h2{font-size:clamp(28px,5vw,36px)}
+.dh .avg{display:flex;align-items:center;gap:10px;margin-top:10px}
+.dh .avg b{font:700 28px/1 Trirong,serif;color:var(--rose-d)}
+.rv{background:var(--blush);border-radius:20px;padding:16px 18px;margin-top:14px}
+.rv.mine{background:#fff;box-shadow:inset 0 0 0 2px var(--pink)}
+.rvh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rvh b{font:700 20px Trirong,serif;margin-inline-end:auto}
+.rv p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.pick{display:flex}
+.pick button{width:44px;height:44px;font:32px/1 Arial,sans-serif;position:relative;color:var(--pink)}
+.pick button::after{content:"★";position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;justify-content:center;width:44px;color:var(--rose);clip-path:inset(0 calc((1 - var(--f))*100%) 0 0)}
+.hint{font-size:13px;color:var(--soft);margin:4px 0 10px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;padding-top:18px;border-top:1px dashed var(--line)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;z-index:99;max-width:calc(100% - 32px);text-align:center}
+</style>
+<dialog id="dlg"><button class="x" data-close aria-label="ปิด">×</button><div id="dBody"></div></dialog>
+
+<dialog id="pinDlg" class="sm"><button class="x" data-close aria-label="ปิด">×</button>
+  <form class="dp" id="pinForm">
+    <h2 style="font-size:28px">เข้าสู่ระบบ</h2>
+    <p class="hint">สำหรับเจ้าของเว็บ ใส่รหัสของตัวเองเพื่อให้ดาว เขียนรีวิว และเพิ่มรูป</p>
+    <label for="pin">รหัส</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" required>
+    <p class="hint" id="pinErr" style="color:var(--rose-d);min-height:20px"></p>
+    <button class="btn" style="width:100%">เข้าสู่ระบบ</button>
+  </form>
+</dialog>
+
+<dialog id="editDlg"><button class="x" data-close aria-label="ปิด">×</button>
+  <form class="dp" id="editForm">
+    <h2 style="font-size:28px" id="editT">เพิ่มร้าน</h2>
+    <label for="fName">ชื่อร้าน</label><input id="fName" required maxlength="100">
+    <div class="two">
+      <div><label for="fType">ประเภท</label><input id="fType" list="types" maxlength="40" placeholder="เช่น คาเฟ่"><datalist id="types"></datalist></div>
+      <div><label for="fArea">ย่าน</label><input id="fArea" maxlength="60" placeholder="เช่น อารีย์"></div>
+    </div>
+    <div class="two">
+      <div><label for="fDate">วันที่ไป</label><input id="fDate" type="date"></div>
+      <div><label for="fMap">ลิงก์ Google Maps</label><input id="fMap" type="url" placeholder="https://"></div>
+    </div>
+    <div class="acts"><button class="btn" id="editSave">บันทึก</button><button type="button" class="btn line" data-close>ยกเลิก</button></div>
+  </form>
+</dialog>
+<div id="toast" hidden role="status"></div>
+
+<script>
+{
+/* ============ ตั้งค่า ============ */
+const API = "";   // วางลิงก์ Web app จาก Apps Script (ลงท้ายด้วย /exec) ไว้ในเครื่องหมายคำพูด
+const SITE = {
+  name: "ร้านที่เราไป",
+  sub: "รวมร้านอาหารและคาเฟ่ที่ฟีมกับนิวไปมาแล้ว ให้ดาวกันคนละเสียง รีวิวตามจริง"
+};
+const PEOPLE = { feem: "ฟีม", new: "นิว" };
+const TYPES = ["คาเฟ่","อาหารไทย","อาหารญี่ปุ่น","ชาบู ปิ้งย่าง","อิตาเลียน","ของหวาน","สตรีทฟู้ด","บาร์"];
+/* ================================= */
+
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const demo = !API;
+let items = [], me = null, pin = "", q = "", type = "", sort = "new", openId = null, draft = null, busy = false;
+try { pin = localStorage.getItem("eats_pin") || ""; } catch (e) {}
+
+$("brand").textContent = $("title").textContent = document.title = SITE.name;
+$("sub").textContent = SITE.sub;
+$("types").innerHTML = TYPES.map(t => `<option value="${esc(t)}">`).join("");
+$("demo").hidden = !demo;
+
+/* ---------- ข้อมูลตัวอย่าง (ใช้เฉพาะตอนยังไม่ได้ใส่ API) ---------- */
+const SAMPLE = [
+  {id:"s1",name:"ร้านตัวอย่าง โอมากาเสะ",area:"ทองหล่อ",type:"อาหารญี่ปุ่น",date:"2026-12-12",map:"",feem:{stars:5,review:"ปลาสดมาก เชฟอธิบายทุกคำ ไปซ้ำแน่นอน"},new:{stars:4.5,review:"อร่อยจริง แต่ต้องจองล่วงหน้านานหน่อย"},photos:[]},
+  {id:"s2",name:"คาเฟ่ตัวอย่าง ริมสวน",area:"อารีย์",type:"คาเฟ่",date:"2026-11-30",map:"",feem:{stars:4,review:"มุมถ่ายรูปเยอะ เค้กส้มดีมาก"},new:{stars:3.5,review:"กาแฟโอเค ที่จอดรถน้อย"},photos:[]},
+  {id:"s3",name:"หมูกระทะตัวอย่าง",area:"ลาดพร้าว",type:"ชาบู ปิ้งย่าง",date:"2026-11-08",map:"",feem:{stars:4.5,review:"น้ำจิ้มเด็ด"},new:{stars:5,review:"คุ้มสุดในย่านนี้ หมูหมักนุ่ม"},photos:[]},
+  {id:"s4",name:"พาสต้าตัวอย่าง",area:"สาทร",type:"อิตาเลียน",date:"2026-10-19",map:"",feem:{stars:3.5,review:""},new:{stars:0,review:""},photos:[]}
+];
+const DEMO_PIN = { "1111": "feem", "2222": "new" };
+function demoApi(action, p) {
+  const who = DEMO_PIN[pin];
+  if (!who) throw new Error("pin");
+  const it = items.find(x => x.id === p.id);
+  if (action === "save") {
+    if (p.item.id) Object.assign(items.find(x => x.id === p.item.id), p.item);
+    else items.push({...p.item, id: "d" + Date.now(), feem:{stars:0,review:""}, new:{stars:0,review:""}, photos:[]});
+  }
+  if (action === "rate") it[who] = {stars: p.stars, review: p.review};
+  if (action === "photo") it.photos.push("data:image/jpeg;base64," + p.data);
+  if (action === "delPhoto") it.photos = it.photos.filter(x => x !== p.photo);
+  if (action === "delete") items = items.filter(x => x.id !== p.id);
+  return {ok: true, who, items};
+}
+
+/* ---------- ติดต่อ Apps Script ---------- */
+async function api(action, payload = {}) {
+  if (demo) return demoApi(action, payload);
+  const r = await fetch(API, {method: "POST", body: JSON.stringify({action, pin, ...payload})});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || "error");
+  return j;
+}
+const ERR = {pin: "รหัสไม่ถูกต้อง", locked: "ใส่รหัสผิดหลายครั้ง กรุณารอ 10 นาทีแล้วลองใหม่", notfound: "ไม่พบร้านนี้แล้ว ลองรีเฟรชหน้า", toomany: "ร้านนี้มีรูปครบ 30 รูปแล้ว", noname: "กรุณาใส่ชื่อร้าน"};
+const msg = e => ERR[e.message] || "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง";
+let toastT;
+function toast(t, keep) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toastT); if (!keep) toastT = setTimeout(() => el.hidden = true, 2800); }
+async function run(fn) {
+  if (busy) return; busy = true;
+  document.querySelectorAll("dialog .btn").forEach(b => b.disabled = true);
+  try { const res = await fn(); if (res && res.items) { items = res.items; render(); } return res; }
+  catch (e) { toast(msg(e)); if (e.message === "pin") logout(); }
+  finally { busy = false; document.querySelectorAll("dialog .btn").forEach(b => b.disabled = false); }
+}
+
+/* ---------- แสดงผล ---------- */
+const avg = it => { const a = [it.feem.stars, it.new.stars].filter(Boolean); return a.length ? a.reduce((x, y) => x + y) / a.length : 0; };
+const fmt = n => n ? (Math.round(n * 10) / 10).toFixed(1) : "–";
+const stars = (v, s = 16) => `<span class="stars" style="--v:${+v || 0};--s:${s}px" role="img" aria-label="${fmt(v)} จาก 5 ดาว"></span>`;
+const thDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString("th-TH", {day: "numeric", month: "short", year: "numeric"}) : ""; };
+const pUrl = (p, w) => p.startsWith("data:") ? p : /^[\w-]+$/.test(p) ? `https://lh3.googleusercontent.com/d/${p}=w${w}` : "";
+const pImg = (p, w, alt) => `<img src="${esc(pUrl(p, w))}" alt="${esc(alt)}" loading="lazy" data-fb="${p.startsWith("data:") ? "" : esc(p)}" data-w="${w}">`;
+const PH = ["#ffe3ec,#ffc9d9", "#fff0f4,#ffd6e2", "#ffdbe6,#f9b8cc"];
+const ph = i => `<svg class="ph" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${PH[i % 3].split(",")[0]}"/><stop offset="1" stop-color="${PH[i % 3].split(",")[1]}"/></linearGradient></defs><rect width="400" height="300" fill="url(#g${i})"/><ellipse cx="206" cy="166" rx="98" ry="92" fill="#e23d7422"/><circle cx="200" cy="150" r="92" fill="#fff"/><circle cx="200" cy="150" r="64" fill="none" stroke="#ffd6e2" stroke-width="3"/><circle cx="200" cy="150" r="30" fill="#ffd6e2"/><rect x="70" y="70" width="8" height="160" rx="4" fill="#fff"/><rect x="322" y="70" width="8" height="160" rx="4" fill="#fff"/><ellipse cx="326" cy="92" rx="13" ry="30" fill="#fff"/></svg>`;
+
+function view() {
+  const s = q.trim().toLowerCase();
+  let a = items.filter(it => (!type || it.type === type) && (!s || [it.name, it.area, it.type].join(" ").toLowerCase().includes(s)));
+  const by = {new: (x, y) => (y.date || "").localeCompare(x.date || ""), avg: (x, y) => avg(y) - avg(x), feem: (x, y) => y.feem.stars - x.feem.stars, new_: (x, y) => y.new.stars - x.new.stars, name: (x, y) => x.name.localeCompare(y.name, "th")};
+  return a.sort(by[sort]);
+}
+function render() {
+  const mean = k => { const a = items.map(i => i[k].stars).filter(Boolean); return a.length ? a.reduce((x, y) => x + y) / a.length : 0; };
+  $("stN").textContent = items.length; $("stF").textContent = fmt(mean("feem")); $("stW").textContent = fmt(mean("new"));
+  const ts = [...new Set(items.map(i => i.type).filter(Boolean))];
+  if (type && !ts.includes(type)) type = "";
+  $("chips").innerHTML = ["", ...ts].map(t => `<button data-t="${esc(t)}" aria-pressed="${t === type}">${esc(t || "ทั้งหมด")}</button>`).join("");
+  const a = view();
+  $("grid").innerHTML = a.length ? a.map((it, i) => `
+    <article class="card" tabindex="0" role="button" data-id="${esc(it.id)}" aria-label="${esc(it.name)}">
+      <div class="cover">${it.photos[0] ? pImg(it.photos[0], 800, it.name) : ph(i)}
+        <span class="badge"><i>★</i>${fmt(avg(it))}</span>${it.photos.length > 1 ? `<span class="cnt">${it.photos.length} รูป</span>` : ""}</div>
+      <div class="cb"><h3>${esc(it.name)}</h3>
+        <p class="meta">${esc([it.type, it.area, thDate(it.date)].filter(Boolean).join(" · "))}</p>
+        <div class="duo">${["feem", "new"].map(k => `<div><b>${PEOPLE[k]}</b>${it[k].stars ? stars(it[k].stars) + " " + fmt(it[k].stars) : '<span class="none">ยังไม่ให้คะแนน</span>'}</div>`).join("")}</div>
+      </div></article>`).join("")
+    : `<div class="empty"><h2>${items.length ? "ไม่พบร้านที่ค้นหา" : "ยังไม่มีร้านในรายการ"}</h2><p>${items.length ? "ลองเปลี่ยนคำค้นหรือเลือกประเภทอื่น" : me ? "กดปุ่ม เพิ่มร้าน ด้านบนเพื่อเริ่มร้านแรก" : "เข้าสู่ระบบแล้วเพิ่มร้านแรกได้เลย"}</p></div>`;
+  $("who").textContent = me ? PEOPLE[me] : "";
+  $("addBtn").hidden = !me;
+  $("loginBtn").textContent = me ? "ออก" : "เข้าสู่ระบบ";
+  if (openId && $("dlg").open) detail(openId);
+}
+
+function detail(id) {
+  const it = items.find(x => x.id === id);
+  if (!it) { $("dlg").close(); return; }
+  openId = id;
+  if (me && (!draft || draft.id !== id || draft.who !== me)) draft = {id, who: me, stars: it[me].stars, review: it[me].review};
+  const block = k => k === me ? `
+    <div class="rv mine"><div class="rvh"><b>${PEOPLE[k]} (คุณ)</b>
+      <span class="pick" id="pick" role="group" aria-label="ให้ดาว">${[1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ดาว">★</button>`).join("")}</span><span id="pickV"></span></div>
+      <p class="hint">แตะดาวดวงเดิมซ้ำเพื่อให้ครึ่งดาว</p>
+      <textarea id="rvText" maxlength="2000" placeholder="รีวิวสั้นๆ อะไรอร่อย อะไรควรสั่ง" aria-label="รีวิวของคุณ"></textarea>
+      <div style="margin-top:10px"><button class="btn" id="rvSave">บันทึกคะแนนและรีวิว</button></div></div>` : `
+    <div class="rv"><div class="rvh"><b>${PEOPLE[k]}</b>${it[k].stars ? stars(it[k].stars, 20) + `<span>${fmt(it[k].stars)}</span>` : '<span class="none">ยังไม่ให้คะแนน</span>'}</div>
+      ${it[k].review ? `<p>${esc(it[k].review)}</p>` : ""}</div>`;
+  $("dBody").innerHTML = `
+    ${it.photos.length ? `<div class="gal" id="gal">${it.photos.map((p, i) => `<figure>${pImg(p, 1400, it.name + " รูปที่ " + (i + 1))}${me ? `<button class="del" data-p="${esc(p)}">ลบรูป</button>` : ""}</figure>`).join("")}</div>${it.photos.length > 1 ? `<div class="gn">เลื่อนดูได้ ${it.photos.length} รูป</div>` : ""}` : ""}
+    <div class="dp"><div class="dh"><h2 style="padding-inline-end:${it.photos.length ? 0 : 44}px">${esc(it.name)}</h2>
+      <p class="meta" style="margin-top:8px">${esc([it.type, it.area, thDate(it.date)].filter(Boolean).join(" · "))}</p>
+      <div class="avg"><b>${fmt(avg(it))}</b>${stars(avg(it), 22)}<span class="meta">คะแนนเฉลี่ย</span></div></div>
+      ${block("feem")}${block("new")}
+      <div class="acts">
+        ${/^https:\/\//.test(it.map) ? `<a class="btn line" href="${esc(it.map)}" target="_blank" rel="noopener">เปิดแผนที่</a>` : ""}
+        ${me ? `<label class="btn line" style="margin:0;color:var(--rose-d);font-size:16px;cursor:pointer">เพิ่มรูป<input id="file" type="file" accept="image/*" multiple hidden></label>
+        <button class="btn line" id="edit">แก้ข้อมูลร้าน</button><button class="btn line" id="del">ลบร้าน</button>` : ""}
+      </div></div>`;
+  if (me) {
+    $("rvText").value = draft.review;
+    $("rvText").oninput = e => draft.review = e.target.value;
+    const paint = () => { $("pick").querySelectorAll("button").forEach(b => b.style.setProperty("--f", Math.max(0, Math.min(1, draft.stars - (b.dataset.n - 1))))); $("pickV").textContent = draft.stars ? fmt(draft.stars) : ""; };
+    $("pick").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = +b.dataset.n; draft.stars = draft.stars === n ? n - .5 : n; paint(); };
+    paint();
+    $("rvSave").onclick = async () => { const r = await run(() => api("rate", {id, stars: draft.stars, review: draft.review.trim()})); if (r) toast("บันทึกแล้ว"); };
+    $("file").onchange = e => upload(id, [...e.target.files]);
+    $("edit").onclick = () => openEdit(it);
+    $("del").onclick = e => twice(e.target, "แตะอีกครั้งเพื่อลบร้าน", async () => { const r = await run(() => api("delete", {id})); if (r) { $("dlg").close(); toast("ลบร้านแล้ว"); } });
+    $("dBody").querySelectorAll(".del").forEach(b => b.onclick = () => twice(b, "แตะอีกครั้งเพื่อลบ", () => run(() => api("delPhoto", {id, photo: b.dataset.p}))));
+  }
+  if (!$("dlg").open) $("dlg").showModal();
+}
+function twice(btn, label, fn) { if (btn.dataset.sure) return fn(); btn.dataset.sure = 1; const old = btn.textContent; btn.textContent = label; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.sure; btn.textContent = old; } }, 3000); }
+
+/* ---------- รูป: ย่อก่อนอัปโหลด ---------- */
+function shrink(file) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", .82).split(",")[1]); };
+    im.onerror = () => { URL.revokeObjectURL(url); no(new Error("img")); };
+    im.src = url;
+  });
+}
+async function upload(id, files) {
+  let n = 0;
+  for (const f of files) {
+    toast(`กำลังอัปโหลดรูป ${++n}/${files.length}`, true);
+    let data; try { data = await shrink(f); } catch (e) { toast("เปิดไฟล์รูปนี้ไม่ได้"); continue; }
+    if (!await run(() => api("photo", {id, data}))) return;
+  }
+  toast("เพิ่มรูปแล้ว");
+}
+
+/* ---------- เพิ่ม / แก้ร้าน ---------- */
+let editId = null;
+function openEdit(it) {
+  editId = it ? it.id : null;
+  $("editT").textContent = it ? "แก้ข้อมูลร้าน" : "เพิ่มร้าน";
+  $("fName").value = it?.name || ""; $("fType").value = it?.type || ""; $("fArea").value = it?.area || ""; $("fMap").value = it?.map || "";
+  const d = new Date(); $("fDate").value = it ? it.date : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  $("editDlg").showModal();
+}
+$("editForm").onsubmit = async e => {
+  e.preventDefault();
+  const item = {id: editId, name: $("fName").value.trim(), type: $("fType").value.trim(), area: $("fArea").value.trim(), date: $("fDate").value, map: $("fMap").value.trim()};
+  const before = new Set(items.map(x => x.id));
+  const r = await run(() => api("save", {item}));
+  if (!r) return;
+  $("editDlg").close(); toast("บันทึกแล้ว");
+  if (!editId) { const fresh = items.find(x => !before.has(x.id)); if (fresh) detail(fresh.id); }
+};
+
+/* ---------- เข้าสู่ระบบ ---------- */
+function logout() { me = null; pin = ""; draft = null; try { localStorage.removeItem("eats_pin"); } catch (e) {} render(); }
+$("loginBtn").onclick = () => { if (me) { logout(); toast("ออกจากระบบแล้ว"); } else { $("pin").value = ""; $("pinErr").textContent = ""; $("pinDlg").showModal(); } };
+$("pinForm").onsubmit = async e => {
+  e.preventDefault();
+  pin = $("pin").value.trim();
+  try { const r = await api("login"); me = r.who; try { localStorage.setItem("eats_pin", pin); } catch (x) {} $("pinDlg").close(); render(); toast("สวัสดี " + PEOPLE[me]); }
+  catch (err) { pin = ""; $("pinErr").textContent = ERR[err.message] || "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง"; }
+};
+$("addBtn").onclick = () => openEdit(null);
+
+/* ---------- เหตุการณ์ทั่วไป ---------- */
+$("q").oninput = e => { q = e.target.value; render(); };
+$("sort").onchange = e => { sort = e.target.value; render(); };
+$("chips").onclick = e => { const b = e.target.closest("button"); if (b) { type = b.dataset.t; render(); } };
+$("grid").onclick = e => { const c = e.target.closest(".card"); if (c) detail(c.dataset.id); };
+$("grid").onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("card")) { e.preventDefault(); detail(e.target.dataset.id); } };
+document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }));
+document.addEventListener("error", e => { const t = e.target; if (t.tagName === "IMG" && t.dataset.fb) { const id = t.dataset.fb; t.dataset.fb = ""; t.src = `https://drive.google.com/thumbnail?id=${id}&sz=w${t.dataset.w}`; } }, true);
+
+/* ---------- เริ่มต้น ---------- */
+async function start() {
+  if (demo) { items = JSON.parse(JSON.stringify(SAMPLE)); render(); return; }
+  try {
+    const j = await (await fetch(API)).json();
+    if (!j.ok) throw new Error(j.error);
+    items = j.items; render();
+  } catch (e) { $("grid").innerHTML = '<div class="empty"><h2>โหลดข้อมูลไม่ได้</h2><p>ตรวจอินเทอร์เน็ตแล้วรีเฟรชอีกครั้ง</p></div>'; return; }
+  if (pin) { try { me = (await api("login")).who; render(); } catch (e) { logout(); } }
+}
+start();
+}
+</script>
+</body>
+</html>
