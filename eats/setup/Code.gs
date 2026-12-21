@@ -12,10 +12,13 @@ const SHEET = 'ร้าน';
 const FOLDER_NAME = 'รูปร้านอาหาร (เว็บรวมร้าน)';
 const HEAD = ['id', 'ชื่อร้าน', 'ย่าน', 'ประเภท', 'วันที่ไป', 'ลิงก์แผนที่',
               'ดาวฟีม', 'รีวิวฟีม', 'ดาวนิว', 'รีวิวนิว', 'รูป', 'แก้ไขล่าสุด',
-              'สถานะ', 'ราคา', 'เมนูเด็ด', 'lat', 'lng', 'ที่อยู่'];
+              'สถานะ', 'ราคา', 'เมนูเด็ด', 'lat', 'lng', 'ที่อยู่', 'ฟีมทาย', 'นิวทาย'];
 const C = { id: 0, name: 1, area: 2, type: 3, date: 4, map: 5,
             feemStars: 6, feemReview: 7, newStars: 8, newReview: 9, photos: 10, updated: 11,
-            status: 12, price: 13, dish: 14, lat: 15, lng: 16, addr: 17 };
+            status: 12, price: 13, dish: 14, lat: 15, lng: 16, addr: 17,
+            gFeem: 18, gNew: 19 };
+// ดาวแบบปิดตา: ดาวและรีวิวของแต่ละคนจะถูกซ่อน จนกว่าทั้งสองคนให้ดาวร้านนั้นครบ
+// ฟีมทาย = ฟีมทายว่านิวให้กี่ดาว, นิวทาย = นิวทายว่าฟีมให้กี่ดาว (ทายได้จนกว่าจะเปิดดาว)
 
 /** กด Run ฟังก์ชันนี้ 1 ครั้งตอนติดตั้ง เพื่อสร้างชีต โฟลเดอร์รูป และขอสิทธิ์ */
 function setup() {
@@ -29,7 +32,7 @@ function doGet() {
     const p = PropertiesService.getScriptProperties();
     const pinSet = {};
     PEOPLE.forEach(function (k) { pinSet[k] = !!p.getProperty('PIN_' + k); });
-    return json_({ ok: true, items: list_(), pinSet: pinSet });
+    return json_({ ok: true, items: list_(null), pinSet: pinSet });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   }
@@ -42,7 +45,7 @@ function doPost(e) {
     const a = auth_(b.who, b.pin);
     if (!a.who) return json_({ ok: false, error: a.error });
     const who = a.who;
-    if (b.action === 'login') return json_({ ok: true, who: who, created: !!a.created });
+    if (b.action === 'login') return json_({ ok: true, who: who, created: !!a.created, items: list_(who) });
 
     if (b.action === 'resolve') return json_({ ok: true, places: resolve_(b.q) });
 
@@ -81,6 +84,12 @@ function doPost(e) {
       if (!row) return json_({ ok: false, error: 'notfound' });
       let s = Math.round(Number(b.stars) * 2) / 2;
       if (!(s >= 0 && s <= 5)) s = 0;
+      const was = sh.getRange(row, 1, 1, HEAD.length).getValues()[0];
+      const wasBoth = Number(was[C.feemStars]) > 0 && Number(was[C.newStars]) > 0;
+      let g = Math.round(Number(b.guess) * 2) / 2;
+      if (!wasBoth && b.guess != null && g >= 0.5 && g <= 5) {
+        sh.getRange(row, (who === 'feem' ? C.gFeem : C.gNew) + 1).setValue(String(g));
+      }
       const col = (who === 'feem' ? C.feemStars : C.newStars) + 1;
       sh.getRange(row, col, 1, 2).setValues([[s ? String(s) : '', clean_(b.review, 2000)]]);
       touch_(sh, row);
@@ -125,12 +134,29 @@ function doPost(e) {
     else return json_({ ok: false, error: 'badaction' });
 
     SpreadsheetApp.flush();
-    return json_({ ok: true, who: who, items: list_() });
+    return json_({ ok: true, who: who, items: list_(who) });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
   } finally {
     try { lock.releaseLock(); } catch (x) {}
   }
+}
+
+// ดาว รีวิว และคำทายที่คนดูคนนี้มีสิทธิ์เห็น
+function rated_(r, viewer) {
+  const fs = Number(r[C.feemStars]) || 0, ns = Number(r[C.newStars]) || 0;
+  const both = fs > 0 && ns > 0;
+  const one = function (k, st, rv) {
+    const show = both || k === viewer;
+    return { stars: show ? st : 0, review: show ? String(rv) : '', rated: st > 0, hidden: !show && st > 0 };
+  };
+  const gf = Number(r[C.gFeem]) || 0, gn = Number(r[C.gNew]) || 0;
+  return {
+    feem: one('feem', fs, r[C.feemReview]),
+    new: one('new', ns, r[C.newReview]),
+    revealed: both,
+    guess: { feem: both || viewer === 'feem' ? gf : 0, new: both || viewer === 'new' ? gn : 0 }
+  };
 }
 
 /* ---------- หาร้านจาก Google Maps ---------- */
@@ -274,7 +300,7 @@ function folder_() {
   return f;
 }
 
-function list_() {
+function list_(viewer) {
   const sh = sheet_();
   const v = sh.getDataRange().getValues();
   const tz = Session.getScriptTimeZone();
@@ -292,8 +318,7 @@ function list_() {
       name: String(r[C.name]), area: String(r[C.area]), type: String(r[C.type]),
       date: d instanceof Date ? Utilities.formatDate(d, tz, 'yyyy-MM-dd') : String(d),
       map: String(r[C.map]),
-      feem: { stars: Number(r[C.feemStars]) || 0, review: String(r[C.feemReview]) },
-      new:  { stars: Number(r[C.newStars]) || 0,  review: String(r[C.newReview]) },
+      ...rated_(r, viewer),
       photos: String(r[C.photos]).split(',').filter(String),
       status: r[C.status] === 'wish' ? 'wish' : 'been',
       price: Number(r[C.price]) || 0,
