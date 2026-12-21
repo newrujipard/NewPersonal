@@ -15,14 +15,15 @@
 :root{color-scheme:light;
   --bg:#fbf7f8;--paper:#fff;--ink:#2a1720;--muted:#80636f;--line:#efe2e7;
   --pink:#e5457a;--pink-d:#c02c60;--pink-soft:#fdebf1;--pink-mid:#ffc2d4;
+  --t1:#b3164f;--t2:#e5457a;--t3:#f59ab8;--t4:#a99aa1;
   --star:#e5457a;--star-off:#f3d9e2;--ok-soft:#e9f5ef;--ok:#2f7d5c;
-  --r:16px;--sh:0 1px 2px #2a17200a,0 8px 24px #2a172014;--top:61px;
+  --r:16px;--sh:0 1px 2px #2a17200a,0 8px 24px #2a172014;--rail:232px;--tabh:64px;
   --f-d:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;
   --f-b:"IBM Plex Sans Thai",system-ui,sans-serif;
   --f-n:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-b);overflow-x:clip}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-b);overflow-x:clip;height:100%}
 h1,h2,h3{font-family:var(--f-d);font-weight:700;line-height:1.2;margin:0}
 img{max-width:100%;display:block}
 [hidden]{display:none!important}
@@ -40,6 +41,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .btn svg{width:18px;height:18px;flex:none}
 .spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sp .7s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(1turn)}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
 input,select,textarea{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-size:16px;transition:border-color .15s}
 input:focus,select:focus,textarea:focus{border-color:var(--pink);outline:none;box-shadow:0 0 0 3px #e5457a22}
 textarea{resize:vertical;min-height:92px;line-height:1.55}
@@ -48,220 +50,163 @@ label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
 .stars::before{content:"★★★★★";color:var(--star-off)}
 .stars::after{content:"★★★★★";position:absolute;left:0;top:0;width:calc(var(--v)/5*100%);overflow:hidden;color:var(--star)}
 .num{font-family:var(--f-n);font-size:.92em}
+.hint{font-size:13px;color:var(--muted);margin:2px 0 10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:42px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font:500 15px var(--f-b);background:var(--paper)}
+.seg button[aria-pressed=true]{background:var(--pink);color:#fff;box-shadow:none}
+.meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:0 7px}
+.meta span+span::before{content:"·";margin-inline-end:7px}
+.th{width:92px;height:92px;border-radius:12px;overflow:hidden;position:relative;background:var(--pink-soft);flex:none}
+.th img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.tile{position:absolute;inset:0;display:grid;place-items:center;background:var(--tc,#f59ab8);color:#fff}
+.tile svg{width:46%;height:46%}
+.tile.wish{background:#fff;color:var(--pink);box-shadow:inset 0 0 0 2px var(--pink-mid)}
+.tile.wait{background:linear-gradient(135deg,#fff,#fdebf1);color:var(--pink-d);box-shadow:inset 0 0 0 2px var(--pink-mid)}
+.empty{text-align:center;padding:36px 18px;background:var(--paper);border:1px dashed var(--pink-mid);border-radius:var(--r)}
+.empty svg{width:64px;height:64px;margin:0 auto 10px}
+.empty h2{font-size:20px;margin-bottom:6px}
+.empty p{color:var(--muted);margin:0 0 14px;font-size:14.5px}
+.x{width:40px;height:40px;border-radius:50%;background:var(--pink-soft);color:var(--pink-d);font-size:22px;line-height:1;flex:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style>
-.feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
-@media(max-width:420px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.feats button{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;transition:transform .15s,border-color .15s}
-.feats button:hover{transform:translateY(-2px);border-color:var(--pink-mid)}
-.feats svg{width:26px;height:26px;color:var(--pink)}
-.feats b{font:600 13.5px/1.2 var(--f-d)}
-.feats small{font-size:11.5px;color:var(--muted);line-height:1.2}
-.otd{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;width:100%;margin-top:12px;padding:8px;border-radius:14px;background:linear-gradient(120deg,#fff1f5,#ffe0ea);text-align:start}
-.otd .th{width:56px;height:56px}
-.otd .tile span{font-size:22px}
-.otd small{display:block;font:600 12px var(--f-d);color:var(--pink-d)}
-.otd b{font:600 15px var(--f-d);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lock{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--f-d);color:var(--muted)}
-.lock svg{width:15px;height:15px}
-.rv.lockd{background:repeating-linear-gradient(135deg,#fff,#fff 10px,#fdf3f6 10px,#fdf3f6 20px)}
-.rv .muted{color:var(--muted);font-size:14px}
-.gline{margin-top:10px;font-size:13.5px;color:var(--muted);background:var(--bg);border-radius:10px;padding:6px 10px}
-.gline b{color:var(--pink-d)}
-.guess{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
-.guess .lbl{margin:0 0 2px}
-.pick.sm button{width:38px;height:38px;font-size:24px}
-.pick.sm button::after{color:var(--ink)}
-.wait{display:inline-flex;align-items:center;gap:8px;background:var(--pink-soft);color:var(--pink-d);border-radius:999px;padding:6px 14px;font:600 14px var(--f-d)}
-.wait svg{width:16px;height:16px}
-.row .lock{font-size:12px}
-.row .lock svg{width:13px;height:13px}
-.rev{text-align:center;padding:24px 20px}
-.rev .k{font-size:13px;color:var(--muted)}
-.rev h2{font-size:24px;margin:4px 0 16px}
-.flip2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.fc{perspective:900px;height:150px}
-.fc .in{position:relative;height:100%;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.3,.5,1)}
-.fc.on .in{transform:rotateY(180deg)}
-.fc .bk,.fc .fr{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;align-content:center;gap:6px}
-.fc .bk{background:var(--pink);color:#fff;font:700 22px var(--f-d)}
-.fc .bk::after{content:"?";display:block;font-size:40px;opacity:.6}
-.fc .fr{transform:rotateY(180deg);background:#fff;box-shadow:inset 0 0 0 2px var(--pink-mid)}
-.fc .fr b{font:600 15px var(--f-d);color:var(--muted)}
-.fc .fr .n{font:700 40px/1 var(--f-d);color:var(--pink-d)}
-#revMsg{margin-top:16px;font:600 17px var(--f-d)}
-#revMsg p{font:400 14px var(--f-b);color:var(--muted);margin:6px 0 0}
-.fdh{display:flex;align-items:center;gap:10px;padding:16px 16px 0 20px}
-.fdh h2{font-size:22px;margin-inline-end:auto}
-.fb{padding:12px 20px 24px}
-.big{font:700 44px/1 var(--f-d)}
-.big small{font-size:16px;color:var(--muted);font-weight:600;margin-inline-start:6px}
-.bar{height:10px;border-radius:5px;background:var(--pink-soft);overflow:hidden;margin:10px 0 16px}
-.bar i{display:block;height:100%;background:var(--pink);border-radius:5px}
-.dgrid{display:flex;flex-wrap:wrap;gap:6px}
-.dgrid span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--bg);color:#a8909a;border:1px solid var(--line)}
-.dgrid span.on{background:var(--pink);color:#fff;border-color:var(--pink)}
-.dgrid span.on em{font-style:normal;font:600 11px var(--f-n);opacity:.85;margin-inline-start:4px}
-.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
-.badge{border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center;background:#fff}
-.badge .md{width:54px;height:54px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffd2e0,#e5457a);color:#fff;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--pink-mid)}
-.badge .md svg{width:26px;height:26px}
-.badge b{display:block;font:600 14px/1.25 var(--f-d)}
-.badge small{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px}
-.badge.no{background:var(--bg)}
-.badge.no .md{background:#eee3e7;box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--line);color:#c7b3bb}
-.badge.no b{color:#a8909a}
-.h3{font:700 17px var(--f-d);margin:22px 0 4px}
-.bt{text-align:center}
-.bt .rd{font:600 13px var(--f-d);color:var(--muted)}
-.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:12px}
-.vs .o{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 14px var(--f-d)}
-.vc{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;text-align:center;transition:transform .15s,box-shadow .15s}
-.vc:hover{transform:translateY(-3px);box-shadow:var(--sh)}
-.vc:active{transform:scale(.97)}
-.vc .im{aspect-ratio:1;position:relative;background:var(--pink-soft)}
-.vc .im img{width:100%;height:100%;object-fit:cover}
-.vc .tx{padding:8px 8px 10px}
-.vc b{display:block;font:600 15px/1.25 var(--f-d)}
-.vc small{color:var(--muted);font-size:12.5px}
-.champ .im{max-width:220px;margin:10px auto;border-radius:50%;overflow:hidden;aspect-ratio:1;position:relative;box-shadow:0 0 0 6px #fff,0 0 0 10px var(--pink)}
-.champ .im img{width:100%;height:100%;object-fit:cover}
-.champ h3{font-size:26px;margin-top:14px}
-.nr{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.nr .th{width:56px;height:56px}
-.nr .tile span{font-size:22px}
-.nr b{font:600 15px var(--f-d);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nr .km{font:600 13px var(--f-n);color:var(--pink-d)}
-.nr .btn{min-height:40px;padding:0 12px;font-size:13.5px}
-.me-dot{width:18px;height:18px;border-radius:50%;background:#3b82f6;box-shadow:0 0 0 4px #fff,0 0 0 9px #3b82f633}
-#wrapDlg{width:min(440px,100%);height:min(780px,100dvh);max-height:100dvh;border-radius:24px;overflow:hidden;background:var(--ink)}
-@media(max-width:640px){#wrapDlg{border-radius:0;margin:0;width:100%;max-width:100%;height:100dvh}}
-.wrap-in{position:relative;height:100%;display:flex;flex-direction:column}
-.wprog{position:absolute;top:12px;left:12px;right:60px;display:flex;gap:4px;z-index:3}
-.wprog i{flex:1;height:3px;border-radius:2px;background:#ffffff55}
-.wprog i.on{background:#fff}
-.wx{position:absolute;top:6px;right:10px;z-index:4;width:40px;height:40px;border-radius:50%;background:#ffffff33;color:#fff;font-size:22px}
-.slide{flex:1;padding:64px 28px 28px;display:flex;flex-direction:column;justify-content:center;gap:10px;animation:up .35s ease;cursor:pointer;user-select:none}
-.slide .k{font:600 15px var(--f-d);opacity:.8}
-.slide h2{font-size:clamp(30px,8vw,40px);line-height:1.15;text-wrap:balance}
-.slide .hg{font:700 clamp(84px,24vw,120px)/1 var(--f-d)}
-.slide p{margin:0;font-size:16px;opacity:.85}
-.slide .ph{width:min(240px,70%);aspect-ratio:1;border-radius:22px;overflow:hidden;position:relative;margin:6px 0;box-shadow:0 18px 40px #0003}
-.slide .ph img{width:100%;height:100%;object-fit:cover}
-.slide .ph .tile span{font-size:80px}
-.slide .vsb{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-.slide .vsb div{border-radius:18px;padding:16px;background:#ffffff22}
-.slide .vsb b{display:block;font:700 44px/1 var(--f-d)}
-.slide .vsb.w{color:var(--pink-d)}
-.slide .vsb.w div{background:#fff}
-.slide .mon{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:140px;margin-top:10px}
-.slide .mon div{display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:4px}
-.slide .mon i{display:block;width:100%;border-radius:4px 4px 0 0;background:currentColor;min-height:3px;opacity:.9}
-.slide .mon span{font-size:10px;opacity:.7}
-.slide .yrs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.slide .yrs button{min-height:36px;padding:0 14px;border-radius:999px;background:#ffffff33;color:inherit;font:600 14px var(--f-d)}
-.slide .yrs button[aria-pressed=true]{background:#fff;color:var(--pink-d)}
-.slide .sum{display:grid;gap:8px;margin-top:8px}
-.slide .sum div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff33;padding:6px 0;font-size:15px}
-.slide .sum b{font-family:var(--f-d);text-align:end}
-.slide .acts{border:0;padding-top:6px}
-.s-pink{background:linear-gradient(160deg,#ff7aa6,#e5457a);color:#fff}
-.s-white{background:#fff;color:var(--ink)}
-.s-ink{background:var(--ink);color:#fff}
-.s-blush{background:linear-gradient(160deg,#ffe8ef,#ffc8d9);color:var(--ink)}
-.whint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;opacity:.6;pointer-events:none}
-</style>
 </head>
-<body>
+<body data-view="map">
 
 <style>
-.top{position:sticky;top:0;z-index:1000;background:#ffffffeb;backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-.top .in{display:flex;align-items:center;gap:10px;min-height:60px;padding-inline:max(16px,env(safe-area-inset-left))}
-.mark{display:flex;align-items:center;gap:10px;font:700 18px var(--f-d);margin-inline-end:auto}
-.mark svg{width:30px;height:30px;flex:none}
-.me{display:flex;align-items:center;gap:8px;font:600 14px var(--f-d);padding:4px 6px 4px 4px;border-radius:999px;background:var(--pink-soft);color:var(--pink-d)}
-.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--pink);color:#fff;font:700 14px var(--f-d)}
+.shell{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);height:100dvh}
+.rail{background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px calc(16px + env(safe-area-inset-bottom));gap:4px;overflow:auto;z-index:1000}
+.mark{display:flex;align-items:center;gap:10px;font:700 19px var(--f-d);padding:4px 8px 18px}
+.mark svg{width:32px;height:32px;flex:none}
+.mark small{display:block;font:500 12px var(--f-b);color:var(--muted);margin-top:-2px}
+.nav{display:grid;gap:2px}
+.nav button{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:12px;font:600 15px var(--f-d);color:var(--muted);text-align:start;transition:background .15s,color .15s}
+.nav button svg{width:22px;height:22px;flex:none}
+.nav button:hover{background:var(--pink-soft);color:var(--ink)}
+.nav button[aria-current=page]{background:var(--pink-soft);color:var(--pink-d)}
+.nav .ct{margin-inline-start:auto;font:500 12px var(--f-n);color:var(--muted)}
+.nav .lbl2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.railfoot{margin-top:auto;display:grid;gap:10px;padding-top:16px}
+.who{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;background:var(--bg)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--pink);color:#fff;font:700 15px var(--f-d);flex:none}
 .av.n{background:var(--ink)}
-#outBtn{min-height:32px;padding:0 10px;border-radius:999px;font-size:13px;color:var(--muted)}
-#outBtn:hover{color:var(--pink-d)}
-@media(max-width:560px){#addTop{display:none}}
+.who b{font:600 15px var(--f-d);display:block;line-height:1.2}
+.who small{font-size:12px;color:var(--muted)}
+#outBtn{margin-inline-start:auto;min-height:34px;padding:0 10px;border-radius:999px;font-size:13px;color:var(--muted)}
+#outBtn:hover{color:var(--pink-d);background:#fff}
+.main{position:relative;min-height:0;overflow:hidden}
+.view{position:absolute;inset:0;overflow:auto}
+.view[hidden]{display:none}
+.tabbar{display:none}
+@media(max-width:1099px) and (min-width:600px){
+  :root{--rail:84px}
+  .rail{padding:14px 8px;align-items:stretch}
+  .mark span,.nav .lbl2,.nav .ct,.who div,#outBtn span{display:none}
+  .mark{justify-content:center;padding:4px 0 14px}
+  .nav button{flex-direction:column;gap:2px;justify-content:center;min-height:62px;padding:6px 2px;font-size:11.5px;text-align:center}
+  .nav button .lbl1{display:block;line-height:1.2}
+  .who{flex-direction:column;padding:8px 4px;gap:6px}
+  #outBtn{margin:0}
+  #addRail{padding:0;font-size:22px}
+  #addRail span{display:none}
+}
+@media(min-width:1100px){.nav .lbl1{display:none}}
+@media(max-width:599px){
+  .shell{display:block;height:auto}
+  .rail{position:sticky;top:0;flex-direction:row;align-items:center;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));border-right:0;border-bottom:1px solid var(--line);background:#ffffffef;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:visible;min-height:58px}
+  .rail .nav,#addRail{display:none}
+  .mark{padding:0;margin-inline-end:auto;font-size:17px}
+  .mark small{display:none}
+  .mark svg{width:28px;height:28px}
+  .railfoot{margin:0;padding:0}
+  .who{padding:3px 4px 3px 3px;background:var(--pink-soft);border-radius:999px;gap:6px}
+  .who .av{width:30px;height:30px;font-size:13px}
+  .who div{display:none}
+  .main{overflow:visible}
+  .view{position:static;overflow:visible;padding-bottom:calc(var(--tabh) + 24px + env(safe-area-inset-bottom))}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:1500;background:#fffffff2;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:var(--tabh);font:600 11px var(--f-d);color:var(--muted)}
+  .tabbar svg{width:23px;height:23px}
+  .tabbar button[aria-current=page]{color:var(--pink-d)}
+  .tabbar button[aria-current=page] svg{filter:drop-shadow(0 3px 6px #e5457a55)}
+}
 </style>
-<header class="top"><div class="in">
+<div class="shell">
+<nav class="rail" aria-label="เมนูหลัก">
   <div class="mark">
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="9" fill="#ffc2d4"/><circle cx="20" cy="16" r="9" fill="#e5457a" fill-opacity=".9"/></svg>
-    <span>ร้านที่เราไป</span>
+    <span>ร้านที่เราไป<small>ฟีม × นิว</small></span>
   </div>
-  <button class="btn" id="addTop" hidden>+ เพิ่มร้าน</button>
-  <div class="me" id="meBox" hidden><span class="av" id="meAv"></span><span id="meName"></span><button id="outBtn" aria-label="ออกจากระบบ">ออก</button></div>
-  <button class="btn ghost" id="loginBtn">เข้าสู่ระบบ</button>
-</div></header>
+  <div class="nav" id="nav"></div>
+  <div class="railfoot">
+    <button class="btn" id="addRail" hidden>+ <span>เพิ่มร้าน</span></button>
+    <div class="who" id="meBox" hidden><span class="av" id="meAv"></span><div><b id="meName"></b><small>เข้าสู่ระบบอยู่</small></div><button id="outBtn" aria-label="ออกจากระบบ">ออก</button></div>
+    <button class="btn ghost" id="loginBtn">เข้าสู่ระบบ</button>
+  </div>
+</nav>
+<main class="main">
 
 <style>
-.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);height:calc(100dvh - var(--top))}
+#vMap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);overflow:hidden}
 .mapbox{position:relative;background:#f2e9ec;min-height:0}
 #map{position:absolute;inset:0;z-index:1}
 .panel{overflow:auto;border-left:1px solid var(--line);background:var(--bg);overscroll-behavior:contain;padding-bottom:40px}
-@media(max-width:899px){
-  .app{display:block;height:auto}
-  .mapbox{height:min(58dvh,520px)}
-  .panel{overflow:visible;border:0;padding-bottom:110px}
+@media(max-width:899px) and (min-width:600px){#vMap{grid-template-columns:minmax(0,1fr) minmax(0,340px)}}
+@media(max-width:599px){
+  #vMap{display:block;overflow:visible}
+  .mapbox{height:min(54dvh,480px)}
+  .panel{overflow:visible;border:0}
 }
 .nomap{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px;text-align:center;padding:20px}
 .leaflet-container{font-family:var(--f-b);background:#f2e9ec}
-.leaflet-tile-pane{filter:saturate(.7) brightness(1.04)}
+.mapbox .leaflet-tile-pane{filter:saturate(.7) brightness(1.04)}
 .leaflet-control-attribution{font-size:10px;background:#ffffffcc!important}
 .leaflet-control-zoom{border:0!important;box-shadow:var(--sh)!important;border-radius:12px!important;overflow:hidden}
 .leaflet-control-zoom a{width:36px!important;height:36px!important;line-height:36px!important;color:var(--ink)!important}
-.pin{position:relative;width:46px;height:46px;transition:transform .2s}
-.pin .c{position:absolute;inset:0;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--pink);box-shadow:0 6px 14px #c02c6044,0 0 0 3px #fff}
-.pin .ph{position:absolute;inset:4px;border-radius:50%;background:var(--pink-mid) center/cover;display:grid;place-items:center;font:700 15px var(--f-d);color:#fff}
-.pin b{position:absolute;right:-8px;top:-8px;min-width:24px;height:22px;padding:0 5px;border-radius:999px;background:#fff;color:var(--pink-d);font:700 12px/22px var(--f-n);text-align:center;box-shadow:0 2px 6px #0002}
-.pin.wish .c{background:#fff;box-shadow:0 6px 14px #2a172022,0 0 0 2px var(--pink)}
-.pin.wish .ph{background:#fff;color:var(--pink)}
-.pin.wish .ph svg{width:20px;height:20px}
+.pin{position:relative;width:44px;height:44px;transition:transform .2s;--c:var(--t3)}
+.pin .c{position:absolute;inset:0;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--c);box-shadow:0 6px 14px #2a172033,0 0 0 3px #fff}
+.pin .ic{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
+.pin .ic svg{width:22px;height:22px}
+.pin b{position:absolute;right:-9px;top:-9px;min-width:26px;height:22px;padding:0 5px;border-radius:999px;background:#fff;color:var(--c);font:700 12px/22px var(--f-n);text-align:center;box-shadow:0 2px 6px #0002}
+.pin.t1{--c:var(--t1)}.pin.t2{--c:var(--t2)}.pin.t3{--c:var(--t3)}.pin.t4{--c:var(--t4)}
+.pin.wait .c,.pin.wish .c{background:#fff;box-shadow:0 6px 14px #2a172022,0 0 0 2.5px var(--pink)}
+.pin.wait .ic,.pin.wish .ic{color:var(--pink-d)}
+.pin.wait b{color:var(--pink-d);font-size:0;width:22px;min-width:22px;padding:0;display:grid;place-items:center}
+.pin.wait b svg{width:12px;height:12px}
+.pin.wish .c{box-shadow:0 6px 14px #2a172022,0 0 0 2px var(--pink),0 0 0 5px #fff}
 .pin.on{transform:scale(1.25) translateY(-4px)}
 .pin.pop{animation:drop .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes drop{from{transform:translateY(-40px) scale(.6);opacity:0}}
 .mtools{position:absolute;z-index:500;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;right:60px}
 .mtools .btn{box-shadow:var(--sh);min-height:42px;font-size:14px;padding:0 14px}
 .mtools .btn.ghost{background:#fffffff2}
-@media(max-width:899px){.mtools{top:12px;bottom:auto;right:12px}}
-.peek{position:absolute;z-index:600;left:12px;right:12px;bottom:12px;max-width:420px;background:var(--paper);border-radius:18px;box-shadow:0 16px 40px #2a172033;display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;cursor:pointer;animation:up .25s ease}
-.peek .th{width:88px;height:88px}
+.legend{position:absolute;z-index:500;top:12px;left:12px;background:#fffffff2;border-radius:14px;box-shadow:var(--sh);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:12.5px;max-width:calc(100% - 24px)}
+.legend b{font:600 12.5px var(--f-d);color:var(--ink)}
+.legend span{display:inline-flex;align-items:center;gap:5px;color:var(--muted);white-space:nowrap}
+.legend i{width:12px;height:12px;border-radius:50% 50% 50% 2px;transform:rotate(-45deg);background:var(--c);display:inline-block}
+.legend i.w{background:#fff;box-shadow:inset 0 0 0 2px var(--pink)}
+@media(max-width:599px){.mtools{top:12px;bottom:auto;right:12px}.legend{top:auto;bottom:12px;right:56px}}
+.peek{position:absolute;z-index:600;left:12px;right:12px;bottom:66px;max-width:420px;background:var(--paper);border-radius:18px;box-shadow:0 16px 40px #2a172033;display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;cursor:pointer;animation:up .25s ease}
+.peek .th{width:84px;height:84px}
 .peek h3{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .peek .x{align-self:start}
-@keyframes up{from{opacity:0;transform:translateY(14px)}}
-@media(min-width:900px){.peek{bottom:66px}}
+@media(max-width:599px){.peek{bottom:12px}}
 .tour{position:absolute;z-index:600;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh);font-size:14px;white-space:nowrap;max-width:calc(100% - 24px)}
 .tour span{overflow:hidden;text-overflow:ellipsis}
 .tour button{min-height:32px;padding:0 12px;border-radius:999px;background:#ffffff22;color:#fff;font:600 13px var(--f-d)}
-@media(max-width:899px){.tour{top:66px}}
-</style>
-<div class="app">
-<section class="mapbox" aria-label="แผนที่ร้าน">
-  <div id="map"></div>
-  <div class="nomap" id="noMap" hidden>โหลดแผนที่ไม่ได้ ดูรายชื่อร้านด้านล่างได้</div>
-  <div class="mtools" id="mtools">
-    <button class="btn" id="spinBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>วันนี้กินไหนดี</button>
-    <button class="btn ghost" id="tourBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c3-1 3-6 7-7s5-5 9-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg>ย้อนดูเส้นทาง</button>
-    <button class="btn ghost" id="nearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/></svg>ใกล้ฉัน</button>
-    <button class="btn ghost" id="fitBtn" aria-label="ดูทุกร้าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  </div>
-  <div class="tour" id="tour" hidden><span id="tourTxt"></span><button id="tourStop">หยุด</button></div>
-  <div class="peek" id="peek" hidden role="button" tabindex="0"></div>
-</section>
-
-<style>
+@media(max-width:599px){.tour{top:66px}}
 .pin-in{padding:22px clamp(16px,3vw,24px) 0}
 .eyebrow{font:600 13px var(--f-d);color:var(--muted);letter-spacing:.02em}
-.pin-in h1{font-size:clamp(28px,4vw,36px);margin:4px 0 2px}
+.pin-in h1{font-size:clamp(26px,3vw,32px);margin:4px 0 2px}
 .pin-in p{margin:0;color:var(--muted);font-size:14.5px}
 .tabs{display:flex;gap:6px;margin:16px 0 0;border-bottom:1px solid var(--line);padding-bottom:12px;overflow-x:auto;scrollbar-width:none}
 .tabs button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;font:600 15px var(--f-d);color:var(--muted);display:inline-flex;align-items:center;gap:8px}
 .tabs button:hover{color:var(--ink);background:var(--pink-soft)}
 .tabs button[aria-selected=true]{background:var(--pink);color:#fff}
 .tabs .c{font:500 12px var(--f-n);opacity:.85}
+.otd{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;width:100%;margin-top:12px;padding:8px;border-radius:14px;background:linear-gradient(120deg,#fff1f5,#ffe0ea);text-align:start}
+.otd .th{width:56px;height:56px}
+.otd small{display:block;font:600 12px var(--f-d);color:var(--pink-d)}
+.otd b{font:600 15px var(--f-d);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 .stat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .stat b{display:block;font:700 26px/1.1 var(--f-d)}
@@ -282,80 +227,250 @@ label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
 .chips button{flex:none;min-height:34px;padding:0 13px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font:500 14px var(--f-b);color:var(--muted)}
 .chips button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
 #list{display:grid;gap:10px;padding:12px clamp(16px,3vw,24px) 0}
-@media(max-width:899px) and (min-width:600px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:10px;cursor:pointer;text-align:start;transition:transform .16s,box-shadow .16s,border-color .16s}
 .card:hover,.card.on{transform:translateY(-2px);box-shadow:var(--sh);border-color:var(--pink-mid)}
-.th{width:92px;height:92px;border-radius:12px;overflow:hidden;position:relative;background:var(--pink-soft)}
-.th img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
 .card:hover .th img{transform:scale(1.04)}
-.tile{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,var(--a),var(--b))}
-.tile span{font:700 34px/1 var(--f-d);color:#fff}
 .cb{display:flex;flex-direction:column;gap:2px;padding-top:1px}
 .cb h3{font-size:17px;display:flex;align-items:center;gap:6px}
 .cb h3 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cb h3 em{font:600 11.5px var(--f-d);font-style:normal;color:#fff;background:var(--pink);border-radius:999px;padding:1px 8px;flex:none}
-.meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:0 7px}
-.meta span+span::before{content:"·";margin-inline-end:7px}
 .rows{display:grid;gap:3px;margin-top:6px}
 .row{display:grid;grid-template-columns:30px auto minmax(0,1fr);gap:7px;align-items:center;font-size:13.5px}
 .row b{font:600 12.5px var(--f-d);color:var(--muted)}
 .row .t{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .none{color:#bfa3ae;font-size:12.5px}
+.lock{display:inline-flex;align-items:center;gap:5px;font:600 12px var(--f-d);color:var(--muted)}
+.lock svg{width:13px;height:13px}
 .nopin{font-size:12px;color:var(--muted);background:var(--bg);border:1px dashed var(--line);border-radius:999px;padding:0 8px;width:max-content;margin-top:4px}
-.empty{text-align:center;padding:36px 18px;background:var(--paper);border:1px dashed var(--pink-mid);border-radius:var(--r)}
-.empty svg{width:64px;height:64px;margin:0 auto 10px}
-.empty h2{font-size:20px;margin-bottom:6px}
-.empty p{color:var(--muted);margin:0 0 14px;font-size:14.5px}
 .sk{border-radius:var(--r);background:linear-gradient(90deg,#f6ecf0,#fdf6f8,#f6ecf0);background-size:200% 100%;animation:shim 1.2s infinite;height:114px}
 @keyframes shim{to{background-position:-200% 0}}
-.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:900;min-height:54px;padding:0 22px;font-size:16px;box-shadow:0 10px 28px #c02c6055}
-@media(min-width:561px){.fab{display:none}}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--tabh) + 16px + env(safe-area-inset-bottom));z-index:1400;min-height:54px;padding:0 22px;font-size:16px;box-shadow:0 10px 28px #c02c6055;display:none}
+@media(max-width:599px){body[data-view=map] .fab:not([hidden]){display:inline-flex}}
 .foot{padding:20px clamp(16px,3vw,24px) 0;font-size:12.5px;color:var(--muted)}
 </style>
-<aside class="panel" id="panel">
-  <div class="pin-in">
-    <div class="eyebrow">ฟีม × นิว · บันทึกร้านที่ไปกินด้วยกัน</div>
-    <h1>ร้านที่เราไป</h1>
-    <p>ให้ดาวกันคนละเสียง รีวิวตามจริง เก็บรูปไว้ดูย้อนหลัง</p>
-    <div class="tabs" role="tablist">
-      <button role="tab" id="tabBeen" data-tab="been" aria-selected="true">ไปแล้ว <span class="c" id="cBeen"></span></button>
-      <button role="tab" id="tabWish" data-tab="wish" aria-selected="false">อยากไป <span class="c" id="cWish"></span></button>
+<section class="view" id="vMap" data-v="map">
+  <div class="mapbox" aria-label="แผนที่ร้าน">
+    <div id="map"></div>
+    <div class="nomap" id="noMap" hidden>โหลดแผนที่ไม่ได้ ดูรายชื่อร้านด้านล่างได้</div>
+    <div class="legend" id="legend"></div>
+    <div class="mtools" id="mtools">
+      <button class="btn" id="spinBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>วันนี้กินไหนดี</button>
+      <button class="btn ghost" id="tourBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c3-1 3-6 7-7s5-5 9-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg>ย้อนดูเส้นทาง</button>
+      <button class="btn ghost" id="fitBtn" aria-label="ดูทุกร้าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     </div>
-    <div class="feats">
-      <button data-f="wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 3v3M15 3v3M8 11h8M8 15h5"/></svg><b>สรุปปีของเรา</b><small id="fWrap"></small></button>
-      <button data-f="conq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><b>พิชิตกรุงเทพฯ</b><small id="fConq"></small></button>
-      <button data-f="battle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg><b>ศึกร้านโปรด</b><small id="fBattle"></small></button>
-      <button data-f="near"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg><b>ใกล้ฉัน</b><small id="fNear"></small></button>
-    </div>
-    <div id="otd"></div>
-    <div id="sumBox" hidden>
-      <div class="stats">
-        <div class="stat"><b id="sN">0</b><span>ร้านที่ไปด้วยกัน</span></div>
-        <div class="stat"><b><span id="sF">–</span><small>★</small></b><span>ฟีมให้เฉลี่ย</span></div>
-        <div class="stat"><b><span id="sW">–</span><small>★</small></b><span>นิวให้เฉลี่ย</span></div>
+    <div class="tour" id="tour" hidden><span id="tourTxt"></span><button id="tourStop">หยุด</button></div>
+    <div class="peek" id="peek" hidden role="button" tabindex="0"></div>
+  </div>
+  <aside class="panel" id="panel">
+    <div class="pin-in">
+      <div class="eyebrow">ฟีม × นิว · บันทึกร้านที่ไปกินด้วยกัน</div>
+      <h1>ร้านที่เราไป</h1>
+      <p>ให้ดาวกันคนละเสียง รีวิวตามจริง เก็บรูปไว้ดูย้อนหลัง</p>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabBeen" data-tab="been" aria-selected="true">ไปแล้ว <span class="c" id="cBeen"></span></button>
+        <button role="tab" id="tabWish" data-tab="wish" aria-selected="false">อยากไป <span class="c" id="cWish"></span></button>
       </div>
-      <div class="facts" id="facts"></div>
-    </div>
-    <div id="toolBox">
-      <div class="tools">
-        <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="q" type="search" placeholder="ค้นหาชื่อร้าน ย่าน เมนู" aria-label="ค้นหา"></div>
-        <select id="sort" aria-label="เรียงตาม">
-          <option value="date">ไปล่าสุด</option>
-          <option value="avg">คะแนนรวม</option>
-          <option value="feem">ฟีมให้สูงสุด</option>
-          <option value="new">นิวให้สูงสุด</option>
-          <option value="gap">เห็นต่างกันมากสุด</option>
-          <option value="name">ตามชื่อ</option>
-        </select>
+      <div id="otd"></div>
+      <div id="sumBox" hidden>
+        <div class="stats">
+          <div class="stat"><b id="sN">0</b><span>ร้านที่ไปด้วยกัน</span></div>
+          <div class="stat"><b><span id="sF">–</span><small>★</small></b><span>ฟีมให้เฉลี่ย</span></div>
+          <div class="stat"><b><span id="sW">–</span><small>★</small></b><span>นิวให้เฉลี่ย</span></div>
+        </div>
+        <div class="facts" id="facts"></div>
       </div>
-      <div class="chips" id="chips"></div>
+      <div id="toolBox">
+        <div class="tools">
+          <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="q" type="search" placeholder="ค้นหาชื่อร้าน ย่าน เมนู" aria-label="ค้นหา"></div>
+          <select id="sort" aria-label="เรียงตาม">
+            <option value="date">ไปล่าสุด</option>
+            <option value="avg">อร่อยที่สุด</option>
+            <option value="feem">ฟีมให้สูงสุด</option>
+            <option value="new">นิวให้สูงสุด</option>
+            <option value="gap">เห็นต่างกันมากสุด</option>
+            <option value="name">ตามชื่อ</option>
+          </select>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+    <div id="list" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+    <div class="foot">คะแนนและรีวิวเป็นความเห็นส่วนตัวของฟีมกับนิว · แผนที่ © OpenStreetMap</div>
+  </aside>
+</section>
+
+<style>
+.page{max-width:1080px;margin:0 auto;padding:clamp(20px,4vw,40px) clamp(16px,4vw,40px) 48px}
+.ph1{margin-bottom:20px}
+.ph1 h1{font-size:clamp(28px,4vw,40px);margin-top:4px}
+.ph1 p{margin:6px 0 0;color:var(--muted);max-width:42em}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi b{display:block;font:700 clamp(28px,4vw,38px)/1.05 var(--f-d)}
+.kpi b small{font-size:15px;color:var(--muted);font-weight:600;margin-inline-start:4px}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi .bar{height:6px;border-radius:3px;background:var(--pink-soft);margin-top:10px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:var(--pink);border-radius:3px}
+@media(max-width:599px){.kpis{gap:8px}.kpi{padding:10px 12px}}
+.card2{background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:899px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.chead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.chead h2{font-size:18px;margin-inline-end:auto}
+.chead .seg button{min-height:36px;font-size:14px;padding:0 14px}
+#cmap{height:min(66dvh,640px);background:#fbf7f8}
+#cmap.leaflet-container{background:#fbf7f8}
+.clegend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 16px 14px;font-size:12.5px;color:var(--muted)}
+.clegend span{display:inline-flex;align-items:center;gap:6px}
+.clegend i{width:14px;height:14px;border-radius:4px;background:var(--c);box-shadow:inset 0 0 0 1px #0000000d}
+.ctip{font:600 13px var(--f-d)!important;border-radius:10px!important;border:0!important;box-shadow:var(--sh)!important;padding:6px 10px!important}
+.ctip small{display:block;font:400 12px var(--f-b);color:var(--muted)}
+.plist{padding:6px 16px 14px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px;cursor:pointer}
+.prow:last-child{border:0}
+.prow b{font:600 15px var(--f-d)}
+.prow .n{font:600 13px var(--f-n);color:var(--pink-d)}
+.prow .bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--pink-soft);overflow:hidden}
+.prow .bar i{display:block;height:100%;background:var(--pink);border-radius:3px}
+.prow.on b{color:var(--pink-d)}
+.plist .empty{padding:20px 12px;border:0}
+.picked-list{padding:0 16px 14px;display:grid;gap:8px}
+.picked-list .card{grid-template-columns:56px minmax(0,1fr)}
+.picked-list .th{width:56px;height:56px}
+.h3{font:700 20px var(--f-d);margin:30px 0 4px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.badge{border:1px solid var(--line);border-radius:16px;padding:16px 12px;text-align:center;background:#fff}
+.badge .md{width:58px;height:58px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffd2e0,#e5457a);color:#fff;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--pink-mid)}
+.badge .md svg{width:28px;height:28px}
+.badge b{display:block;font:600 14.5px/1.25 var(--f-d)}
+.badge small{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:3px}
+.badge.no{background:var(--bg)}
+.badge.no .md{background:#eee3e7;box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--line);color:#c7b3bb}
+.badge.no b{color:#a8909a}
+.badge .pb{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
+.badge .pb i{display:block;height:100%;background:var(--pink-mid)}
+.credit{font-size:12px;color:var(--muted);margin-top:24px}
+.credit a{color:inherit}
+</style>
+<section class="view" id="vConq" data-v="conq" hidden><div class="page">
+  <div class="ph1"><div class="eyebrow">ฟีม × นิว</div><h1>พิชิตประเทศไทย</h1><p>ทุกร้านที่ปักหมุดจะระบายสีจังหวัดและเขตที่เราไปกินด้วยกัน ยิ่งไปบ่อยสียิ่งเข้ม</p></div>
+  <div class="kpis" id="cKpi"></div>
+  <div class="cgrid">
+    <div class="card2">
+      <div class="chead"><h2 id="cTitle">ทั้งประเทศ</h2><div class="seg" id="cSeg"><button data-v="th" aria-pressed="true">77 จังหวัด</button><button data-v="bkk" aria-pressed="false">กรุงเทพฯ 50 เขต</button></div></div>
+      <div id="cmap"></div>
+      <div class="clegend" id="cLegend"></div>
+    </div>
+    <div class="card2">
+      <div class="chead"><h2 id="cListT">ไปบ่อยที่สุด</h2></div>
+      <div class="plist" id="cList"></div>
+      <div class="picked-list" id="cPicked"></div>
     </div>
   </div>
-  <div id="list" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
-  <div class="foot">คะแนนและรีวิวเป็นความเห็นส่วนตัวของฟีมกับนิว · แผนที่ © OpenStreetMap</div>
-</aside>
+  <div class="h3" id="bTitle">เหรียญรางวัล</div>
+  <div class="bgrid" id="bGrid"></div>
+  <p class="credit">ขอบเขตจังหวัดและเขต: <a href="https://github.com/chingchai/OpenGISData-Thailand" target="_blank" rel="noopener">OpenGISData-Thailand</a> (CC BY 4.0)</p>
+</div></section>
+
+<style>
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:32px;align-items:center}
+@media(max-width:899px){.wgrid{grid-template-columns:minmax(0,1fr);gap:16px}}
+.wside .yrs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.wside .yrs button{min-height:40px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);background:#fff;font:600 15px var(--f-d)}
+.wside .yrs button[aria-pressed=true]{background:var(--pink);color:#fff;box-shadow:none}
+.wside .acts{display:flex;gap:8px;flex-wrap:wrap}
+.story{position:relative;aspect-ratio:9/16;max-height:calc(100dvh - 120px);width:100%;margin:0 auto;border-radius:28px;overflow:hidden;box-shadow:0 30px 70px #2a172033;display:flex;flex-direction:column;user-select:none;cursor:pointer}
+@media(max-width:599px){.story{max-height:none;aspect-ratio:auto;height:calc(100dvh - 58px - var(--tabh) - 120px);min-height:520px;border-radius:22px}}
+.wprog{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:4px;z-index:3}
+.wprog i{flex:1;height:3px;border-radius:2px;background:#ffffff55}
+.wprog i.on{background:#fff}
+.s-white .wprog i{background:#2a172022}.s-white .wprog i.on,.s-blush .wprog i.on{background:var(--pink)}.s-blush .wprog i{background:#2a172022}
+.slide{flex:1;padding:56px 26px 40px;display:flex;flex-direction:column;justify-content:center;gap:10px;animation:up .35s ease}
+.slide .k{font:600 15px var(--f-d);opacity:.8}
+.slide h2{font-size:clamp(28px,3.4vw,36px);line-height:1.15;text-wrap:balance}
+.slide .hg{font:700 clamp(84px,11vw,120px)/1 var(--f-d)}
+.slide p{margin:0;font-size:16px;opacity:.85}
+.slide .ph{width:min(220px,66%);aspect-ratio:1;border-radius:22px;overflow:hidden;position:relative;margin:6px 0;box-shadow:0 18px 40px #0003}
+.slide .ph img{width:100%;height:100%;object-fit:cover}
+.slide .vsb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.slide .vsb div{border-radius:18px;padding:14px;background:#ffffff22;font-size:14px}
+.slide .vsb b{display:block;font:700 40px/1.1 var(--f-d)}
+.slide .vsb small{font-size:12px;opacity:.8}
+.slide .vsb.w{color:var(--pink-d)}
+.slide .vsb.w div{background:#fff}
+.slide .mon{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:140px;margin-top:10px}
+.slide .mon div{display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:4px}
+.slide .mon i{display:block;width:100%;border-radius:4px 4px 0 0;background:currentColor;min-height:3px;opacity:.9}
+.slide .mon span{font-size:10px;opacity:.7}
+.slide .sum{display:grid;gap:4px;margin-top:8px}
+.slide .sum div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #2a172014;padding:8px 0;font-size:15px}
+.slide .sum b{font-family:var(--f-d);text-align:end}
+.s-pink{background:linear-gradient(160deg,#ff7aa6,#e5457a);color:#fff}
+.s-white{background:#fff;color:var(--ink)}
+.s-ink{background:var(--ink);color:#fff}
+.s-blush{background:linear-gradient(160deg,#ffe8ef,#ffc8d9);color:var(--ink)}
+.wnav{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:space-between;padding:0 12px;pointer-events:none;font-size:12px;opacity:.65}
+</style>
+<section class="view" id="vWrap" data-v="wrap" hidden><div class="page">
+  <div class="wgrid">
+    <div class="wside">
+      <div class="ph1" style="margin:0"><div class="eyebrow">ฟีม × นิว</div><h1>สรุปปีของเรา</h1><p>มื้อแรกของปี ร้านโปรด ใครใจดีกว่า ใครรู้ใจกว่า และเดือนที่ออกไปกินบ่อยที่สุด แตะการ์ดเพื่อไปต่อ แล้วบันทึกเป็นรูปลงสตอรี่ได้</p></div>
+      <div class="yrs" id="wYears"></div>
+      <div class="acts"><button class="btn" id="wSave">บันทึกเป็นรูปลงสตอรี่</button><button class="btn ghost" id="wRestart">เริ่มดูใหม่</button></div>
+    </div>
+    <div class="story" id="story" tabindex="0" aria-label="สไลด์สรุปปี"></div>
+  </div>
+</div></section>
+
+<style>
+.bwrap{max-width:720px;margin:0 auto;text-align:center}
+.bt .rd{font:600 13px var(--f-d);color:var(--muted)}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center;margin-top:16px}
+.vs .o{width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 15px var(--f-d)}
+.vc{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;text-align:center;transition:transform .15s,box-shadow .15s}
+.vc:hover{transform:translateY(-4px);box-shadow:var(--sh)}
+.vc:active{transform:scale(.97)}
+.vc .im{aspect-ratio:1;position:relative;background:var(--pink-soft)}
+.vc .im img{width:100%;height:100%;object-fit:cover}
+.vc .tx{padding:10px 10px 12px}
+.vc b{display:block;font:600 16px/1.25 var(--f-d)}
+.vc small{color:var(--muted);font-size:12.5px}
+.champ .im{width:min(240px,70%);margin:14px auto;border-radius:50%;overflow:hidden;aspect-ratio:1;position:relative;box-shadow:0 0 0 6px #fff,0 0 0 10px var(--pink)}
+.champ .im img{width:100%;height:100%;object-fit:cover}
+.champ h2{font-size:30px;margin-top:14px}
+.bstart{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:28px 20px}
+.bstart .trophy{width:84px;height:84px;margin:0 auto 10px;color:var(--pink)}
+.bracket{display:flex;justify-content:center;gap:4px;margin:12px 0 0}
+.bracket i{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.bracket i.d{background:var(--pink)}
+</style>
+<section class="view" id="vBattle" data-v="battle" hidden><div class="page">
+  <div class="ph1"><div class="eyebrow">ฟีม × นิว</div><h1>ศึกร้านโปรด</h1><p>จับร้านที่ให้ดาวครบสองคนมาแข่งกันทีละคู่ เลือกร้านที่ชอบกว่า ไปเรื่อยๆ จนได้แชมป์ร้านโปรดตลอดกาล</p></div>
+  <div class="bwrap" id="bBody"></div>
+</div></section>
+
+<style>
+.nlist{display:grid;gap:10px}
+.nr{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+.nr .th{width:72px;height:72px}
+.nr b{font:600 16px var(--f-d);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nr .km{font:600 14px var(--f-n);color:var(--pink-d)}
+.nr .acts2{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.nr .btn{min-height:40px;padding:0 12px;font-size:13.5px}
+@media(max-width:599px){.nr{grid-template-columns:60px minmax(0,1fr)}.nr .th{width:60px;height:60px}.nr .acts2{grid-column:1/-1;justify-content:start}}
+.me-dot{width:18px;height:18px;border-radius:50%;background:#3b82f6;box-shadow:0 0 0 4px #fff,0 0 0 9px #3b82f633}
+.locbox{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:28px 20px;text-align:center}
+.locbox svg{width:64px;height:64px;color:var(--pink);margin:0 auto 10px}
+</style>
+<section class="view" id="vNear" data-v="near" hidden><div class="page" style="max-width:820px">
+  <div class="ph1"><div class="eyebrow">ฟีม × นิว</div><h1>ใกล้ฉัน</h1><p>ออกมาข้างนอกแล้วนึกไม่ออกว่าจะกินอะไร ดูร้านที่อยากไปหรือร้านโปรดที่ใกล้ที่สุดจากตรงนี้</p></div>
+  <div class="seg" id="nearSeg" style="margin-bottom:14px"><button data-v="wish" aria-pressed="true">ร้านที่อยากไป</button><button data-v="fav" aria-pressed="false">ร้านโปรด 4 ดาวขึ้นไป</button></div>
+  <div id="nBody"></div>
+</div></section>
+</main>
 </div>
+<nav class="tabbar" id="tabbar" aria-label="เมนูหลัก"></nav>
 <button class="btn fab" id="fab" hidden>+ เพิ่มร้าน</button>
 
 <style>
@@ -366,7 +481,6 @@ dialog[open]{animation:up .22s ease}
 @media(max-width:640px){dialog:not(.sm){width:100%;max-width:100%;max-height:calc(100dvh - 24px);margin:auto 0 0;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}}
 .dh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 20px;background:#fffffff2;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .dh h2{font-size:18px;margin-inline-end:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.x{width:40px;height:40px;border-radius:50%;background:var(--pink-soft);color:var(--pink-d);font-size:22px;line-height:1;flex:none}
 .dp{padding:18px 20px 24px}
 .gal{position:relative;background:#f7eef1}
 .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -384,28 +498,35 @@ dialog[open]{animation:up .22s ease}
 .addr{font-size:14px;color:var(--muted);margin-top:6px}
 .score{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
 .score .n{font:700 34px/1 var(--f-d);color:var(--pink-d)}
+.score .tg{font:600 13px var(--f-d);color:#fff;background:var(--c);border-radius:999px;padding:3px 12px}
 .match{display:inline-flex;align-items:center;gap:6px;background:var(--pink);color:#fff;border-radius:999px;padding:3px 12px 3px 8px;font:600 13px var(--f-d)}
 .match svg{width:16px;height:16px}
+.wait{display:inline-flex;align-items:center;gap:8px;background:var(--pink-soft);color:var(--pink-d);border-radius:999px;padding:6px 14px;font:600 14px var(--f-d)}
+.wait svg{width:16px;height:16px}
 .kv{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .kv span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px}
 .revs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
 @media(max-width:640px){.revs{grid-template-columns:minmax(0,1fr)}}
 .rv{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
 .rv.mine{border-color:var(--pink-mid);background:#fffafc}
+.rv.lockd{background:repeating-linear-gradient(135deg,#fff,#fff 10px,#fdf3f6 10px,#fdf3f6 20px)}
+.rv .muted{color:var(--muted);font-size:14px}
 .rvh{display:flex;align-items:center;gap:10px}
 .rvh b{font:700 16px var(--f-d);margin-inline-end:auto}
 .rv p{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.gline{margin-top:10px;font-size:13.5px;color:var(--muted);background:var(--bg);border-radius:10px;padding:6px 10px}
+.gline b{color:var(--pink-d)}
+.guess{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.guess .lbl{margin:0 0 2px}
 .pick{display:flex;margin:8px 0 2px}
 .pick button{width:44px;height:44px;font:30px/1 Arial,sans-serif;position:relative;color:var(--star-off);transition:transform .12s}
 .pick button:active{transform:scale(1.2)}
 .pick button::after{content:"★";position:absolute;inset:0;display:grid;place-items:center;color:var(--star);clip-path:inset(0 calc((1 - var(--f,0))*100%) 0 0)}
-.hint{font-size:13px;color:var(--muted);margin:2px 0 10px}
+.pick.sm button{width:38px;height:38px;font-size:24px}
+.pick.sm button::after{color:var(--ink)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
-.seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{min-height:42px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font:500 15px var(--f-b);background:var(--paper)}
-.seg button[aria-pressed=true]{background:var(--pink);color:#fff;box-shadow:none}
 .gsearch{background:var(--pink-soft);border-radius:var(--r);padding:14px}
 .gsearch .lbl{margin-top:0;display:flex;align-items:center;gap:8px}
 .gsearch .lbl svg{width:18px;height:18px}
@@ -429,8 +550,8 @@ dialog[open]{animation:up .22s ease}
 .thumbs button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#2a1720cc;color:#fff;font-size:14px;line-height:1}
 .addph{width:76px;height:76px;border-radius:12px;border:1.5px dashed var(--pink-mid);display:grid;place-items:center;color:var(--pink-d);font:600 13px var(--f-d);cursor:pointer;text-align:center;margin:0}
 .err{color:var(--pink-d);font-size:14px;min-height:20px;margin:10px 0 0}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:15px;z-index:2000;max-width:calc(100% - 32px);text-align:center;box-shadow:var(--sh);white-space:nowrap}
-@media(max-width:560px){body:has(.fab:not([hidden])) #toast{bottom:calc(86px + env(safe-area-inset-bottom))}}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:15px;z-index:2000;max-width:calc(100% - 32px);text-align:center;box-shadow:var(--sh)}
+@media(max-width:599px){#toast{bottom:calc(var(--tabh) + 80px + env(safe-area-inset-bottom))}}
 .slot{text-align:center;padding:26px 20px 24px}
 .slot .k{font-size:14px;color:var(--muted)}
 .slot .reel{height:64px;overflow:hidden;margin:10px 0 6px}
@@ -441,14 +562,26 @@ dialog[open]{animation:up .22s ease}
 .slot .acts{justify-content:center;border:0}
 .burst{position:fixed;pointer-events:none;z-index:3000;width:18px;height:18px;animation:fly 1s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.4) rotate(var(--r));opacity:0}}
+.rev{text-align:center;padding:24px 20px}
+.rev .k{font-size:13px;color:var(--muted)}
+.rev h2{font-size:24px;margin:4px 0 16px}
+.flip2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fc{perspective:900px;height:150px}
+.fc .in{position:relative;height:100%;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.3,.5,1)}
+.fc.on .in{transform:rotateY(180deg)}
+.fc .bk,.fc .fr{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;align-content:center;gap:6px}
+.fc .bk{background:var(--pink);color:#fff;font:700 22px var(--f-d)}
+.fc .bk::after{content:"?";display:block;font-size:40px;opacity:.6}
+.fc .fr{transform:rotateY(180deg);background:#fff;box-shadow:inset 0 0 0 2px var(--pink-mid)}
+.fc .fr b{font:600 15px var(--f-d);color:var(--muted)}
+.fc .fr .n{font:700 40px/1 var(--f-d);color:var(--pink-d)}
+#revMsg{margin-top:16px;font:600 17px var(--f-d)}
+#revMsg p{font:400 14px var(--f-b);color:var(--muted);margin:6px 0 0}
 </style>
 <dialog id="dlg" aria-labelledby="dName"></dialog>
 <dialog id="revDlg" class="sm" aria-labelledby="revName"><div class="rev"><div class="k">เปิดดาวพร้อมกัน</div><h2 id="revName"></h2>
   <div class="flip2"><div class="fc" id="fc_feem"><div class="in"><div class="bk">ฟีม</div><div class="fr"></div></div></div><div class="fc" id="fc_new"><div class="in"><div class="bk">นิว</div><div class="fr"></div></div></div></div>
   <div id="revMsg" aria-live="polite"></div><div class="acts" style="justify-content:center;border:0"><button class="btn" data-close>เยี่ยมเลย</button></div></div></dialog>
-<dialog id="fDlg" aria-label="ลูกเล่น"></dialog>
-<dialog id="wrapDlg" aria-label="สรุปปีของเรา"></dialog>
-
 <dialog id="spinDlg" class="sm" aria-label="สุ่มร้าน">
   <div class="slot">
     <div class="k" id="slotK">วันนี้ไปกินที่...</div>
@@ -457,7 +590,6 @@ dialog[open]{animation:up .22s ease}
     <div class="acts"><button class="btn" id="slotGo" hidden>ดูร้านนี้</button><button class="btn ghost" id="slotAgain">สุ่มใหม่</button><button class="btn ghost" data-close>ปิด</button></div>
   </div>
 </dialog>
-
 <dialog id="editDlg" aria-labelledby="eT">
   <div class="dh"><h2 id="eT">เพิ่มร้าน</h2><button class="x" data-close aria-label="ปิด">×</button></div>
   <form class="dp" id="editForm" novalidate>
@@ -484,7 +616,7 @@ dialog[open]{animation:up .22s ease}
     <div id="mineBox">
       <div class="lbl" id="mineLbl">ดาวของคุณ</div>
       <div class="pick" id="fPick" role="group" aria-label="ให้ดาว"></div>
-      <div class="hint">แตะดาวดวงเดิมซ้ำเพื่อให้ครึ่งดาว</div>
+      <div class="hint">แตะดาวดวงเดิมซ้ำเพื่อให้ครึ่งดาว ดาวจะปิดไว้จนกว่าอีกคนจะให้ดาว</div>
       <textarea id="fReview" maxlength="2000" placeholder="อร่อยไหม อะไรควรสั่ง บรรยากาศเป็นยังไง" aria-label="รีวิวของคุณ"></textarea>
       <div class="lbl">รูป</div>
       <div class="thumbs" id="fThumbs"></div>
@@ -493,7 +625,6 @@ dialog[open]{animation:up .22s ease}
     <div class="acts" style="border:0;padding-top:0"><button class="btn" id="eSave" style="flex:1">บันทึกร้าน</button><button type="button" class="btn ghost" data-close>ยกเลิก</button></div>
   </form>
 </dialog>
-
 <dialog id="pinDlg" class="sm" aria-labelledby="pT">
   <div class="dh"><h2 id="pT">เข้าสู่ระบบ</h2><button class="x" data-close aria-label="ปิด">×</button></div>
   <form class="dp" id="pinForm" novalidate>
@@ -510,908 +641,6 @@ dialog[open]{animation:up .22s ease}
 <div id="toast" hidden role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>
-{
-/* ============ ตั้งค่า ============ */
-const API = "https://script.google.com/macros/s/AKfycbzR3lsyg7umfVlKn6G4RGInyogRdmDBuzRBgamKD_GckINQCOJfsUXbSeDPs4ZVE1edpg/exec";
-const PEOPLE = { feem: "ฟีม", new: "นิว" };
-const TYPES = ["คาเฟ่","อาหารไทย","ญี่ปุ่น","เกาหลี","ชาบู ปิ้งย่าง","อิตาเลียน","ของหวาน","สตรีทฟู้ด","บาร์"];
-const PRICE = ["", "฿", "฿฿", "฿฿฿", "฿฿฿฿"];
-const HOME = [13.7466, 100.5393];
-/* ================================= */
-
-const $ = i => document.getElementById(i);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const demo = !API;
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const wide = () => matchMedia("(min-width:900px)").matches;
-const HEART = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z"/></svg>`;
-const HEART_O = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20s-7.5-4.9-7.5-10.3A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.7C19.5 15.1 12 20 12 20z"/></svg>`;
-let items = [], me = null, pin = "", pinWho = "feem", pinSet = {feem: true, new: true};
-let tab = "been", q = "", type = "", sort = "date", openId = null, selId = null, busy = false;
-try { pin = localStorage.getItem("eats_pin") || ""; pinWho = localStorage.getItem("eats_who") || "feem"; } catch (e) {}
-if (!PEOPLE[pinWho]) pinWho = "feem";
-
-/* ---------- โหมดทดลองในเครื่อง (เมื่อยังไม่ได้ใส่ API) ---------- */
-const DEMO_PIN = { feem: "1111", new: "2222" };
-let DB = [];
-function dView(v) {
-  return JSON.parse(JSON.stringify(DB)).map(r => {
-    const both = r.feem.stars > 0 && r.new.stars > 0;
-    const one = k => { const show = both || k === v; return {stars: show ? r[k].stars : 0, review: show ? r[k].review : "", rated: r[k].stars > 0, hidden: !show && r[k].stars > 0}; };
-    return {...r, feem: one("feem"), new: one("new"), revealed: both, guess: {feem: both || v === "feem" ? r.guess.feem : 0, new: both || v === "new" ? r.guess.new : 0}};
-  });
-}
-function demoApi(action, p) {
-  if (action === "list") return {ok: true, items: dView(null)};
-  const who = DEMO_PIN[pinWho] === pin ? pinWho : null;
-  if (!who) throw new Error("pin");
-  const it = DB.find(x => x.id === p.id);
-  if (action === "resolve") { const n = p.q.replace(/https?:\S+/, "").trim() || "ร้านจากลิงก์"; return {ok: true, places: [0, 1, 2].map(i => ({name: n, lat: 13.72 + Math.random() * .08, lng: 100.52 + Math.random() * .08, address: `ถนนสุขุมวิท ${i + 1} แขวงคลองเตยเหนือ เขต${["วัฒนา", "พญาไท", "ปทุมวัน"][i]} กรุงเทพมหานคร`, area: ["วัฒนา", "พญาไท", "ปทุมวัน"][i], map: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(n)}))}; }
-  if (action === "save") {
-    const geo = {lat: p.item.lat === "" ? null : p.item.lat, lng: p.item.lng === "" ? null : p.item.lng, address: p.item.addr};
-    if (p.item.id) Object.assign(DB.find(x => x.id === p.item.id), p.item, geo);
-    else DB.push({...p.item, ...geo, id: "d" + Date.now() + Math.random().toString(36).slice(2, 5), feem: {stars: 0, review: ""}, new: {stars: 0, review: ""}, guess: {feem: 0, new: 0}, photos: []});
-  }
-  if (action === "rate") { const both = it.feem.stars > 0 && it.new.stars > 0; if (!both && p.guess >= .5) it.guess[who] = p.guess; it[who] = {stars: p.stars, review: p.review}; }
-  if (action === "photo") it.photos.push("data:image/jpeg;base64," + p.data);
-  if (action === "delPhoto") it.photos = it.photos.filter(x => x !== p.photo);
-  if (action === "delete") DB = DB.filter(x => x.id !== p.id);
-  return {ok: true, who, items: dView(who)};
-}
-async function publicList() {
-  if (demo) return dView(null);
-  const j = await (await fetch(API)).json();
-  if (!j.ok) throw new Error(j.error);
-  if (j.pinSet) pinSet = j.pinSet;
-  return j.items;
-}
-
-/* ---------- เชื่อมต่อ ---------- */
-async function api(action, payload = {}) {
-  if (demo) return demoApi(action, payload);
-  let r;
-  try { r = await fetch(API, {method: "POST", body: JSON.stringify({action, pin, who: pinWho, ...payload})}); }
-  catch (e) { throw new Error("net"); }
-  const j = await r.json().catch(() => ({ok: false, error: "net"}));
-  if (!j.ok) throw new Error(j.error || "error");
-  return j;
-}
-const ERR = {pin: "รหัสไม่ถูกต้อง", pinshort: "รหัสต้องเป็นตัวเลข 4–12 หลัก", locked: "ใส่รหัสผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่", notfound: "ไม่พบร้านนี้แล้ว ลองรีเฟรชหน้า", toomany: "ร้านนี้มีรูปครบ 30 รูปแล้ว", noname: "ใส่ชื่อร้านก่อนนะ", net: "เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่"};
-const em = e => ERR[e.message] || "ทำไม่สำเร็จ ลองใหม่อีกครั้ง";
-let tT;
-function toast(t, keep) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(tT); if (!keep) tT = setTimeout(() => el.hidden = true, 2600); }
-function load(btn, on, label) { if (!btn) return; if (on) { btn.dataset.l = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span><span>${esc(label || "กำลังบันทึก")}</span>`; } else if (btn.dataset.l != null) { btn.disabled = false; btn.innerHTML = btn.dataset.l; delete btn.dataset.l; } }
-
-/* ---------- ตัวช่วยแสดงผล ---------- */
-const avg = it => it.revealed ? (it.feem.stars + it.new.stars) / 2 : 0;
-const gap = it => it.revealed ? Math.abs(it.feem.stars - it.new.stars) : -1;
-const match = it => it.revealed && it.feem.stars >= 4.5 && it.new.stars >= 4.5;
-const f1 = n => n ? (Math.round(n * 10) / 10).toFixed(1) : "–";
-const stars = (v, s = 15) => `<span class="stars" style="--v:${+v || 0};--s:${s}px" role="img" aria-label="${f1(v)} จาก 5 ดาว"></span>`;
-const thDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString("th-TH", {day: "numeric", month: "short", year: "2-digit"}) : ""; };
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const hasGeo = it => it.lat != null && it.lng != null && Number.isFinite(+it.lat) && Number.isFinite(+it.lng);
-const pUrl = (p, w) => p.startsWith("data:") ? p : /^[\w-]+$/.test(p) ? `https://lh3.googleusercontent.com/d/${p}=w${w}` : "";
-const pImg = (p, w, alt, lazy = true) => `<img src="${esc(pUrl(p, w))}" alt="${esc(alt)}" ${lazy ? 'loading="lazy"' : ""} decoding="async" data-fb="${p.startsWith("data:") ? "" : esc(p)}" data-w="${w}">`;
-const HUES = [["#ff9fbd","#e5457a"],["#ffc2a8","#f0708a"],["#f7a8d0","#c94f8f"],["#ffb3b3","#e0566b"],["#f9c6d7","#d9658c"]];
-const hue = s => HUES[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
-const initial = it => [...(it.name.replace(/^(ร้าน|คาเฟ่)\s*/, "").trim() || it.name)][0] || "•";
-const tile = it => { const [a, b] = hue(it.name); return `<div class="tile" style="--a:${a};--b:${b}"><span>${esc(initial(it))}</span></div>`; };
-const metaHtml = (it, withDate = true) => [it.type, it.area, it.price ? PRICE[it.price] : "", withDate && it.status !== "wish" ? thDate(it.date) : ""].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
-const route = () => items.filter(i => i.status !== "wish" && hasGeo(i) && i.date).sort((a, b) => a.date.localeCompare(b.date));
-
-/* ---------- แผนที่ ---------- */
-let map = null, layer = null, line = null, marks = {}, fitted = false, popId = null;
-function initMap() {
-  if (!window.L) { $("noMap").hidden = false; $("mtools").hidden = true; return; }
-  map = L.map("map", {zoomControl: false}).setView(HOME, 12);
-  L.control.zoom({position: "bottomright"}).addTo(map);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-  layer = L.layerGroup().addTo(map);
-  map.on("click", () => select(null));
-}
-function pinHtml(it) {
-  if (it.status === "wish") return `<div class="pin wish" data-pid="${esc(it.id)}"><div class="c"></div><div class="ph">${HEART_O}</div></div>`;
-  const ph = it.photos[0] ? `style="background-image:url('${esc(pUrl(it.photos[0], 160))}')"` : `style="background:linear-gradient(135deg,${hue(it.name).join(",")})"`;
-  return `<div class="pin" data-pid="${esc(it.id)}"><div class="c"></div><div class="ph" ${ph}>${it.photos[0] ? "" : esc(initial(it))}</div>${avg(it) ? `<b>${f1(avg(it))}</b>` : ""}</div>`;
-}
-function drawMap(shown) {
-  if (!map) return;
-  layer.clearLayers(); marks = {};
-  const pts = [];
-  for (const it of shown) {
-    if (!hasGeo(it)) continue;
-    const m = L.marker([+it.lat, +it.lng], {icon: L.divIcon({className: "", html: pinHtml(it), iconSize: [46, 46], iconAnchor: [23, 52]}), title: it.name, riseOnHover: true});
-    m.on("click", e => { L.DomEvent.stopPropagation(e); select(it.id, true); });
-    m.addTo(layer); marks[it.id] = m; pts.push([+it.lat, +it.lng]);
-  }
-  const r = tab === "been" ? route().filter(i => shown.includes(i)) : [];
-  line = r.length > 1 ? L.polyline(r.map(i => [+i.lat, +i.lng]), {color: "#e5457a", weight: 3, opacity: .45, dashArray: "2 8", lineCap: "round"}).addTo(layer) : null;
-  if (popId && marks[popId]) { const el = marks[popId].getElement()?.querySelector(".pin"); if (el) el.classList.add("pop"); }
-  popId = null;
-  if (selId) hiPin(selId);
-  if (!fitted && pts.length) { fit(pts, false); fitted = true; }
-  $("tourBtn").hidden = route().length < 2;
-}
-function fit(pts, anim = true) {
-  pts = pts || Object.values(marks).map(m => m.getLatLng());
-  if (!map || !pts.length) return;
-  if (pts.length === 1) map.setView(pts[0], 15, {animate: anim && !calm});
-  else map.fitBounds(L.latLngBounds(pts), {padding: [60, 60], maxZoom: 16, animate: anim && !calm});
-}
-function hiPin(id) {
-  document.querySelectorAll(".pin").forEach(p => p.classList.toggle("on", p.dataset.pid === id));
-  for (const k in marks) marks[k].setZIndexOffset(k === id ? 1000 : 0);
-}
-function select(id, fromMap) {
-  selId = id; hiPin(id);
-  document.querySelectorAll(".card").forEach(c => c.classList.toggle("on", c.dataset.id === id));
-  const it = items.find(x => x.id === id);
-  if (!it) { $("peek").hidden = true; return; }
-  if (map && hasGeo(it)) map.panTo([+it.lat, +it.lng], {animate: !calm});
-  $("peek").innerHTML = `<div class="th">${it.photos[0] ? pImg(it.photos[0], 300, it.name, false) : tile(it)}</div>
-    <div><h3>${esc(it.name)}</h3><div class="meta">${metaHtml(it)}</div>
-      ${it.status === "wish" ? (it.dish ? `<div class="meta">อยากลอง: ${esc(it.dish)}</div>` : "") : `<div class="rows">${rowHtml(it, "feem", 13, false)}${rowHtml(it, "new", 13, false)}</div>`}</div>
-    <button class="x" data-close-peek aria-label="ปิด">×</button>`;
-  $("peek").dataset.id = id; $("peek").hidden = false;
-  if (fromMap && wide()) { const c = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`); if (c) c.scrollIntoView({block: "nearest", behavior: calm ? "auto" : "smooth"}); }
-}
-function showOnMap(id) {
-  const it = items.find(x => x.id === id);
-  if (!it || !map || !hasGeo(it)) return false;
-  if (it.status !== tab) { tab = it.status; type = ""; render(); }
-  if (!wide()) document.querySelector(".mapbox").scrollIntoView({behavior: calm ? "auto" : "smooth"});
-  map.flyTo([+it.lat, +it.lng], 16, {duration: calm ? 0 : 1});
-  select(id);
-  return true;
-}
-
-/* ---------- ย้อนดูเส้นทาง ---------- */
-let tourT = null;
-function stopTour() { clearTimeout(tourT); tourT = null; $("tour").hidden = true; if (line) line.setStyle({opacity: .45, dashArray: "2 8"}); }
-function startTour() {
-  if (tab !== "been" || q || type) { tab = "been"; type = ""; q = ""; $("q").value = ""; render(); }
-  const r = route();
-  if (r.length < 2 || !map) return;
-  select(null);
-  if (!wide()) document.querySelector(".mapbox").scrollIntoView({behavior: calm ? "auto" : "smooth"});
-  if (line) line.setStyle({opacity: .9, dashArray: null});
-  $("tour").hidden = false;
-  let i = 0;
-  const step = () => {
-    if (i >= r.length) { $("tourTxt").textContent = `${r.length} ร้านที่ไปด้วยกัน`; hiPin(null); fit(); tourT = setTimeout(stopTour, 2600); return; }
-    const it = r[i];
-    $("tourTxt").textContent = `${i + 1}/${r.length} · ${thDate(it.date)} · ${it.name}`;
-    map.flyTo([+it.lat, +it.lng], 15, {duration: calm ? 0 : 1.1});
-    hiPin(it.id);
-    i++; tourT = setTimeout(step, calm ? 1600 : 2100);
-  };
-  step();
-}
-
-/* ---------- วันนี้กินไหนดี ---------- */
-let slotT = null, slotPick = null;
-function spin() {
-  const wish = items.filter(i => i.status === "wish");
-  const pool = wish.length ? wish : items.filter(i => avg(i) >= 4);
-  $("slotK").textContent = wish.length ? "วันนี้ไปลองร้านใหม่ที่..." : "วันนี้กลับไปกินร้านโปรดที่...";
-  $("slotGo").hidden = true; $("slotMeta").innerHTML = "";
-  if (!$("spinDlg").open) $("spinDlg").showModal();
-  if (!pool.length) { $("reelTxt").textContent = "ยังไม่มีร้านให้สุ่ม"; $("slotMeta").innerHTML = "<span>เพิ่มร้านในแท็บอยากไปก่อนนะ</span>"; $("slotAgain").hidden = true; return; }
-  $("slotAgain").hidden = false;
-  clearTimeout(slotT);
-  slotPick = pool[Math.floor(Math.random() * pool.length)];
-  let n = calm || pool.length < 2 ? 0 : 16, d = 60;
-  const roll = () => {
-    const show = n > 0 ? pool[Math.floor(Math.random() * pool.length)] : slotPick;
-    const r = $("reel"); r.classList.remove("go"); void r.offsetWidth; r.classList.add("go");
-    $("reelTxt").textContent = show.name;
-    if (n-- > 0) { d *= 1.13; slotT = setTimeout(roll, d); }
-    else { $("slotMeta").innerHTML = metaHtml(slotPick); $("slotGo").hidden = false; burst($("reel")); }
-  };
-  roll();
-}
-function burst(el) {
-  if (calm || !el) return;
-  const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
-  for (let i = 0; i < 14; i++) {
-    const h = document.createElement("div"); h.className = "burst"; h.innerHTML = HEART;
-    const a = Math.random() * Math.PI * 2, r = 60 + Math.random() * 90;
-    h.style.left = cx - 9 + "px"; h.style.top = cy - 9 + "px";
-    h.style.setProperty("--dx", Math.cos(a) * r + "px"); h.style.setProperty("--dy", Math.sin(a) * r - 30 + "px"); h.style.setProperty("--r", (Math.random() * 80 - 40) + "deg");
-    h.style.color = i % 2 ? "#e5457a" : "#ffc2d4";
-    (el.closest("dialog") || document.body).appendChild(h); setTimeout(() => h.remove(), 1100);
-  }
-}
-$("spinBtn").onclick = spin;
-$("slotAgain").onclick = spin;
-$("slotGo").onclick = () => { $("spinDlg").close(); if (slotPick) { showOnMap(slotPick.id); detail(slotPick.id); } };
-$("tourBtn").onclick = () => tourT ? stopTour() : startTour();
-$("tourStop").onclick = stopTour;
-$("fitBtn").onclick = () => { select(null); fit(); };
-
-/* ---------- รายการ ---------- */
-function list() {
-  const s = q.trim().toLowerCase();
-  const by = {date: (x, y) => (y.date || "").localeCompare(x.date || ""), avg: (x, y) => avg(y) - avg(x), feem: (x, y) => y.feem.stars - x.feem.stars, new: (x, y) => y.new.stars - x.new.stars, gap: (x, y) => gap(y) - gap(x), name: (x, y) => x.name.localeCompare(y.name, "th")};
-  return items.filter(it => it.status === tab && (!type || it.type === type) && (!s || [it.name, it.area, it.type, it.dish, it.address, it.feem.review, it.new.review].join(" ").toLowerCase().includes(s))).sort(tab === "wish" ? by.name : (by[sort] || by.date));
-}
-function renderSummary() {
-  const been = items.filter(i => i.status !== "wish");
-  $("sumBox").hidden = tab !== "been" || !been.length;
-  if ($("sumBox").hidden) return;
-  const mean = k => { const a = been.filter(i => i.revealed).map(i => i[k].stars); return a.length ? a.reduce((x, y) => x + y) / a.length : 0; };
-  $("sN").textContent = been.length; $("sF").textContent = f1(mean("feem")); $("sW").textContent = f1(mean("new"));
-  const both = been.filter(i => i.revealed);
-  const top = [...both].sort((a, b) => avg(b) - avg(a))[0];
-  const far = [...both].sort((a, b) => gap(b) - gap(a))[0];
-  const areas = {}; been.forEach(i => { if (i.area) areas[i.area] = (areas[i.area] || 0) + 1; });
-  const ar = Object.entries(areas).sort((a, b) => b[1] - a[1])[0];
-  $("facts").innerHTML = [
-    top ? `<div class="fact g" data-id="${esc(top.id)}" role="button" tabindex="0"><b>ชอบที่สุดทั้งคู่</b><span>${esc(top.name)} · ${f1(avg(top))}</span></div>` : "",
-    far && gap(far) >= 1 ? `<div class="fact" data-id="${esc(far.id)}" role="button" tabindex="0"><b>เถียงกันหนักสุด</b><span>${esc(far.name)} · ห่าง ${f1(gap(far))} ดาว</span></div>` : "",
-    ar && ar[1] > 1 ? `<div class="fact" data-area="${esc(ar[0])}" role="button" tabindex="0"><b>ย่านที่ไปบ่อยสุด</b><span>${esc(ar[0])} · ${ar[1]} ร้าน</span></div>` : ""
-  ].join("");
-}
-function render() {
-  $("cBeen").textContent = items.filter(i => i.status !== "wish").length;
-  $("cWish").textContent = items.filter(i => i.status === "wish").length;
-  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", b.dataset.tab === tab);
-  $("sort").hidden = tab === "wish";
-  $("toolBox").hidden = !items.some(i => i.status === tab);
-  renderSummary();
-  const ts = [...new Set(items.filter(i => i.status === tab).map(i => i.type).filter(Boolean))];
-  if (type && !ts.includes(type)) type = "";
-  $("chips").innerHTML = ts.length > 1 ? ["", ...ts].map(t => `<button data-t="${esc(t)}" aria-pressed="${t === type}">${esc(t || "ทุกประเภท")}</button>`).join("") : "";
-  const a = list();
-  $("list").innerHTML = a.length ? a.map(card).join("") : emptyState();
-  drawMap(a);
-  if (selId && !a.some(x => x.id === selId)) select(null); else if (selId) select(selId);
-  $("meBox").hidden = !me; $("loginBtn").hidden = !!me; $("addTop").hidden = !me; $("fab").hidden = !me;
-  if (me) { $("meAv").textContent = PEOPLE[me][0]; $("meAv").className = "av" + (me === "new" ? " n" : ""); $("meName").textContent = PEOPLE[me]; }
-  $("spinBtn").hidden = !items.length;
-  renderExtras();
-  if (openId && $("dlg").open) detail(openId, true);
-}
-const card = it => `
-  <article class="card${it.id === selId ? " on" : ""}" tabindex="0" role="button" data-id="${esc(it.id)}" aria-label="${esc(it.name)}">
-    <div class="th">${it.photos[0] ? pImg(it.photos[0], 300, it.name) : tile(it)}</div>
-    <div class="cb"><h3><span>${esc(it.name)}</span>${match(it) ? "<em>ชอบตรงกัน</em>" : ""}</h3>
-      <div class="meta">${metaHtml(it)}</div>
-      ${it.status === "wish" ? (it.dish ? `<div class="meta">อยากลอง: ${esc(it.dish)}</div>` : "")
-        : `<div class="rows">${rowHtml(it, "feem")}${rowHtml(it, "new")}</div>`}
-      ${hasGeo(it) ? "" : `<div class="nopin">ยังไม่ได้ปักหมุด</div>`}
-    </div></article>`;
-function emptyState() {
-  const art = `<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="30" cy="36" r="22" fill="#ffc2d4"/><circle cx="42" cy="36" r="22" fill="#e5457a" fill-opacity=".85"/><path d="M36 26c-3-5-11-3-10 3 1 5 10 11 10 11s9-6 10-11c1-6-7-8-10-3z" fill="#fff"/></svg>`;
-  if (items.some(i => i.status === tab)) return `<div class="empty">${art}<h2>ไม่เจอร้านที่ค้นหา</h2><p>ลองเปลี่ยนคำค้น หรือเลือกทุกประเภท</p></div>`;
-  const m = tab === "wish" ? ["ยังไม่มีร้านที่อยากไป", "เจอร้านน่าลองใน Google Maps หรือไอจี วางลิงก์เก็บไว้ที่นี่ก่อน"] : ["ปักหมุดร้านแรกของเรา", "วางลิงก์ร้านจาก Google Maps ระบบจะปักหมุดบนแผนที่ให้ แล้วให้ดาวกันคนละเสียง"];
-  return `<div class="empty">${art}<h2>${m[0]}</h2><p>${m[1]}</p>${me ? `<button class="btn" data-add>+ เพิ่มร้านแรก</button>` : `<button class="btn ghost" data-login>เข้าสู่ระบบเพื่อเพิ่มร้าน</button>`}</div>`;
-}
-
-/* ---------- หน้าร้าน ---------- */
-let rDraft = null;
-function detail(id, keep) {
-  const it = items.find(x => x.id === id);
-  if (!it) { if ($("dlg").open) $("dlg").close(); return; }
-  openId = id;
-  const sx = keep ? $("dlg").scrollTop : 0;
-  const st0 = keep ? $("dlg").querySelector(".strip") : null, gx = st0 ? st0.scrollLeft : 0;
-  if (me && (!rDraft || rDraft.id !== id || rDraft.who !== me)) rDraft = {id, who: me, stars: it[me].stars, review: it[me].review, guess: it.guess[me] || 0};
-  const been = it.status !== "wish";
-  const picker = (pid, sm) => `<div class="pick${sm ? " sm" : ""}" id="${pid}" role="group" aria-label="ให้ดาว">${[1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ดาว">★</button>`).join("")}</div>`;
-  const rv = k => {
-    const o = other(k), x = it[k];
-    if (k === me && been) return `
-    <div class="rv mine"><div class="rvh"><b>${PEOPLE[k]} (คุณ)</b><span id="pickV" class="num"></span></div>
-      ${picker("pick")}<div class="hint">แตะดาวดวงเดิมซ้ำเพื่อให้ครึ่งดาว</div>
-      <textarea id="rvText" maxlength="2000" placeholder="อร่อยไหม อะไรควรสั่ง" aria-label="รีวิวของคุณ"></textarea>
-      ${!it.revealed ? `<div class="guess"><div class="lbl">ทายใจ: ${PEOPLE[o]}ให้กี่ดาว <span class="num" id="gV" style="color:var(--muted)"></span></div>${picker("gpick", 1)}
-        <div class="hint">${it[o].rated ? `${PEOPLE[o]}ให้ดาวแล้วแต่ปิดไว้ บันทึกของคุณแล้วจะเปิดดูพร้อมกัน` : `ดาวของคุณจะปิดไว้จนกว่า${PEOPLE[o]}จะให้ดาว`}</div></div>` : ""}
-      <button class="btn" id="rvSave" style="margin-top:10px;width:100%">${!it.revealed && it[o].rated ? "บันทึกแล้วเปิดดาวพร้อมกัน" : "บันทึกดาวและรีวิว"}</button></div>`;
-    if (x.hidden) return `<div class="rv lockd"><div class="rvh"><b>${PEOPLE[k]}</b><span class="lock">${LOCK}ให้ดาวแล้ว ปิดไว้</span></div><p class="muted">${me && been ? "ให้ดาวของคุณก่อน แล้วจะเปิดดูพร้อมกัน" : "จะเห็นเมื่อให้ดาวครบทั้งสองคน"}</p></div>`;
-    const g = it.revealed && it.guess[k] ? Math.abs(it.guess[k] - it[o].stars) : null;
-    return `<div class="rv"><div class="rvh"><b>${PEOPLE[k]}</b>${x.stars ? `${stars(x.stars, 17)}<span class="num">${f1(x.stars)}</span>` : '<span class="none">ยังไม่ให้ดาว</span>'}</div>
-      ${x.review ? `<p>${esc(x.review)}</p>` : ""}${g !== null ? `<div class="gline">${PEOPLE[k]}ทายว่า${PEOPLE[o]}ให้ ${f1(it.guess[k])} · <b>${g === 0 ? "ทายเป๊ะ!" : `ห่าง ${f1(g)} ดาว`}</b></div>` : ""}</div>`;
-  };
-  const n = it.photos.length;
-  $("dlg").innerHTML = `
-    <div class="dh"><h2 id="dName">${esc(it.name)}</h2><button class="x" data-close aria-label="ปิด">×</button></div>
-    ${n ? `<div class="gal"><div class="strip">${it.photos.map((p, i) => `<figure>${pImg(p, 1400, `${it.name} รูปที่ ${i + 1}`, i > 1)}${me ? `<button class="del" data-p="${esc(p)}">ลบรูป</button>` : ""}</figure>`).join("")}</div>
-      ${n > 1 ? `<button class="gnav p" data-g="-1" aria-label="รูปก่อนหน้า">‹</button><button class="gnav n" data-g="1" aria-label="รูปถัดไป">›</button><div class="dots">${it.photos.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}</div>` : ""}
-    <div class="dp">
-      <div class="dtitle"><h2>${esc(it.name)}</h2><div class="meta">${metaHtml(it)}</div>${it.address ? `<div class="addr">${esc(it.address)}</div>` : ""}</div>
-      ${been ? (it.revealed ? `<div class="score"><span class="n">${f1(avg(it))}</span>${stars(avg(it), 22)}${match(it) ? `<span class="match">${HEART}ชอบตรงกัน</span>` : `<span class="meta">คะแนนเฉลี่ยของสองคน</span>`}</div>` : `<div class="score"><span class="wait">${LOCK}ดาวปิดไว้ จะเปิดเมื่อให้ครบทั้งสองคน</span></div>`) : ""}
-      ${it.dish ? `<div class="kv"><span>${been ? "เมนูเด็ด" : "อยากลอง"}: ${esc(it.dish)}</span></div>` : ""}
-      ${been ? `<div class="revs">${rv("feem")}${rv("new")}</div>` : ""}
-      <div class="acts">
-        ${/^https:\/\//.test(it.map) ? `<a class="btn soft" href="${esc(it.map)}" target="_blank" rel="noopener">เปิด Google Maps</a>` : ""}
-        ${hasGeo(it) && map ? `<button class="btn ghost" id="dMap">ดูบนแผนที่</button>` : ""}
-        ${been ? `<button class="btn ghost" id="dShare">การ์ดรีวิว</button>` : ""}
-        ${me ? `${!been ? `<button class="btn" id="dGo">ไปมาแล้ว ให้ดาวเลย</button>` : ""}
-          <label class="btn ghost" style="margin:0;font-size:15px">+ รูป<input id="dFile" type="file" accept="image/*" multiple hidden></label>
-          <button class="btn ghost" id="dEdit">แก้ข้อมูล</button><button class="btn ghost" id="dDel">ลบร้าน</button>` : ""}
-      </div></div>`;
-  if (me && been) {
-    $("rvText").value = rDraft.review;
-    $("rvText").oninput = e => rDraft.review = e.target.value;
-    const paint = () => {
-      for (const b of $("pick").children) b.style.setProperty("--f", Math.max(0, Math.min(1, rDraft.stars - (b.dataset.n - 1))));
-      $("pickV").textContent = rDraft.stars ? f1(rDraft.stars) + " / 5" : "";
-      if ($("gpick")) { for (const b of $("gpick").children) b.style.setProperty("--f", Math.max(0, Math.min(1, rDraft.guess - (b.dataset.n - 1)))); $("gV").textContent = rDraft.guess ? f1(rDraft.guess) : ""; }
-    };
-    const tap = key => e => { const b = e.target.closest("button"); if (!b) return; const k = +b.dataset.n; rDraft[key] = rDraft[key] === k ? k - .5 : k; paint(); };
-    $("pick").onclick = tap("stars");
-    if ($("gpick")) $("gpick").onclick = tap("guess");
-    paint();
-    $("rvSave").onclick = async e => {
-      if (busy) return;
-      if (!rDraft.stars) { toast("ให้ดาวก่อนนะ"); return; }
-      busy = true; load(e.currentTarget, true);
-      const wasOpen = it.revealed;
-      try {
-        const r = await api("rate", {id, stars: rDraft.stars, review: rDraft.review.trim(), guess: wasOpen ? null : (rDraft.guess || null)});
-        items = r.items; render();
-        const now = items.find(x => x.id === id);
-        if (now && now.revealed && !wasOpen) reveal(now);
-        else { toast(now && !now.revealed ? `บันทึกแล้ว ปิดไว้จนกว่า${PEOPLE[other(me)]}จะให้ดาว` : "บันทึกแล้ว"); if (now && match(now)) burst(document.querySelector("#dlg .score")); }
-      } catch (x) { toast(em(x)); if (x.message === "pin") logout(); load($("rvSave"), false); }
-      finally { busy = false; }
-    };
-  }
-  if ($("dMap")) $("dMap").onclick = () => { $("dlg").close(); showOnMap(id); };
-  if ($("dShare")) $("dShare").onclick = e => shareCard(it, e.currentTarget);
-  if (me) {
-    $("dFile").onchange = e => uploadAll(id, [...e.target.files]);
-    $("dEdit").onclick = () => openEdit(it);
-    if ($("dGo")) $("dGo").onclick = () => openEdit(it, "been");
-    $("dDel").onclick = e => { const b = e.currentTarget; twice(b, "แตะอีกครั้งเพื่อลบ", () => act(b, "delete", {id}, "ลบร้านแล้ว", () => $("dlg").close())); };
-    $("dlg").querySelectorAll(".del").forEach(b => b.onclick = () => twice(b, "แตะอีกครั้ง", () => act(null, "delPhoto", {id, photo: b.dataset.p}, "ลบรูปแล้ว")));
-  }
-  const st = $("dlg").querySelector(".strip");
-  if (st && n > 1) {
-    const dots = $("dlg").querySelectorAll(".dots i");
-    st.onscroll = () => { const i = Math.round(st.scrollLeft / st.clientWidth); dots.forEach((d, j) => d.classList.toggle("on", i === j)); };
-    $("dlg").querySelectorAll(".gnav").forEach(b => b.onclick = () => st.scrollBy({left: st.clientWidth * b.dataset.g, behavior: calm ? "auto" : "smooth"}));
-  }
-  if (!$("dlg").open) $("dlg").showModal();
-  if (keep) { $("dlg").scrollTop = sx; if (st) st.scrollLeft = gx; }
-}
-async function act(btn, action, payload, done, after) {
-  if (busy) return; busy = true; load(btn, true, "กำลังทำ");
-  try { const r = await api(action, payload); items = r.items; if (after) after(); render(); toast(done); }
-  catch (x) { toast(em(x)); if (x.message === "pin") logout(); load(btn, false); }
-  finally { busy = false; }
-}
-function twice(btn, label, fn) { if (btn.dataset.sure) return fn(); btn.dataset.sure = 1; const old = btn.innerHTML; btn.textContent = label; setTimeout(() => { if (btn.isConnected && !btn.disabled) { delete btn.dataset.sure; btn.innerHTML = old; } }, 3000); }
-
-/* ---------- รูป ---------- */
-function shrink(file) {
-  return new Promise((ok, no) => {
-    const url = URL.createObjectURL(file), im = new Image();
-    im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", .82).split(",")[1]); };
-    im.onerror = () => { URL.revokeObjectURL(url); no(new Error("img")); };
-    im.src = url;
-  });
-}
-async function uploadAll(id, files) {
-  if (!files.length || busy) return;
-  busy = true; let n = 0, ok = 0;
-  try {
-    for (const f of files) {
-      toast(`กำลังอัปโหลดรูป ${++n}/${files.length}`, true);
-      let data; try { data = await shrink(f); } catch (e) { continue; }
-      try { const r = await api("photo", {id, data}); items = r.items; ok++; }
-      catch (x) { toast(em(x)); if (x.message === "pin") logout(); return; }
-    }
-    render(); toast(ok ? `เพิ่มรูปแล้ว ${ok} รูป` : "เปิดไฟล์รูปไม่ได้");
-  } finally { busy = false; }
-}
-
-/* ---------- เพิ่ม / แก้ร้าน ---------- */
-let eId = null, eStatus = "been", ePrice = 0, eStars = 0, eFiles = [], eGeo = null, eMap = "", gList = [];
-function segSet(box, v) { for (const b of $(box).children) b.setAttribute("aria-pressed", String(b.dataset.v) === String(v)); }
-$("fTypes").innerHTML = TYPES.map(t => `<button type="button" data-v="${esc(t)}">${esc(t)}</button>`).join("");
-$("fPick").innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ดาว">★</button>`).join("");
-const paintE = () => { for (const b of $("fPick").children) b.style.setProperty("--f", Math.max(0, Math.min(1, eStars - (b.dataset.n - 1)))); };
-const paintThumbs = () => { $("fThumbs").innerHTML = eFiles.map((f, i) => `<div><img src="${f.u}" alt=""><button type="button" data-i="${i}" aria-label="เอารูปออก">×</button></div>`).join("") + `<label class="addph">+ เพิ่มรูป<input type="file" id="fFile" accept="image/*" multiple hidden></label>`; $("fFile").onchange = e => { for (const f of e.target.files) eFiles.push({f, u: URL.createObjectURL(f)}); paintThumbs(); }; };
-const PINSVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s-7.5-6.6-7.5-12.2a7.5 7.5 0 0 1 15 0C19.5 15.4 12 22 12 22zm0-9.3a2.9 2.9 0 1 0 0-5.8 2.9 2.9 0 0 0 0 5.8z"/></svg>`;
-function paintGeo() {
-  $("picked").hidden = !eGeo; $("gres").innerHTML = ""; $("ghint").hidden = !!eGeo;
-  if (eGeo) $("picked").innerHTML = `${PINSVG}<div><b>ปักหมุดแล้ว</b>${esc(eGeo.addr || `${eGeo.lat}, ${eGeo.lng}`)}</div><button type="button" id="gClear">เปลี่ยน</button>`;
-}
-function syncEdit() { $("dateBox").style.visibility = eStatus === "been" ? "" : "hidden"; $("mineBox").hidden = !!eId || eStatus !== "been"; segSet("fStatus", eStatus); }
-function openEdit(it, asStatus) {
-  eId = it ? it.id : null; eStatus = asStatus || (it ? it.status : tab); ePrice = it ? it.price : 0; eStars = 0;
-  eGeo = it && hasGeo(it) ? {lat: +it.lat, lng: +it.lng, addr: it.address} : null; eMap = it ? it.map : "";
-  eFiles.forEach(x => URL.revokeObjectURL(x.u)); eFiles = [];
-  $("eT").textContent = it ? (asStatus === "been" ? "ไปมาแล้ว" : "แก้ข้อมูลร้าน") : "เพิ่มร้าน";
-  $("eSave").textContent = it ? "บันทึก" : "บันทึกร้าน";
-  $("gq").value = ""; $("fName").value = it?.name || ""; $("fType").value = it?.type || ""; $("fArea").value = it?.area || ""; $("fDish").value = it?.dish || "";
-  $("fDate").value = it?.date || today(); $("fReview").value = ""; $("eErr").textContent = "";
-  $("mineLbl").textContent = `ดาวของ${PEOPLE[me]}`;
-  segSet("fTypes", $("fType").value); segSet("fPrice", ePrice); paintE(); paintThumbs(); paintGeo(); syncEdit();
-  if ($("dlg").open && !asStatus) $("dlg").close();
-  $("editDlg").showModal();
-  if (!it) setTimeout(() => $("gq").focus(), 60);
-}
-async function gSearch() {
-  const v = $("gq").value.trim();
-  if (!v) { $("gq").focus(); return; }
-  load($("gGo"), true, "กำลังหา"); $("gres").innerHTML = "";
-  try {
-    const r = await api("resolve", {q: v}); gList = r.places || [];
-    if (!gList.length) $("gres").innerHTML = `<div class="ghint">ไม่เจอร้านนี้ ลองวางลิงก์จาก Google Maps แทน หรือพิมพ์ชื่อพร้อมย่าน</div>`;
-    else if (gList.length === 1 && /https?:/.test(v)) usePlace(0);
-    else $("gres").innerHTML = gList.map((p, i) => `<button type="button" data-i="${i}"><b>${esc(p.name)}</b><span>${esc(p.address || p.area)}</span></button>`).join("");
-  } catch (x) { $("gres").innerHTML = `<div class="ghint">${esc(em(x))}</div>`; if (x.message === "pin") logout(); }
-  finally { load($("gGo"), false); }
-}
-function usePlace(i) {
-  const p = gList[i]; if (!p) return;
-  eGeo = {lat: p.lat, lng: p.lng, addr: p.address}; eMap = p.map;
-  if (!eId || !$("fName").value.trim()) $("fName").value = p.name;
-  if (p.area && (!eId || !$("fArea").value.trim())) $("fArea").value = p.area;
-  paintGeo();
-}
-$("gGo").onclick = gSearch;
-$("gq").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); gSearch(); } };
-$("gq").addEventListener("paste", () => setTimeout(() => { if (/https?:\/\//.test($("gq").value)) gSearch(); }, 30));
-$("gres").onclick = e => { const b = e.target.closest("button[data-i]"); if (b) usePlace(+b.dataset.i); };
-$("picked").onclick = e => { if (e.target.id === "gClear") { eGeo = null; paintGeo(); $("gq").focus(); } };
-$("fStatus").onclick = e => { const b = e.target.closest("button"); if (b) { eStatus = b.dataset.v; syncEdit(); } };
-$("fTypes").onclick = e => { const b = e.target.closest("button"); if (b) { $("fType").value = $("fType").value === b.dataset.v ? "" : b.dataset.v; segSet("fTypes", $("fType").value); } };
-$("fType").oninput = () => segSet("fTypes", $("fType").value);
-$("fPrice").onclick = e => { const b = e.target.closest("button"); if (b) { ePrice = ePrice === +b.dataset.v ? 0 : +b.dataset.v; segSet("fPrice", ePrice); } };
-$("fPick").onclick = e => { const b = e.target.closest("button"); if (b) { const k = +b.dataset.n; eStars = eStars === k ? k - .5 : k; paintE(); } };
-$("fThumbs").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) { URL.revokeObjectURL(eFiles[b.dataset.i].u); eFiles.splice(b.dataset.i, 1); paintThumbs(); } });
-$("editForm").onsubmit = async e => {
-  e.preventDefault();
-  if (busy) return;
-  const name = $("fName").value.trim();
-  if (!name) { $("eErr").textContent = ERR.noname; $("fName").focus(); return; }
-  const item = {id: eId, name, status: eStatus, type: $("fType").value.trim(), area: $("fArea").value.trim(), date: eStatus === "been" ? $("fDate").value : "", map: eMap, price: ePrice, dish: $("fDish").value.trim(),
-    lat: eGeo ? eGeo.lat : "", lng: eGeo ? eGeo.lng : "", addr: eGeo ? eGeo.addr : "", clearGeo: !eGeo};
-  const before = new Set(items.map(x => x.id));
-  busy = true; load($("eSave"), true);
-  try {
-    let r = await api("save", {item}); items = r.items;
-    const id = eId || (items.find(x => !before.has(x.id)) || {}).id;
-    if (!eId && id && eStatus === "been") {
-      const rv = $("fReview").value.trim();
-      if (eStars || rv) { r = await api("rate", {id, stars: eStars, review: rv}); items = r.items; }
-      let n = 0;
-      for (const x of eFiles) { $("eSave").lastChild.textContent = `อัปโหลดรูป ${++n}/${eFiles.length}`; try { r = await api("photo", {id, data: await shrink(x.f)}); items = r.items; } catch (er) { if (er.message !== "img") throw er; } }
-    }
-    $("editDlg").close();
-    if (item.status !== tab) { tab = item.status; type = ""; }
-    popId = id; render(); toast(eId ? "บันทึกแล้ว" : "ปักหมุดร้านใหม่แล้ว");
-    if (!showOnMap(id) && id) detail(id);
-  } catch (x) { $("eErr").textContent = em(x); if (x.message === "pin") logout(); }
-  finally { busy = false; load($("eSave"), false); }
-};
-
-/* ---------- เข้าสู่ระบบ ---------- */
-function logout() { me = null; pin = ""; rDraft = null; try { localStorage.removeItem("eats_pin"); } catch (e) {} render(); publicList().then(x => { items = x; render(); }).catch(() => {}); }
-function paintWho() {
-  $("whoPick").innerHTML = Object.keys(PEOPLE).map(k => `<button type="button" data-v="${k}" aria-pressed="${k === pinWho}">${esc(PEOPLE[k])}</button>`).join("");
-  const fresh = !pinSet[pinWho];
-  $("pinLbl").textContent = fresh ? "ตั้งรหัสใหม่ (ตัวเลข 4–12 หลัก)" : `รหัสของ${PEOPLE[pinWho]}`;
-  $("pin2Box").hidden = !fresh;
-  $("pinHint").textContent = fresh ? `${PEOPLE[pinWho]}ยังไม่มีรหัส ตั้งครั้งเดียว ครั้งต่อไปใช้รหัสนี้เข้าสู่ระบบ` : "สำหรับฟีมกับนิว เพื่อให้ดาว รีวิว และเพิ่มร้าน";
-  $("pinGo").textContent = fresh ? "ตั้งรหัสและเข้าสู่ระบบ" : "เข้าสู่ระบบ";
-}
-$("whoPick").onclick = e => { const b = e.target.closest("button"); if (b) { pinWho = b.dataset.v; $("pinErr").textContent = ""; paintWho(); $("pin").focus(); } };
-function openLogin() { $("pin").value = ""; $("pin2").value = ""; $("pinErr").textContent = ""; paintWho(); $("pinDlg").showModal(); setTimeout(() => $("pin").focus(), 60); }
-$("loginBtn").onclick = openLogin;
-$("outBtn").onclick = () => { logout(); toast("ออกจากระบบแล้ว"); };
-$("pinForm").onsubmit = async e => {
-  e.preventDefault();
-  const v = $("pin").value.trim(), err = t => $("pinErr").textContent = t;
-  if (!v) return err("ใส่รหัสก่อนนะ");
-  if (!pinSet[pinWho]) { if (!/^\d{4,12}$/.test(v)) return err(ERR.pinshort); if (v !== $("pin2").value.trim()) return err("รหัสสองช่องไม่ตรงกัน"); }
-  pin = v; load($("pinGo"), true, "กำลังตรวจ");
-  try {
-    const r = await api("login"); me = r.who; pinSet[me] = true; if (r.items) items = r.items;
-    try { localStorage.setItem("eats_pin", pin); localStorage.setItem("eats_who", me); } catch (x) {}
-    $("pinDlg").close(); render(); toast(r.created ? `ตั้งรหัสของ${PEOPLE[me]}แล้ว` : `สวัสดี ${PEOPLE[me]}`);
-  } catch (x) { pin = ""; err(em(x)); }
-  finally { load($("pinGo"), false); }
-};
-
-/* ---------- เหตุการณ์ ---------- */
-const addNew = () => openEdit(null);
-$("addTop").onclick = addNew; $("fab").onclick = addNew;
-document.querySelector(".tabs").onclick = e => { const b = e.target.closest("button"); if (b) { stopTour(); tab = b.dataset.tab; type = ""; select(null); fitted = false; render(); } };
-$("q").oninput = e => { q = e.target.value; render(); };
-$("sort").onchange = e => { sort = e.target.value; render(); };
-$("chips").onclick = e => { const b = e.target.closest("button"); if (b) { type = b.dataset.t; render(); fit(); } };
-$("list").onclick = e => {
-  const c = e.target.closest(".card");
-  if (c) { const it = items.find(x => x.id === c.dataset.id); if (!it) return; if (selId === it.id || !showOnMap(it.id)) detail(it.id); }
-  else if (e.target.closest("[data-add]")) addNew(); else if (e.target.closest("[data-login]")) openLogin();
-};
-$("facts").onclick = e => { const f = e.target.closest(".fact"); if (!f) return; if (f.dataset.area) { q = f.dataset.area; $("q").value = q; render(); fit(); } else if (!showOnMap(f.dataset.id)) detail(f.dataset.id); };
-for (const el of [$("list"), $("facts")]) el.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset.id) { e.preventDefault(); detail(e.target.dataset.id); } });
-$("peek").onclick = e => { if (e.target.closest("[data-close-peek]")) { e.stopPropagation(); select(null); return; } detail($("peek").dataset.id); };
-$("peek").onkeydown = e => { if (e.key === "Enter") detail($("peek").dataset.id); };
-document.querySelectorAll("dialog").forEach(d => {
-  d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
-  d.addEventListener("close", () => { if (d.id === "dlg") openId = null; if (d.id === "spinDlg") clearTimeout(slotT); });
-});
-document.addEventListener("error", e => { const t = e.target; if (t.tagName === "IMG" && t.dataset.fb) { const id = t.dataset.fb; t.dataset.fb = ""; t.src = `https://drive.google.com/thumbnail?id=${id}&sz=w${t.dataset.w}`; } }, true);
-const ro = new ResizeObserver(() => { if (map) map.invalidateSize(); });
-ro.observe(document.querySelector(".mapbox"));
-
-/* ================= ลูกเล่น ================= */
-const LOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
-const other = k => k === "feem" ? "new" : "feem";
-const DISTRICTS = ["พระนคร","ดุสิต","หนองจอก","บางรัก","บางเขน","บางกะปิ","ปทุมวัน","ป้อมปราบศัตรูพ่าย","พระโขนง","มีนบุรี","ลาดกระบัง","ยานนาวา","สัมพันธวงศ์","พญาไท","ธนบุรี","บางกอกใหญ่","ห้วยขวาง","คลองสาน","ตลิ่งชัน","บางกอกน้อย","บางขุนเทียน","ภาษีเจริญ","หนองแขม","ราษฎร์บูรณะ","บางพลัด","ดินแดง","บึงกุ่ม","สาทร","บางซื่อ","จตุจักร","บางคอแหลม","ประเวศ","คลองเตย","สวนหลวง","จอมทอง","ดอนเมือง","ราชเทวี","ลาดพร้าว","วัฒนา","บางแค","หลักสี่","สายไหม","คันนายาว","สะพานสูง","วังทองหลาง","คลองสามวา","บางนา","ทวีวัฒนา","ทุ่งครุ","บางบอน"];
-const PRICE_MID = [0, 200, 500, 1100, 2000];
-const MONTHS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
-const been = () => items.filter(i => i.status !== "wish");
-const fmtB = n => "฿" + Math.round(n).toLocaleString("th-TH");
-const district = it => DISTRICTS.find(d => it.area === d || (it.address || "").includes("เขต" + d) || (it.address || "").includes("เขต " + d)) || "";
-const inBkk = it => !it.address || /กรุงเทพ/.test(it.address) || !!district(it);
-const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
-const thumb = (it, w = 300) => it.photos[0] ? pImg(it.photos[0], w, it.name) : tile(it);
-
-/* ---------- แถวดาวในการ์ด ---------- */
-function rowHtml(it, k, size = 13, withText = true) {
-  const x = it[k];
-  let mid;
-  if (x.stars) mid = stars(x.stars, size) + (!it.revealed ? `<span class="lock">${LOCK}เห็นคนเดียว</span>` : "");
-  else if (x.hidden) mid = `<span class="lock">${LOCK}ให้ดาวแล้ว ปิดไว้</span>`;
-  else mid = '<span class="none">ยังไม่ให้ดาว</span>';
-  return `<div class="row"><b>${PEOPLE[k]}</b>${mid}<span class="t">${withText && x.stars && it.revealed ? esc(x.review) : ""}</span></div>`;
-}
-
-/* ---------- เปิดดาวพร้อมกัน ---------- */
-function reveal(it) {
-  const d = $("revDlg");
-  $("revName").textContent = it.name;
-  const g = gap(it);
-  const lines = [];
-  for (const k of ["feem", "new"]) {
-    const gs = it.guess[k];
-    if (gs) { const diff = Math.abs(gs - it[other(k)].stars); lines.push(`${PEOPLE[k]}ทายว่า${PEOPLE[other(k)]}ให้ ${f1(gs)} · ${diff === 0 ? "ทายเป๊ะ!" : `ห่าง ${f1(diff)} ดาว`}`); }
-  }
-  const head = g === 0 ? "ให้ดาวเท่ากันเป๊ะ ใจตรงกัน" : match(it) ? "ชอบตรงกันทั้งคู่" : g >= 2 ? `ห่างกัน ${f1(g)} ดาว เถียงกันหน่อยไหม` : `ใกล้เคียงกัน ห่าง ${f1(g)} ดาว`;
-  for (const k of ["feem", "new"]) {
-    const c = $("fc_" + k);
-    c.classList.remove("on");
-    c.querySelector(".fr").innerHTML = `<b>${PEOPLE[k]}</b><span class="n">${f1(it[k].stars)}</span>${stars(it[k].stars, 18)}`;
-  }
-  $("revMsg").innerHTML = "";
-  d.showModal();
-  const t = calm ? 0 : 450;
-  setTimeout(() => $("fc_feem").classList.add("on"), t);
-  setTimeout(() => $("fc_new").classList.add("on"), t * 2.2);
-  setTimeout(() => {
-    $("revMsg").innerHTML = `${esc(head)}${lines.map(l => `<p>${esc(l)}</p>`).join("")}`;
-    if (g <= .5 || match(it)) burst($("revMsg"));
-  }, t * 2.2 + (calm ? 0 : 700));
-}
-
-/* ---------- เมนูลูกเล่น + วันนี้เมื่อก่อน ---------- */
-function renderExtras() {
-  const b = been();
-  const dset = new Set(b.map(district).filter(Boolean));
-  const nB = b.filter(i => i.revealed).length;
-  $("fConq").textContent = `${dset.size}/50 เขต`;
-  $("fBattle").textContent = nB >= 4 ? `${Math.min(nB, 16)} ร้านลงแข่ง` : "ให้ดาวครบ 4 ร้าน";
-  const ch = store("eats_champ"); if (ch && nB >= 4) $("fBattle").textContent = "แชมป์: " + ch.name;
-  const ys = [...new Set(b.map(i => (i.date || "").slice(0, 4)).filter(Boolean))].sort();
-  $("fWrap").textContent = ys.length ? `ปี ${+ys[ys.length - 1] + 543}` : "เริ่มเมื่อมีร้าน";
-  $("fNear").textContent = `${items.filter(i => i.status === "wish" && hasGeo(i)).length} ร้านที่อยากไป`;
-  // วันนี้เมื่อก่อน
-  const now = new Date(); let best = null;
-  for (const it of b) {
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(it.date || ""); if (!m) continue;
-    const y = +m[1], mo = +m[2] - 1, d = +m[3];
-    const yrs = now.getFullYear() - y - ((now.getMonth() < mo || (now.getMonth() === mo && now.getDate() < d)) ? 1 : 0);
-    const md = Math.abs(new Date(now.getFullYear(), mo, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5;
-    if (yrs >= 1 && md <= 3) { if (!best || md < best.md) best = {it, md, label: `${yrs} ปีก่อน`}; continue; }
-    const months = (now.getFullYear() - y) * 12 + now.getMonth() - mo;
-    if ([1, 3, 6].includes(months) && Math.abs(now.getDate() - d) <= 1 && !best) best = {it, md: 9, label: `${months} เดือนก่อน`};
-  }
-  $("otd").innerHTML = best && tab === "been" ? `<button class="otd" data-id="${esc(best.it.id)}"><div class="th">${thumb(best.it, 160)}</div><div><small>วันนี้เมื่อ ${best.label} · ${thDate(best.it.date)}</small><b>เราไป ${esc(best.it.name)} ด้วยกัน</b></div></button>` : "";
-  checkBadges();
-}
-
-/* ---------- เหรียญรางวัล ---------- */
-const MD = {
-  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
-  pin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s-7.5-6.6-7.5-12.2a7.5 7.5 0 0 1 15 0C19.5 15.4 12 22 12 22zm0-9.3a2.9 2.9 0 1 0 0-5.8 2.9 2.9 0 0 0 0 5.8z"/></svg>',
-  heart: HEART,
-  bolt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
-  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
-  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
-  gem: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12l4 6-10 12L2 9z"/></svg>',
-  car: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l2-5h10l2 5h1v6h-2v2h-3v-2H9v2H6v-2H4v-6zm2.5 0h9l-1.2-3H8.7zM7 15a1.3 1.3 0 1 0 0-2.6A1.3 1.3 0 0 0 7 15zm10 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>',
-  cup: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 7h13v6a6 6 0 0 1-12 0zm13 1h2a2.5 2.5 0 0 1 0 5h-2v-1.6h2a.9.9 0 0 0 0-1.8h-2zM5 20h12v1.6H5z"/></svg>'
-};
-function badges() {
-  const b = been(), rv = b.filter(i => i.revealed);
-  const ds = new Set(b.map(district).filter(Boolean)).size;
-  const types = {}; b.forEach(i => { if (i.type) types[i.type] = (types[i.type] || 0) + 1; });
-  const exact = rv.filter(i => ["feem", "new"].some(k => i.guess[k] && i.guess[k] === i[other(k)].stars)).length;
-  const photos = items.reduce((a, i) => a + i.photos.length, 0);
-  const L = [
-    {id: "b1", ic: "pin", name: "ร้านแรกของเรา", desc: "ปักหมุดร้านแรก", n: b.length, need: 1},
-    {id: "b10", ic: "star", name: "ครบ 10 ร้าน", desc: "ไปด้วยกัน 10 ร้าน", n: b.length, need: 10},
-    {id: "b25", ic: "star", name: "ครบ 25 ร้าน", desc: "ไปด้วยกัน 25 ร้าน", n: b.length, need: 25},
-    {id: "b50", ic: "cup", name: "ครบ 50 ร้าน", desc: "ไปด้วยกัน 50 ร้าน", n: b.length, need: 50},
-    {id: "b100", ic: "cup", name: "ร้อยร้านร้อยความทรงจำ", desc: "ไปด้วยกัน 100 ร้าน", n: b.length, need: 100},
-    {id: "d5", ic: "pin", name: "นักสำรวจ", desc: "ไปกินครบ 5 เขต", n: ds, need: 5},
-    {id: "d15", ic: "pin", name: "เจ้าถิ่นกรุงเทพฯ", desc: "ไปกินครบ 15 เขต", n: ds, need: 15},
-    {id: "d50", ic: "cup", name: "พิชิตครบ 50 เขต", desc: "ไปกินครบทุกเขต", n: ds, need: 50},
-    {id: "m3", ic: "heart", name: "ใจตรงกัน", desc: "ชอบตรงกัน 3 ร้าน", n: rv.filter(match).length, need: 3},
-    {id: "f3", ic: "bolt", name: "คู่กัดสายกิน", desc: "ให้ดาวห่างกัน 2 ดาวขึ้นไป 3 ร้าน", n: rv.filter(i => gap(i) >= 2).length, need: 3},
-    {id: "g3", ic: "eye", name: "ตาทิพย์", desc: "ทายดาวอีกคนถูกเป๊ะ 3 ครั้ง", n: exact, need: 3},
-    {id: "p30", ic: "cam", name: "ช่างภาพประจำโต๊ะ", desc: "เก็บรูปครบ 30 รูป", n: photos, need: 30},
-    {id: "lux", ic: "gem", name: "มื้อพิเศษ", desc: "ไปร้านราคา ฿฿฿฿ ครั้งแรก", n: b.filter(i => i.price === 4).length, need: 1},
-    {id: "out", ic: "car", name: "กินข้ามจังหวัด", desc: "ไปกินร้านนอกกรุงเทพฯ", n: b.filter(i => hasGeo(i) && !inBkk(i)).length, need: 1}
-  ];
-  for (const [t, n] of Object.entries(types)) L.push({id: "t_" + t, ic: "star", name: "สาย" + t, desc: `ไป${t}ครบ 5 ร้าน`, n, need: 5});
-  return L.map(x => ({...x, got: x.n >= x.need}));
-}
-let loaded = false;
-function checkBadges() {
-  if (!loaded) return;
-  const got = badges().filter(x => x.got);
-  const prev = store("eats_badges");
-  store("eats_badges", got.map(x => x.id));
-  if (!prev) return;
-  const fresh = got.filter(x => !prev.includes(x.id));
-  if (fresh.length) { setTimeout(() => { toast(`ปลดล็อกเหรียญ: ${fresh.map(x => x.name).join(", ")}`); burst($("toast")); }, 900); }
-}
-
-/* ---------- หน้าต่างลูกเล่น ---------- */
-function fOpen(title, html) {
-  $("fDlg").innerHTML = `<div class="fdh"><h2>${esc(title)}</h2><button class="x" data-close aria-label="ปิด">×</button></div><div class="fb" id="fBody">${html}</div>`;
-  if (!$("fDlg").open) $("fDlg").showModal();
-  $("fDlg").scrollTop = 0;
-}
-
-/* ---------- พิชิตกรุงเทพฯ ---------- */
-function openConq() {
-  const b = been();
-  const cnt = {}; b.forEach(i => { const d = district(i); if (d) cnt[d] = (cnt[d] || 0) + 1; });
-  const n = Object.keys(cnt).length, out = b.filter(i => hasGeo(i) && !inBkk(i)).length;
-  const bs = badges(), gotN = bs.filter(x => x.got).length;
-  fOpen("พิชิตกรุงเทพฯ", `
-    <div class="big">${n}<small>จาก 50 เขต</small></div>
-    <div class="bar"><i style="width:${n / 50 * 100}%"></i></div>
-    <div class="dgrid">${[...DISTRICTS].sort((a, c) => (cnt[c] || 0) - (cnt[a] || 0) || a.localeCompare(c, "th")).map(d => `<span class="${cnt[d] ? "on" : ""}">${esc(d)}${cnt[d] ? `<em>${cnt[d]}</em>` : ""}</span>`).join("")}</div>
-    ${out ? `<p class="hint" style="margin-top:10px">และร้านนอกกรุงเทพฯ อีก ${out} ร้าน</p>` : ""}
-    <div class="h3">เหรียญรางวัล ${gotN}/${bs.length}</div>
-    <div class="bgrid">${bs.sort((a, c) => c.got - a.got).map(x => `<div class="badge${x.got ? "" : " no"}"><div class="md">${MD[x.ic]}</div><b>${esc(x.name)}</b><small>${esc(x.desc)}${x.got ? "" : ` · ${Math.min(x.n, x.need)}/${x.need}`}</small></div>`).join("")}</div>`);
-}
-
-/* ---------- ศึกร้านโปรด ---------- */
-let bt = null;
-function openBattle() {
-  const pool = been().filter(i => i.revealed).sort((a, c) => avg(c) - avg(a)).slice(0, 16);
-  if (pool.length < 4) { fOpen("ศึกร้านโปรด", `<div class="empty" style="border:0"><h2>ยังจัดศึกไม่ได้</h2><p>ต้องมีร้านที่ให้ดาวครบสองคนอย่างน้อย 4 ร้าน ตอนนี้มี ${pool.length} ร้าน</p></div>`); return; }
-  const sh = [...pool].sort(() => Math.random() - .5);
-  bt = {round: sh, next: [], i: 0};
-  btDraw();
-}
-function rName(n) { return n === 2 ? "รอบชิงชนะเลิศ" : n <= 4 ? "รอบรองชนะเลิศ" : `รอบ ${n} ร้าน`; }
-function btDraw() {
-  const {round, i} = bt;
-  if (i >= round.length - 1) {
-    if (i === round.length - 1) bt.next.push(round[i]);
-    if (bt.next.length === 1) return btWin(bt.next[0]);
-    bt = {round: bt.next, next: [], i: 0};
-  }
-  const a = bt.round[bt.i], b = bt.round[bt.i + 1];
-  const vc = (it, s) => `<button class="vc" data-s="${s}"><div class="im">${thumb(it, 500)}</div><div class="tx"><b>${esc(it.name)}</b><small>★ ${f1(avg(it))} · ${esc(it.area || it.type || "")}</small></div></button>`;
-  fOpen("ศึกร้านโปรด", `<div class="bt"><div class="rd">${rName(bt.round.length)} · คู่ที่ ${bt.i / 2 + 1}/${Math.floor(bt.round.length / 2)}</div><h3 style="font-size:20px;margin-top:4px">ชอบร้านไหนมากกว่า</h3>
-    <div class="vs">${vc(a, 0)}<span class="o">VS</span>${vc(b, 1)}</div></div>`);
-  $("fBody").querySelectorAll(".vc").forEach(el => el.onclick = () => { bt.next.push(el.dataset.s === "0" ? a : b); bt.i += 2; btDraw(); });
-}
-function btWin(it) {
-  store("eats_champ", {id: it.id, name: it.name});
-  fOpen("ศึกร้านโปรด", `<div class="bt champ"><div class="rd">แชมป์ร้านโปรดตลอดกาลของเรา</div><div class="im">${thumb(it, 600)}</div><h3>${esc(it.name)}</h3><p class="hint">★ ${f1(avg(it))} · ${esc([it.type, it.area].filter(Boolean).join(" · "))}</p>
-    <div class="acts" style="justify-content:center;border:0"><button class="btn" id="btAgain">แข่งใหม่</button><button class="btn ghost" id="btSee">ดูร้านนี้</button></div></div>`);
-  burst($("fBody").querySelector(".im"));
-  $("btAgain").onclick = openBattle;
-  $("btSee").onclick = () => { $("fDlg").close(); detail(it.id); };
-  renderExtras();
-}
-
-/* ---------- ใกล้ฉัน ---------- */
-let meMark = null, myPos = null, nearMode = "wish";
-const km = (a, b) => { const R = 6371, t = x => x * Math.PI / 180, dl = t(b[0] - a[0]), dn = t(b[1] - a[1]); const h = Math.sin(dl / 2) ** 2 + Math.cos(t(a[0])) * Math.cos(t(b[0])) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
-function openNear() {
-  fOpen("ใกล้ฉัน", `<p class="hint">กำลังหาตำแหน่งของคุณ...</p>`);
-  if (!navigator.geolocation) { $("fBody").innerHTML = `<p class="hint">เครื่องนี้หาตำแหน่งไม่ได้</p>`; return; }
-  navigator.geolocation.getCurrentPosition(p => {
-    myPos = [p.coords.latitude, p.coords.longitude];
-    if (map) { if (meMark) meMark.remove(); meMark = L.marker(myPos, {icon: L.divIcon({className: "", html: '<div class="me-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9]}), interactive: false}).addTo(map); }
-    nearDraw();
-  }, e => { $("fBody").innerHTML = `<p class="hint">${e.code === 1 ? "ยังไม่ได้อนุญาตให้ใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งให้เบราว์เซอร์แล้วลองใหม่" : "หาตำแหน่งไม่สำเร็จ ลองใหม่อีกครั้ง"}</p><button class="btn ghost" id="nearAgain">ลองใหม่</button>`; $("nearAgain").onclick = openNear; }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
-}
-function nearDraw() {
-  const pool = (nearMode === "wish" ? items.filter(i => i.status === "wish") : been().filter(i => avg(i) >= 4)).filter(hasGeo).map(it => ({it, d: km(myPos, [+it.lat, +it.lng])})).sort((a, b) => a.d - b.d);
-  $("fBody").innerHTML = `<div class="seg" id="nearSeg"><button data-v="wish" aria-pressed="${nearMode === "wish"}">ร้านที่อยากไป</button><button data-v="fav" aria-pressed="${nearMode === "fav"}">ร้านโปรด 4 ดาวขึ้นไป</button></div>
-    <div style="margin-top:8px">${pool.length ? pool.map(({it, d}) => `<div class="nr"><div class="th">${thumb(it, 160)}</div><div><b>${esc(it.name)}</b><span class="km">${d < 1 ? Math.round(d * 1000) + " ม." : d.toFixed(1) + " กม."}</span> <span class="meta" style="display:inline">${esc(it.area || "")}</span></div>
-      <a class="btn soft" href="https://www.google.com/maps/dir/?api=1&destination=${+it.lat},${+it.lng}" target="_blank" rel="noopener">นำทาง</a></div>`).join("") : `<p class="hint" style="margin-top:12px">ยังไม่มีร้านที่ปักหมุดไว้ในกลุ่มนี้</p>`}</div>
-    ${map ? `<button class="btn ghost" id="nearMap" style="margin-top:14px">ดูตำแหน่งฉันบนแผนที่</button>` : ""}`;
-  $("nearSeg").onclick = e => { const b = e.target.closest("button"); if (b) { nearMode = b.dataset.v; nearDraw(); } };
-  if ($("nearMap")) $("nearMap").onclick = () => { $("fDlg").close(); if (!wide()) document.querySelector(".mapbox").scrollIntoView({behavior: calm ? "auto" : "smooth"}); const pts = [myPos, ...pool.slice(0, 5).map(x => [+x.it.lat, +x.it.lng])]; fit(pts); };
-}
-
-/* ---------- สรุปปีของเรา ---------- */
-let wYear = null, wSlides = [], wI = 0;
-function yearStats(y) {
-  const b = been().filter(i => (i.date || "").startsWith(y));
-  const rv = b.filter(i => i.revealed);
-  const mean = k => rv.length ? rv.reduce((a, i) => a + i[k].stars, 0) / rv.length : 0;
-  const err = k => { const a = rv.filter(i => i.guess[k]).map(i => Math.abs(i.guess[k] - i[other(k)].stars)); return a.length ? {e: a.reduce((x, z) => x + z) / a.length, n: a.length} : null; };
-  const cnt = f => { const c = {}; b.forEach(i => { const v = f(i); if (v) c[v] = (c[v] || 0) + 1; }); return Object.entries(c).sort((a, z) => z[1] - a[1])[0] || null; };
-  const months = Array(12).fill(0); b.forEach(i => months[+i.date.slice(5, 7) - 1]++);
-  const priced = b.filter(i => i.price);
-  return {y, b, n: b.length, rv, first: [...b].sort((a, z) => a.date.localeCompare(z.date))[0], top: [...rv].sort((a, z) => avg(z) - avg(a))[0],
-    fight: [...rv].sort((a, z) => gap(z) - gap(a))[0], mF: mean("feem"), mN: mean("new"), eF: err("feem"), eN: err("new"),
-    area: cnt(i => district(i) || i.area), type: cnt(i => i.type), months, spend: priced.reduce((a, i) => a + PRICE_MID[i.price] * 2, 0), priced: priced.length,
-    photos: b.reduce((a, i) => a + i.photos.length, 0), matches: rv.filter(match).length};
-}
-function openWrap(y) {
-  const ys = [...new Set(been().map(i => (i.date || "").slice(0, 4)).filter(Boolean))].sort().reverse();
-  wYear = y || ys[0] || String(new Date().getFullYear());
-  const s = yearStats(wYear), Y = +wYear + 543;
-  const yrs = ys.length > 1 ? `<div class="yrs">${ys.map(v => `<button data-y="${v}" aria-pressed="${v === wYear}">${+v + 543}</button>`).join("")}</div>` : "";
-  const sl = [];
-  if (!s.n) sl.push({c: "s-pink", h: `<div class="k">สรุปปีของเรา ${Y}</div><h2>ยังไม่มีร้านในปีนี้</h2><p>เพิ่มร้านที่ไปด้วยกัน แล้วกลับมาดูสรุปอีกที</p>${yrs}`});
-  else {
-    sl.push({c: "s-pink", h: `<div class="k">ฟีม × นิว · สรุปปี ${Y}</div><div class="hg">${s.n}</div><h2>ร้านที่เราไปกินด้วยกันปีนี้</h2>${yrs}`});
-    if (s.first) sl.push({c: "s-white", h: `<div class="k">มื้อแรกของปี · ${thDate(s.first.date)}</div><div class="ph">${thumb(s.first, 600)}</div><h2>${esc(s.first.name)}</h2><p>${esc([s.first.type, s.first.area].filter(Boolean).join(" · "))}</p>`});
-    if (s.top) sl.push({c: "s-blush", h: `<div class="k">ร้านที่เราชอบที่สุด</div><div class="ph">${thumb(s.top, 600)}</div><h2>${esc(s.top.name)}</h2><p>ฟีม ${f1(s.top.feem.stars)} · นิว ${f1(s.top.new.stars)} ดาว</p>`});
-    if (s.rv.length) { const kinder = s.mF === s.mN ? null : s.mF > s.mN ? "feem" : "new"; sl.push({c: "s-ink", h: `<div class="k">ใครใจดีกว่ากัน</div><h2>${kinder ? `${PEOPLE[kinder]}ใจดีกว่า ${f1(Math.abs(s.mF - s.mN))} ดาว` : "ใจดีพอๆ กันเป๊ะ"}</h2><div class="vsb"><div>ฟีมให้เฉลี่ย<b>${f1(s.mF)}</b></div><div>นิวให้เฉลี่ย<b>${f1(s.mN)}</b></div></div>`}); }
-    if (s.eF || s.eN) { const w = !s.eF ? "new" : !s.eN ? "feem" : s.eF.e === s.eN.e ? null : s.eF.e < s.eN.e ? "feem" : "new"; sl.push({c: "s-pink", h: `<div class="k">ใครรู้ใจกว่ากัน</div><h2>${w ? `${PEOPLE[w]}รู้ใจ${PEOPLE[other(w)]}มากกว่า` : "รู้ใจกันพอๆ กัน"}</h2><div class="vsb w">${["feem", "new"].map(k => { const e = k === "feem" ? s.eF : s.eN; return `<div>${PEOPLE[k]}ทายพลาดเฉลี่ย<b>${e ? e.e.toFixed(1) : "–"}</b>${e ? `<small>จาก ${e.n} ครั้ง</small>` : ""}</div>`; }).join("")}</div>`}); }
-    if (s.fight && gap(s.fight) >= 1) sl.push({c: "s-white", h: `<div class="k">ร้านที่เถียงกันหนักสุด</div><div class="ph">${thumb(s.fight, 600)}</div><h2>${esc(s.fight.name)}</h2><p>ฟีม ${f1(s.fight.feem.stars)} · นิว ${f1(s.fight.new.stars)} ดาว ห่างกัน ${f1(gap(s.fight))} ดาว</p>`});
-    const mx = Math.max(...s.months, 1), bm = s.months.indexOf(Math.max(...s.months));
-    sl.push({c: "s-blush", h: `<div class="k">เดือนที่ออกไปกินบ่อยสุด</div><h2>${MONTHS[bm]} ไป ${s.months[bm]} ร้าน</h2><div class="mon" style="color:var(--pink)">${s.months.map((v, i) => `<div><i style="height:${v / mx * 100}%"></i><span>${MONTHS[i].replace(".", "").slice(0, 3)}</span></div>`).join("")}</div>`});
-    if (s.area || s.type) sl.push({c: "s-ink", h: `<div class="k">ที่ประจำของเรา</div>${s.area ? `<h2>ย่าน${esc(s.area[0])}</h2><p>ไป ${s.area[1]} ร้าน</p>` : ""}${s.type ? `<h2 style="margin-top:14px">สาย${esc(s.type[0])}</h2><p>${s.type[1]} ร้าน</p>` : ""}`});
-    if (s.priced) sl.push({c: "s-pink", h: `<div class="k">ค่ากินโดยประมาณ (สองคน)</div><div class="hg" style="font-size:clamp(56px,16vw,84px)">${fmtB(s.spend)}</div><p>คิดจากระดับราคาของ ${s.priced} ร้านที่ใส่ราคาไว้ เป็นตัวเลขคร่าวๆ</p>`});
-    sl.push({c: "s-white", last: 1, h: `<div class="k">ฟีม × นิว · ปี ${Y}</div><h2>ปีนี้ของเรา</h2><div class="sum" style="border-color:var(--line)">
-      <div><span>ร้านที่ไปด้วยกัน</span><b>${s.n} ร้าน</b></div>
-      ${s.top ? `<div><span>ร้านโปรด</span><b>${esc(s.top.name)}</b></div>` : ""}
-      <div><span>ชอบตรงกัน</span><b>${s.matches} ร้าน</b></div>
-      ${s.area ? `<div><span>ย่านประจำ</span><b>${esc(s.area[0])}</b></div>` : ""}
-      <div><span>รูปที่เก็บไว้</span><b>${s.photos} รูป</b></div>
-      ${s.priced ? `<div><span>ค่ากินประมาณ</span><b>${fmtB(s.spend)}</b></div>` : ""}</div>
-      <div class="acts"><button class="btn" id="wSave">บันทึกเป็นรูปลงสตอรี่</button><button class="btn ghost" id="wAgain">ดูอีกครั้ง</button></div>`});
-  }
-  wSlides = sl; wI = 0; wDraw();
-  if (!$("wrapDlg").open) $("wrapDlg").showModal();
-}
-function wDraw() {
-  const s = wSlides[wI];
-  $("wrapDlg").innerHTML = `<div class="wrap-in ${s.c}"><div class="wprog">${wSlides.map((_, i) => `<i class="${i <= wI ? "on" : ""}"></i>`).join("")}</div><button class="wx" data-close aria-label="ปิด">×</button>
-    <div class="slide" id="wSlide">${s.h}</div>${s.last || wSlides.length < 2 ? "" : `<div class="whint">แตะเพื่อไปต่อ</div>`}</div>`;
-  $("wSlide").onclick = e => {
-    const y = e.target.closest("[data-y]"); if (y) { openWrap(y.dataset.y); return; }
-    if (e.target.closest("#wSave")) { wImage(); return; }
-    if (e.target.closest("#wAgain")) { wI = 0; wDraw(); return; }
-    if (e.target.closest("button,a")) return;
-    const back = e.clientX < $("wSlide").getBoundingClientRect().left + $("wSlide").clientWidth * .3;
-    wI = Math.max(0, Math.min(wSlides.length - 1, wI + (back ? -1 : 1))); wDraw();
-  };
-}
-$("wrapDlg").addEventListener("keydown", e => { if (e.key === "ArrowRight") { wI = Math.min(wSlides.length - 1, wI + 1); wDraw(); } if (e.key === "ArrowLeft") { wI = Math.max(0, wI - 1); wDraw(); } });
-
-/* ---------- วาดรูปสำหรับแชร์ ---------- */
-async function fontsReady() { try { await Promise.all(["700 60px Anuphan, sans-serif", "600 40px Anuphan, sans-serif", "400 32px 'IBM Plex Sans Thai', sans-serif"].map(f => document.fonts.load(f))); } catch (e) {} }
-function wrapLines(ctx, text, maxW, maxLines) {
-  const seg = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter("th", {granularity: "word"}).segment(text)].map(s => s.segment) : [...text];
-  const out = []; let line = "";
-  for (const w of seg) {
-    if (ctx.measureText(line + w).width > maxW && line) { out.push(line); line = w.trimStart(); if (out.length === maxLines) break; }
-    else line += w;
-  }
-  if (out.length < maxLines && line) out.push(line);
-  if (out.length === maxLines && seg.join("").length > out.join("").length) out[maxLines - 1] = out[maxLines - 1].replace(/.{0,2}$/, "…");
-  return out;
-}
-function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-function drawStars(ctx, x, y, v, size) {
-  ctx.font = `${size}px Arial`; ctx.textBaseline = "alphabetic";
-  for (let i = 0; i < 5; i++) {
-    const f = Math.max(0, Math.min(1, v - i)), cx = x + i * size * 1.05;
-    ctx.fillStyle = "#f3d9e2"; ctx.fillText("★", cx, y);
-    if (f > 0) { ctx.save(); ctx.beginPath(); ctx.rect(cx, y - size, size * f, size * 1.3); ctx.clip(); ctx.fillStyle = "#e5457a"; ctx.fillText("★", cx, y); ctx.restore(); }
-  }
-}
-const loadImg = src => new Promise(ok => { if (!src) return ok(null); const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; setTimeout(() => ok(null), 8000); });
-function cover(ctx, im, x, y, w, h) { const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k; ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); }
-async function shareCanvas(cv, name, btn) {
-  const blob = await new Promise(ok => { try { cv.toBlob(ok, "image/png"); } catch (e) { ok(null); } });
-  if (!blob) { toast("สร้างรูปไม่สำเร็จ"); return; }
-  const file = new File([blob], name, {type: "image/png"});
-  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file]}); return; } } catch (e) { if (e.name === "AbortError") return; }
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  toast("บันทึกรูปแล้ว");
-}
-async function wImage() {
-  const btn = $("wSave"); load(btn, true, "กำลังสร้างรูป");
-  await fontsReady();
-  const s = yearStats(wYear), Y = +wYear + 543;
-  const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1920; const c = cv.getContext("2d");
-  const g = c.createLinearGradient(0, 0, 1080, 1920); g.addColorStop(0, "#ff86ad"); g.addColorStop(1, "#d83a70"); c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
-  c.globalAlpha = .18; c.fillStyle = "#fff"; c.beginPath(); c.arc(900, 260, 260, 0, 7); c.fill(); c.beginPath(); c.arc(140, 1700, 220, 0, 7); c.fill(); c.globalAlpha = 1;
-  c.fillStyle = "#fff"; c.textAlign = "left";
-  c.font = "600 40px Anuphan, sans-serif"; c.fillText(`ฟีม × นิว · สรุปปี ${Y}`, 90, 200);
-  c.font = "700 300px Anuphan, sans-serif"; c.fillText(String(s.n), 80, 520);
-  c.font = "700 64px Anuphan, sans-serif"; c.fillText("ร้านที่เราไปกินด้วยกัน", 90, 620);
-  const rows = [s.top && ["ร้านโปรด", s.top.name], ["ชอบตรงกัน", `${s.matches} ร้าน`], s.area && ["ย่านประจำ", s.area[0]], s.type && ["สายที่ชอบ", s.type[0]],
-    s.rv.length && ["ใครใจดีกว่า", s.mF === s.mN ? "พอๆ กัน" : `${PEOPLE[s.mF > s.mN ? "feem" : "new"]} (${f1(Math.max(s.mF, s.mN))} ดาว)`],
-    s.priced && ["ค่ากินประมาณ", fmtB(s.spend)], ["รูปที่เก็บไว้", `${s.photos} รูป`]].filter(Boolean);
-  rr(c, 70, 720, 940, 120 + rows.length * 120, 44); c.fillStyle = "#fff"; c.fill();
-  rows.forEach(([k, v], i) => {
-    const y = 820 + i * 120;
-    c.fillStyle = "#80636f"; c.font = "400 36px 'IBM Plex Sans Thai', sans-serif"; c.textAlign = "left"; c.fillText(k, 130, y);
-    c.fillStyle = "#2a1720"; c.font = "700 44px Anuphan, sans-serif"; c.textAlign = "right"; c.fillText(wrapLines(c, v, 520, 1)[0] || "", 950, y);
-    if (i < rows.length - 1) { c.fillStyle = "#efe2e7"; c.fillRect(130, y + 44, 820, 2); }
-  });
-  c.textAlign = "left"; c.fillStyle = "#fff"; c.font = "600 36px Anuphan, sans-serif"; c.fillText("ร้านที่เราไป", 90, 1820);
-  load(btn, false);
-  shareCanvas(cv, `our-food-${Y}.png`);
-}
-async function shareCard(it, btn) {
-  load(btn, true, "กำลังสร้างรูป");
-  await fontsReady();
-  const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350; const c = cv.getContext("2d");
-  c.fillStyle = "#fdebf1"; c.fillRect(0, 0, 1080, 1350);
-  rr(c, 60, 60, 960, 1230, 48); c.fillStyle = "#fff"; c.fill();
-  c.save(); rr(c, 60, 60, 960, 600, 48); c.rect(60, 400, 960, 260); c.clip();
-  const im = it.photos[0] ? await loadImg(pUrl(it.photos[0], 1200)) : null;
-  if (im) cover(c, im, 60, 60, 960, 600);
-  else { const [a, b] = hue(it.name), g = c.createLinearGradient(60, 60, 1020, 660); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(60, 60, 960, 600); c.fillStyle = "#fff"; c.font = "700 260px Anuphan, sans-serif"; c.textAlign = "center"; c.fillText(initial(it), 540, 450); }
-  c.restore();
-  if (it.revealed) { rr(c, 100, 100, 210, 84, 42); c.fillStyle = "#fff"; c.fill(); c.fillStyle = "#c02c60"; c.font = "700 46px Anuphan, sans-serif"; c.textAlign = "center"; c.fillText("★ " + f1(avg(it)), 205, 159); }
-  c.textAlign = "left"; c.fillStyle = "#2a1720"; c.font = "700 64px Anuphan, sans-serif";
-  const nl = wrapLines(c, it.name, 860, 2); nl.forEach((l, i) => c.fillText(l, 110, 750 + i * 76));
-  let y = 750 + (nl.length - 1) * 76 + 60;
-  c.fillStyle = "#80636f"; c.font = "400 34px 'IBM Plex Sans Thai', sans-serif"; c.fillText([it.type, it.area, it.price ? PRICE[it.price] : "", thDate(it.date)].filter(Boolean).join("  ·  "), 110, y);
-  y += 40;
-  for (const k of ["feem", "new"]) {
-    y += 78; c.fillStyle = "#2a1720"; c.font = "700 40px Anuphan, sans-serif"; c.fillText(PEOPLE[k], 110, y);
-    if (it.revealed && it[k].stars) { drawStars(c, 220, y + 2, it[k].stars, 44); c.font = "600 34px 'IBM Plex Mono', monospace"; c.fillStyle = "#c02c60"; c.fillText(f1(it[k].stars), 500, y); }
-    else { c.fillStyle = "#bfa3ae"; c.font = "400 32px 'IBM Plex Sans Thai', sans-serif"; c.fillText(it[k].hidden || it[k].stars ? "ให้ดาวแล้ว รอเปิดพร้อมกัน" : "ยังไม่ให้ดาว", 220, y); }
-    if (it.revealed && it[k].review) { c.fillStyle = "#5c4450"; c.font = "400 32px 'IBM Plex Sans Thai', sans-serif"; wrapLines(c, "“" + it[k].review + "”", 840, 2).forEach((l, i) => c.fillText(l, 130, y + 50 + i * 44)); y += 50 + Math.min(2, Math.ceil(c.measureText(it[k].review).width / 840)) * 44; }
-  }
-  c.fillStyle = "#e5457a"; c.font = "700 34px Anuphan, sans-serif"; c.fillText("ร้านที่เราไป · ฟีม × นิว", 110, 1240);
-  load(btn, false);
-  shareCanvas(cv, `review-${it.id}.png`);
-}
-
-/* ---------- ปุ่มเมนู ---------- */
-document.querySelector(".feats").onclick = e => {
-  const b = e.target.closest("button[data-f]"); if (!b) return;
-  ({wrap: () => openWrap(), conq: openConq, battle: openBattle, near: openNear})[b.dataset.f]();
-};
-$("nearBtn").onclick = openNear;
-$("otd").onclick = e => { const b = e.target.closest("[data-id]"); if (b) detail(b.dataset.id); };
-
-/* ---------- เริ่ม ---------- */
-async function start() {
-  initMap();
-  try { items = await publicList(); }
-  catch (e) {
-    $("list").innerHTML = `<div class="empty"><h2>โหลดร้านไม่ได้</h2><p>ตรวจอินเทอร์เน็ตแล้วลองใหม่</p><button class="btn ghost" onclick="location.reload()">โหลดใหม่</button></div>`;
-    return;
-  }
-  render();
-  if (pin) { try { const r = await api("login"); me = r.who; if (r.items) items = r.items; } catch (e) { if (e.message === "pin") logout(); } }
-  loaded = true; render();
-}
-start();
-}
-</script>
+<script src="app.js"></script>
 </body>
 </html>
