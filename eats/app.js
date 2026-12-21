@@ -207,10 +207,13 @@ function pinHtml(it) {
   const t = tier(it);
   return `<div class="pin ${t}" data-pid="${esc(it.id)}"><div class="c">${foodIcon(it)}</div>${t === "wish" ? `<b class="im"><img src="${foodSrc("wish")}" alt=""></b>` : t === "wait" ? `<b class="im"><img src="${foodSrc("lock")}" alt=""></b>` : `<b>${f1(avg(it))}</b>`}</div>`;
 }
+let legendOpen = !matchMedia("(max-width:899px)").matches;
 function legend() {
-  $("legend").innerHTML = tab === "wish" ? `<span><i class="h"></i>ร้านที่อยากไป</span>` :
-    `<b>ความอร่อย</b>${TIERS.map(t => `<span><i style="--c:${t[3]}"></i>${t[2]}${t[1] ? ` ${t[1]}+` : ""}</span>`).join("")}<span><i class="w"></i>รอเปิดดาว</span>`;
+  $("legend").classList.toggle("open", legendOpen);
+  $("legend").innerHTML = tab === "wish" ? `<span><i class="h"></i><em>ร้านที่อยากไป</em></span>` :
+    `<b>ความอร่อย</b>${TIERS.map(t => `<span><i style="--c:${t[3]}"></i><em>${t[2]}${t[1] ? ` ${t[1]}+` : ""}</em></span>`).join("")}<span><i class="w"></i><em>รอเปิดดาว</em></span>`;
 }
+$("legend").onclick = () => { legendOpen = !legendOpen; legend(); };
 function drawMap(shown) {
   if (!map) return;
   layer.clearLayers(); marks = {};
@@ -251,14 +254,15 @@ function select(id, fromMap) {
       ${it.status === "wish" ? (it.dish ? `<div class="meta">อยากลอง: ${esc(it.dish)}</div>` : "") : `<div class="rows">${rowHtml(it, "feem", 13, false)}${rowHtml(it, "new", 13, false)}</div>`}</div>
     <button class="x" data-close-peek aria-label="ปิด">×</button>`;
   $("peek").dataset.id = id; $("peek").hidden = false;
-  if (fromMap && !phone()) { const c = document.querySelector(`#list .card[data-id="${CSS.escape(id)}"]`); if (c) c.scrollIntoView({block: "nearest", behavior: calm ? "auto" : "smooth"}); }
+  if (fromMap && sheetMode() && sheetState !== "peek") setSheet("peek");
+  if (fromMap && !sheetMode()) { const c = document.querySelector(`#list .card[data-id="${CSS.escape(id)}"]`); if (c) c.scrollIntoView({block: "nearest", behavior: calm ? "auto" : "smooth"}); }
 }
 function showOnMap(id) {
   const it = items.find(x => x.id === id);
   if (!it || !map || !hasGeo(it)) return false;
   if (view !== "map") go("map");
   if (it.status !== tab) { tab = it.status; type = ""; render(); }
-  if (phone()) document.querySelector(".mapbox").scrollIntoView({behavior: calm ? "auto" : "smooth"});
+  if (sheetMode()) setSheet("peek");
   setTimeout(() => { map.invalidateSize(); map.flyTo([+it.lat, +it.lng], 16, {duration: calm ? 0 : 1}); select(id); }, 30);
   return true;
 }
@@ -271,7 +275,7 @@ function startTour() {
   const r = route();
   if (r.length < 2 || !map) return;
   select(null);
-  if (phone()) document.querySelector(".mapbox").scrollIntoView({behavior: calm ? "auto" : "smooth"});
+  if (sheetMode()) setSheet("peek");
   if (line) line.setStyle({opacity: .9, dashArray: null});
   $("tour").hidden = false;
   let i = 0;
@@ -381,8 +385,9 @@ function render() {
   $("list").innerHTML = a.length ? a.map(card).join("") : emptyState();
   drawMap(a);
   if (selId && !a.some(x => x.id === selId)) select(null); else if (selId) select(selId);
-  $("meBox").hidden = !me; $("loginBtn").hidden = !!me; $("addRail").hidden = !me; $("fab").hidden = !me;
+  $("meBox").hidden = !me; $("loginBtn").hidden = !!me; $("fab").hidden = !me;
   if (me) { $("meAv").textContent = PEOPLE[me][0]; $("meAv").className = "av" + (me === "new" ? " n" : ""); $("meName").textContent = PEOPLE[me]; }
+  sheetFit();
   $("spinBtn").hidden = !items.length;
   navCounts();
   if (view !== "map") renderView();
@@ -635,36 +640,38 @@ $("pinForm").onsubmit = async e => {
 
 /* ================= หน้าต่างๆ ================= */
 const NAV = [
-  ["map", "แผนที่ร้าน", "แผนที่", '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'],
-  ["wrap", "สรุปปีของเรา", "สรุปปี", '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 3v3M15 3v3M8 11h8M8 15h5"/>'],
-  ["conq", "พิชิตประเทศไทย", "พิชิตไทย", '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'],
-  ["battle", "ศึกร้านโปรด", "ศึกร้าน", '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>'],
-  ["near", "ใกล้ฉัน", "ใกล้ฉัน", '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/>']
+  ["map", "แผนที่ร้าน", "ร้านทั้งหมดบนแผนที่", '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'],
+  ["conq", "พิชิตประเทศไทย", "จังหวัดและเขตที่ไปกินแล้ว", '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'],
+  ["battle", "ศึกร้านโปรด", "จับร้านแข่งหาแชมป์", '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>'],
+  ["near", "ใกล้ฉัน", "ร้านที่อยากไปใกล้ตรงนี้", '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/>'],
+  ["sum", "สรุปของเรา", "รายเดือน · รายปี", '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/>']
 ];
-$("nav").innerHTML = NAV.map(([k, a, b, d]) => `<button data-go="${k}">${I(d)}<span class="lbl1">${b}</span><span class="lbl2">${a}</span><span class="ct" id="ct_${k}"></span></button>`).join("");
-$("tabbar").innerHTML = NAV.map(([k, a, b, d]) => `<button data-go="${k}">${I(d)}<span>${b}</span></button>`).join("");
-function navCounts() {
-  const ct = (k, v) => { const e = $("ct_" + k); if (e) e.textContent = v; };
-  ct("map", items.length || "");
-  const pro = new Set(been().map(i => place(i).pro).filter(Boolean)).size;
-  ct("conq", TH ? `${pro}/77` : "");
+function menuHtml() {
+  const pro = TH ? new Set(been().map(i => place(i).pro).filter(Boolean)).size : null;
+  const sub = {conq: pro !== null ? `ไปแล้ว ${pro}/77 จังหวัด` : null, map: items.length ? `${items.length} ร้านบนแผนที่` : null};
+  $("menuGrid").innerHTML = NAV.map(([k, a, b, d]) => `<button data-go="${k}" class="${k === "sum" ? "wide" : ""}" ${k === view ? 'aria-current="page"' : ""}><span class="ic">${I(d)}</span><span><b>${a}</b><br><small>${esc(sub[k] || b)}</small></span></button>`).join("");
 }
+function navCounts() { if ($("menuDlg").open) menuHtml(); }
+$("menuBtn").onclick = () => { menuHtml(); $("menuDlg").showModal(); };
 function go(v, push = true) {
+  if (v === "wrap") v = "sum";
   if (!NAV.some(n => n[0] === v)) v = "map";
+  if ($("menuDlg").open) $("menuDlg").close();
   view = v; document.body.dataset.view = v;
   document.querySelectorAll(".view").forEach(s => s.hidden = s.dataset.v !== v);
   document.querySelectorAll("[data-go]").forEach(b => { if (b.dataset.go === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (push && location.hash !== "#" + v) history.pushState(null, "", v === "map" ? location.pathname + location.search : "#" + v);
   if (v !== "map") stopTour();
   if (v === "map" && map) setTimeout(() => map.invalidateSize(), 30);
-  if (phone()) window.scrollTo(0, 0);
+  const pv = document.querySelector(`.view[data-v="${v}"]`); if (pv && v !== "map") pv.scrollTop = 0;
   renderView(true);
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
+addEventListener("keydown", e => { if (e.key === "Escape" && view !== "map" && !document.querySelector("dialog[open]")) go("map"); });
 addEventListener("popstate", () => go((location.hash || "#map").slice(1), false));
 function renderView(enter) {
   if (view === "conq") renderConq(enter);
-  if (view === "wrap") renderWrap(enter);
+  if (view === "sum") renderSum(enter);
   if (view === "battle" && (enter || !bt)) renderBattleStart();
   if (view === "near" && enter) renderNear();
 }
@@ -838,6 +845,113 @@ function nearDraw() {
 $("nearSeg").onclick = e => { const b = e.target.closest("button"); if (b) { nearMode = b.dataset.v; segSetEl($("nearSeg"), nearMode); if (myPos) nearDraw(); } };
 $("nBody").onclick = e => { const m = e.target.closest("[data-map]"); if (m) { showOnMap(m.dataset.map); return; } const d = e.target.closest("[data-id]"); if (d) detail(d.dataset.id); };
 
+/* ---------- สรุปของเรา ---------- */
+let sumMode = "m", mKey = null;
+$("sumSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; sumMode = b.dataset.v; renderSum(true); };
+function renderSum(enter) {
+  segSetEl($("sumSeg"), sumMode);
+  $("sumM").hidden = sumMode !== "m"; $("sumY").hidden = sumMode !== "y";
+  if (sumMode === "y") renderWrap(enter); else renderMonth();
+}
+const MONTHS_FULL = ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const ymLabel = (k, full) => { const [y, m] = k.split("-").map(Number); return full ? `${MONTHS_FULL[m - 1]} ${y + 543}` : `${MONTHS[m - 1]} ${String(y + 543).slice(2)}`; };
+const prevKey = k => { let [y, m] = k.split("-").map(Number); m--; if (!m) { m = 12; y--; } return `${y}-${String(m).padStart(2, "0")}`; };
+function monthStats(k) {
+  const b = been().filter(i => (i.date || "").startsWith(k)).sort((a, c) => a.date.localeCompare(c.date));
+  const rv = b.filter(i => i.revealed);
+  const prev = been().filter(i => (i.date || "").startsWith(prevKey(k))).length;
+  const mean = kk => rv.length ? rv.reduce((a, i) => a + i[kk].stars, 0) / rv.length : 0;
+  const before = new Set(been().filter(i => i.date && i.date < k + "-01").map(i => place(i).khet || place(i).pro).filter(Boolean));
+  const fresh = new Set(b.map(i => place(i).khet || place(i).pro).filter(x => x && !before.has(x)));
+  const types = {}; b.forEach(i => { if (i.type) types[i.type] = (types[i.type] || 0) + 1; });
+  const tp = Object.entries(types).sort((a, c) => c[1] - a[1])[0];
+  const priced = b.filter(i => i.price);
+  return {k, b, rv, n: b.length, prev, best: [...rv].sort((a, c) => avg(c) - avg(a))[0], fight: [...rv].sort((a, c) => gap(c) - gap(a))[0], mF: mean("feem"), mN: mean("new"),
+    fresh: fresh.size, type: tp, spend: priced.reduce((a, i) => a + PRICE_MID[i.price] * 2, 0), priced: priced.length, photos: b.reduce((a, i) => a + i.photos.length, 0), matches: rv.filter(match).length};
+}
+function renderMonth() {
+  const now = today().slice(0, 7);
+  const ks = [...new Set([...been().map(i => (i.date || "").slice(0, 7)).filter(Boolean), now])].sort().reverse();
+  if (!mKey || !ks.includes(mKey)) mKey = ks.find(k => been().some(i => (i.date || "").startsWith(k))) || now;
+  $("mMonths").innerHTML = ks.map(k => `<button data-k="${k}" aria-pressed="${k === mKey}">${ymLabel(k)}</button>`).join("");
+  const s = monthStats(mKey);
+  $("mActs").hidden = !s.n;
+  if (!s.n) { $("mBody").innerHTML = `<div class="mempty"><h2 style="font-size:22px">${ymLabel(mKey, true)} ยังไม่มีร้าน</h2><p class="hint" style="font-size:15px">ไปกินร้านไหนเดือนนี้ เพิ่มไว้ในแผนที่ แล้วกลับมาดูสรุปได้เลย</p><button class="btn" data-go="map">ไปที่แผนที่</button></div>`; return; }
+  const [y, m] = mKey.split("-").map(Number), first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+  const byDay = {}; s.b.forEach(i => { const d = +i.date.slice(8, 10); (byDay[d] = byDay[d] || []).push(i); });
+  const td = today();
+  const cells = Array.from({length: first}, () => `<div class="d e"></div>`).concat(Array.from({length: days}, (_, i) => {
+    const d = i + 1, list = byDay[d], key = `${mKey}-${String(d).padStart(2, "0")}`, t = key === td ? " t" : "";
+    if (!list) return `<div class="d${t}">${d}</div>`;
+    const top = [...list].sort((a, c) => avg(c) - avg(a))[0];
+    return `<div class="d v${t}" data-id="${esc(top.id)}" style="--tc:${top.revealed ? tierColor(top) : "#f3c6d5"}" title="${esc(list.map(x => x.name).join(", "))}"><i>${d}</i><img src="${foodSrc(foodKey(top))}" alt="${esc(top.name)}">${list.length > 1 ? `<em>${list.length}</em>` : ""}</div>`;
+  })).join("");
+  const diff = s.n - s.prev;
+  const kinder = s.rv.length && s.mF !== s.mN ? `${PEOPLE[s.mF > s.mN ? "feem" : "new"]}ใจดีกว่า` : s.rv.length ? "ใจดีพอๆ กัน" : "รอเปิดดาว";
+  $("mBody").innerHTML = `<div class="mlay">
+    <div>
+      <div class="mhero"><div class="k">ฟีม × นิว · สรุปเดือน</div><h2>${ymLabel(mKey, true)}</h2>
+        <div class="big"><b>${s.n}</b><span>ร้านที่ไปกินด้วยกัน</span></div>
+        <span class="delta">${s.prev ? (diff > 0 ? `มากกว่าเดือนก่อน ${diff} ร้าน` : diff < 0 ? `น้อยกว่าเดือนก่อน ${-diff} ร้าน` : "เท่ากับเดือนก่อน") : "เดือนแรกที่บันทึกไว้"}</span>
+        <div class="row3"><div><b>${s.fresh}</b><small>ย่านใหม่ที่เพิ่งไป</small></div><div><b>${s.priced ? fmtB(s.spend) : "–"}</b><small>ค่ากินประมาณ</small></div><div><b>${s.photos}</b><small>รูปที่เก็บไว้</small></div></div>
+      </div>
+      <div class="mcal"><div class="wk">${["อา","จ","อ","พ","พฤ","ศ","ส"].map(w => `<span>${w}</span>`).join("")}</div><div class="dg">${cells}</div></div>
+    </div>
+    <div class="mside">
+      ${s.best ? `<div class="mbest" data-id="${esc(s.best.id)}" role="button" tabindex="0"><div class="im">${thumb(s.best, 800)}<span class="crown">ร้านแห่งเดือน</span></div><div class="tx"><h3>${esc(s.best.name)}</h3><div class="meta">${metaHtml(s.best)}</div><div class="rows">${rowHtml(s.best, "feem")}${rowHtml(s.best, "new")}</div></div></div>` : `<div class="mempty" style="padding:24px"><b style="font:600 16px var(--f-d)">ยังไม่มีร้านแห่งเดือน</b><p class="hint">ให้ดาวครบสองคนแล้วร้านแห่งเดือนจะขึ้นที่นี่</p></div>`}
+      <div class="mfacts">
+        <div><small>ใครใจดีกว่า</small><b>${esc(kinder)}</b>${s.rv.length ? `<small>ฟีม ${f1(s.mF)} · นิว ${f1(s.mN)}</small>` : ""}</div>
+        <div><small>ชอบตรงกัน</small><b>${s.matches} ร้าน</b></div>
+        ${s.type ? `<div><small>สายของเดือนนี้</small><b>${esc(s.type[0])}</b><small>${s.type[1]} ร้าน</small></div>` : ""}
+        ${s.fight && gap(s.fight) >= 1 ? `<div><small>เถียงกันหนักสุด</small><b>${esc(s.fight.name)}</b><small>ห่าง ${f1(gap(s.fight))} ดาว</small></div>` : ""}
+      </div>
+      <div class="mtl"><h3>ทุกร้านในเดือนนี้</h3>${s.b.map(i => `<div class="it" data-id="${esc(i.id)}" role="button" tabindex="0"><div class="dt"><b>${+i.date.slice(8, 10)}</b>${MONTHS[m - 1]}</div><div class="th">${thumb(i, 160)}</div><div class="nm">${esc(i.name)}<div class="meta">${esc(i.area || i.type || "")}</div></div><span class="sc" style="--c:${tierColor(i)}">${i.revealed ? "★ " + f1(avg(i)) : LOCK}</span></div>`).join("")}</div>
+    </div></div>`;
+}
+$("mMonths").onclick = e => { const b = e.target.closest("[data-k]"); if (b) { mKey = b.dataset.k; renderMonth(); } };
+$("mBody").onclick = e => { const c = e.target.closest("[data-id]"); if (c) detail(c.dataset.id); };
+$("mBody").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.id) detail(e.target.dataset.id); });
+$("mSave").onclick = () => monthImage();
+async function monthImage() {
+  const btn = $("mSave"); load(btn, true, "กำลังสร้างรูป");
+  await fontsReady();
+  const s = monthStats(mKey), [y, m] = mKey.split("-").map(Number);
+  const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350; const c = cv.getContext("2d");
+  c.fillStyle = "#fdf3f6"; c.fillRect(0, 0, 1080, 1350);
+  const g = c.createLinearGradient(0, 0, 1080, 480); g.addColorStop(0, "#ff8db2"); g.addColorStop(1, "#d8386f");
+  rr(c, 50, 50, 980, 400, 48); c.fillStyle = g; c.fill();
+  c.save(); rr(c, 50, 50, 980, 400, 48); c.clip(); c.globalAlpha = .14; c.fillStyle = "#fff"; c.beginPath(); c.arc(960, 90, 220, 0, 7); c.fill(); c.globalAlpha = 1; c.restore();
+  c.fillStyle = "#fff"; c.textAlign = "left";
+  c.font = `600 34px ${FD}`; c.fillText("ฟีม × นิว · สรุปเดือน", 100, 130);
+  c.font = `700 64px ${FD}`; c.fillText(ymLabel(mKey, true), 100, 210);
+  c.font = `700 170px ${FD}`; c.fillText(String(s.n), 96, 390);
+  c.font = `600 40px ${FD}`; c.fillText("ร้านที่ไปกินด้วยกัน", 100 + c.measureText(String(s.n)).width * 0 + (s.n > 9 ? 230 : 130), 380);
+  const cx = 70, cy = 500, cw = 940, cell = cw / 7;
+  rr(c, 50, 480, 980, 640, 40); c.fillStyle = "#fff"; c.fill();
+  c.font = `600 26px ${FD}`; c.fillStyle = "#80636f"; c.textAlign = "center";
+  ["อา","จ","อ","พ","พฤ","ศ","ส"].forEach((w, i) => c.fillText(w, cx + cell * i + cell / 2, cy + 40));
+  const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+  const byDay = {}; s.b.forEach(i => { const d = +i.date.slice(8, 10); (byDay[d] = byDay[d] || []).push(i); });
+  const imgs = {};
+  for (const k of new Set(s.b.map(foodKey))) imgs[k] = await loadImg(foodSrc(k));
+  const rows = Math.ceil((first + days) / 7), ch = Math.min(cell, 540 / rows);
+  for (let d = 1; d <= days; d++) {
+    const p = first + d - 1, x = cx + (p % 7) * cell, yy = cy + 64 + Math.floor(p / 7) * ch;
+    const list = byDay[d];
+    if (list) {
+      const top = [...list].sort((a, b2) => avg(b2) - avg(a))[0];
+      c.fillStyle = top.revealed ? tierColor(top) : "#f3c6d5"; c.beginPath(); c.arc(x + cell / 2, yy + ch / 2, ch * .42, 0, 7); c.fill();
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(x + cell / 2, yy + ch / 2, ch * .36, 0, 7); c.fill();
+      const im = imgs[foodKey(top)]; if (im) c.drawImage(im, x + cell / 2 - ch * .25, yy + ch / 2 - ch * .25, ch * .5, ch * .5);
+    } else { c.fillStyle = "#c9b4bc"; c.font = `500 24px ${FB}`; c.fillText(String(d), x + cell / 2, yy + ch / 2 + 9); }
+  }
+  c.textAlign = "left";
+  if (s.best) { c.fillStyle = "#80636f"; c.font = `400 32px ${FB}`; c.fillText("ร้านแห่งเดือน", 70, 1185); c.fillStyle = "#2a1720"; c.font = `700 46px ${FD}`; c.fillText((wrapLines(c, s.best.name, 700, 1)[0] || "") + `  ★ ${f1(avg(s.best))}`, 70, 1245); }
+  c.fillStyle = "#e5457a"; c.font = `700 30px ${FD}`; c.fillText("ร้านที่เราไป", 70, 1305);
+  load(btn, false);
+  shareCanvas(cv, `our-food-${mKey}.png`);
+}
+
 /* ---------- สรุปปีของเรา ---------- */
 let wYear = null, wSlides = [], wI = 0;
 function yearStats(y) {
@@ -969,9 +1083,60 @@ async function shareCard(it, btn) {
   shareCanvas(cv, `review-${it.id}.png`);
 }
 
+/* ---------- แผ่นรายการร้าน ---------- */
+const sheetMode = () => matchMedia("(max-width:899px)").matches;
+let sheetState = "peek";
+const sheetH = s => { const H = innerHeight; return s === "peek" ? 150 : s === "half" ? Math.round(H * .5) : H - 76; };
+function setSheet(s) {
+  sheetState = s;
+  document.documentElement.style.setProperty("--sh", sheetH(s) + "px");
+  document.body.classList.toggle("sheet-full", s === "full");
+  if (s === "peek") $("panel").scrollTop = 0;
+  setTimeout(() => map && map.invalidateSize(), 340);
+}
+function sheetFit() { if (sheetMode()) document.documentElement.style.setProperty("--sh", sheetH(sheetState) + "px"); }
+addEventListener("resize", sheetFit);
+{
+  const hd = $("shead"); let y0 = 0, h0 = 0, moved = false, down = false, t0 = 0;
+  hd.addEventListener("pointerdown", e => { if (!sheetMode()) return; down = true; moved = false; y0 = e.clientY; h0 = $("sheet").getBoundingClientRect().height; t0 = Date.now(); });
+  addEventListener("pointermove", e => {
+    if (!down) return;
+    const dy = e.clientY - y0;
+    if (!moved && Math.abs(dy) < 6) return;
+    if (!moved) { moved = true; $("sheet").classList.add("drag"); try { hd.setPointerCapture(e.pointerId); } catch (x) {} }
+    const h = Math.max(110, Math.min(innerHeight - 60, h0 - dy));
+    document.documentElement.style.setProperty("--sh", h + "px");
+  });
+  addEventListener("pointerup", e => {
+    if (!down) return; down = false;
+    $("sheet").classList.remove("drag");
+    if (!moved) return;
+    const h = $("sheet").getBoundingClientRect().height, v = (y0 - e.clientY) / Math.max(1, Date.now() - t0);
+    let s = ["peek", "half", "full"].map(k => [k, Math.abs(sheetH(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
+    if (v > .6) s = h < sheetH("half") ? "half" : "full"; else if (v < -.6) s = h > sheetH("half") ? "half" : "peek";
+    setSheet(s);
+  });
+  hd.addEventListener("click", e => { if (!sheetMode() || moved || e.target.closest(".tabs button")) return; setSheet(sheetState === "peek" ? "half" : "peek"); });
+}
+$("sheetClose").onclick = () => { document.body.classList.remove("panel-on"); setTimeout(() => map && map.invalidateSize(), 320); };
+$("listBtn").onclick = () => { document.body.classList.add("panel-on"); setTimeout(() => map && map.invalidateSize(), 320); };
+document.body.classList.add("panel-on");
+setSheet("peek");
+$("panel").addEventListener("focusin", () => { if (sheetMode() && sheetState === "peek") setSheet("half"); });
+$("locBtn").onclick = () => {
+  if (!navigator.geolocation || !map) { toast("เครื่องนี้หาตำแหน่งไม่ได้"); return; }
+  toast("กำลังหาตำแหน่ง...", true);
+  navigator.geolocation.getCurrentPosition(p => {
+    myPos = [p.coords.latitude, p.coords.longitude];
+    if (meMark) meMark.remove();
+    meMark = L.marker(myPos, {icon: L.divIcon({className: "", html: '<div class="me-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9]}), interactive: false}).addTo(map);
+    map.flyTo(myPos, 15, {duration: calm ? 0 : 1}); $("toast").hidden = true;
+  }, e => toast(e.code === 1 ? "ยังไม่ได้อนุญาตให้ใช้ตำแหน่ง" : "หาตำแหน่งไม่สำเร็จ"), {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
+};
+
 /* ---------- เหตุการณ์ ---------- */
 const addNew = () => openEdit(null);
-$("addRail").onclick = addNew; $("fab").onclick = addNew;
+$("fab").onclick = addNew;
 document.querySelector(".tabs").onclick = e => { const b = e.target.closest("button"); if (b) { stopTour(); tab = b.dataset.tab; type = ""; select(null); fitted = false; render(); } };
 $("q").oninput = e => { q = e.target.value; render(); };
 $("sort").onchange = e => { sort = e.target.value; render(); };
@@ -998,7 +1163,7 @@ document.querySelectorAll("dialog").forEach(d => {
 });
 document.addEventListener("error", e => { const t = e.target; if (t.tagName === "IMG" && t.dataset.fb) { const id = t.dataset.fb; t.dataset.fb = ""; t.src = `https://drive.google.com/thumbnail?id=${id}&sz=w${t.dataset.w}`; } }, true);
 const ro = new ResizeObserver(() => { if (map) map.invalidateSize(); });
-ro.observe(document.querySelector(".mapbox"));
+ro.observe($("vMap"));
 
 /* ---------- เริ่ม ---------- */
 async function start() {
