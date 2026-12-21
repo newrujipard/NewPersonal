@@ -997,8 +997,9 @@ ro.observe(document.querySelector(".mapbox"));
 async function start() {
   initMap();
   go((location.hash || "#map").slice(1), false);
-  loadGeo().then(() => { render(); });
-  try { items = await publicList(); }
+  let got = false;
+  loadGeo().then(() => { if (got) render(); });
+  try { items = await publicList(); got = true; }
   catch (e) {
     $("list").innerHTML = `<div class="empty"><h2>โหลดร้านไม่ได้</h2><p>ตรวจอินเทอร์เน็ตแล้วลองใหม่</p><button class="btn ghost" onclick="location.reload()">โหลดใหม่</button></div>`;
     return;
