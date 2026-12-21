@@ -50,6 +50,128 @@ label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
 .num{font-family:var(--f-n);font-size:.92em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+.feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+@media(max-width:420px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.feats button{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 8px 9px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;transition:transform .15s,border-color .15s}
+.feats button:hover{transform:translateY(-2px);border-color:var(--pink-mid)}
+.feats svg{width:26px;height:26px;color:var(--pink)}
+.feats b{font:600 13.5px/1.2 var(--f-d)}
+.feats small{font-size:11.5px;color:var(--muted);line-height:1.2}
+.otd{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;width:100%;margin-top:12px;padding:8px;border-radius:14px;background:linear-gradient(120deg,#fff1f5,#ffe0ea);text-align:start}
+.otd .th{width:56px;height:56px}
+.otd .tile span{font-size:22px}
+.otd small{display:block;font:600 12px var(--f-d);color:var(--pink-d)}
+.otd b{font:600 15px var(--f-d);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lock{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--f-d);color:var(--muted)}
+.lock svg{width:15px;height:15px}
+.rv.lockd{background:repeating-linear-gradient(135deg,#fff,#fff 10px,#fdf3f6 10px,#fdf3f6 20px)}
+.rv .muted{color:var(--muted);font-size:14px}
+.gline{margin-top:10px;font-size:13.5px;color:var(--muted);background:var(--bg);border-radius:10px;padding:6px 10px}
+.gline b{color:var(--pink-d)}
+.guess{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.guess .lbl{margin:0 0 2px}
+.pick.sm button{width:38px;height:38px;font-size:24px}
+.pick.sm button::after{color:var(--ink)}
+.wait{display:inline-flex;align-items:center;gap:8px;background:var(--pink-soft);color:var(--pink-d);border-radius:999px;padding:6px 14px;font:600 14px var(--f-d)}
+.wait svg{width:16px;height:16px}
+.row .lock{font-size:12px}
+.row .lock svg{width:13px;height:13px}
+.rev{text-align:center;padding:24px 20px}
+.rev .k{font-size:13px;color:var(--muted)}
+.rev h2{font-size:24px;margin:4px 0 16px}
+.flip2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fc{perspective:900px;height:150px}
+.fc .in{position:relative;height:100%;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.3,.5,1)}
+.fc.on .in{transform:rotateY(180deg)}
+.fc .bk,.fc .fr{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;align-content:center;gap:6px}
+.fc .bk{background:var(--pink);color:#fff;font:700 22px var(--f-d)}
+.fc .bk::after{content:"?";display:block;font-size:40px;opacity:.6}
+.fc .fr{transform:rotateY(180deg);background:#fff;box-shadow:inset 0 0 0 2px var(--pink-mid)}
+.fc .fr b{font:600 15px var(--f-d);color:var(--muted)}
+.fc .fr .n{font:700 40px/1 var(--f-d);color:var(--pink-d)}
+#revMsg{margin-top:16px;font:600 17px var(--f-d)}
+#revMsg p{font:400 14px var(--f-b);color:var(--muted);margin:6px 0 0}
+.fdh{display:flex;align-items:center;gap:10px;padding:16px 16px 0 20px}
+.fdh h2{font-size:22px;margin-inline-end:auto}
+.fb{padding:12px 20px 24px}
+.big{font:700 44px/1 var(--f-d)}
+.big small{font-size:16px;color:var(--muted);font-weight:600;margin-inline-start:6px}
+.bar{height:10px;border-radius:5px;background:var(--pink-soft);overflow:hidden;margin:10px 0 16px}
+.bar i{display:block;height:100%;background:var(--pink);border-radius:5px}
+.dgrid{display:flex;flex-wrap:wrap;gap:6px}
+.dgrid span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--bg);color:#a8909a;border:1px solid var(--line)}
+.dgrid span.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+.dgrid span.on em{font-style:normal;font:600 11px var(--f-n);opacity:.85;margin-inline-start:4px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.badge{border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center;background:#fff}
+.badge .md{width:54px;height:54px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffd2e0,#e5457a);color:#fff;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--pink-mid)}
+.badge .md svg{width:26px;height:26px}
+.badge b{display:block;font:600 14px/1.25 var(--f-d)}
+.badge small{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px}
+.badge.no{background:var(--bg)}
+.badge.no .md{background:#eee3e7;box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--line);color:#c7b3bb}
+.badge.no b{color:#a8909a}
+.h3{font:700 17px var(--f-d);margin:22px 0 4px}
+.bt{text-align:center}
+.bt .rd{font:600 13px var(--f-d);color:var(--muted)}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:12px}
+.vs .o{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 14px var(--f-d)}
+.vc{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;text-align:center;transition:transform .15s,box-shadow .15s}
+.vc:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.vc:active{transform:scale(.97)}
+.vc .im{aspect-ratio:1;position:relative;background:var(--pink-soft)}
+.vc .im img{width:100%;height:100%;object-fit:cover}
+.vc .tx{padding:8px 8px 10px}
+.vc b{display:block;font:600 15px/1.25 var(--f-d)}
+.vc small{color:var(--muted);font-size:12.5px}
+.champ .im{max-width:220px;margin:10px auto;border-radius:50%;overflow:hidden;aspect-ratio:1;position:relative;box-shadow:0 0 0 6px #fff,0 0 0 10px var(--pink)}
+.champ .im img{width:100%;height:100%;object-fit:cover}
+.champ h3{font-size:26px;margin-top:14px}
+.nr{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.nr .th{width:56px;height:56px}
+.nr .tile span{font-size:22px}
+.nr b{font:600 15px var(--f-d);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nr .km{font:600 13px var(--f-n);color:var(--pink-d)}
+.nr .btn{min-height:40px;padding:0 12px;font-size:13.5px}
+.me-dot{width:18px;height:18px;border-radius:50%;background:#3b82f6;box-shadow:0 0 0 4px #fff,0 0 0 9px #3b82f633}
+#wrapDlg{width:min(440px,100%);height:min(780px,100dvh);max-height:100dvh;border-radius:24px;overflow:hidden;background:var(--ink)}
+@media(max-width:640px){#wrapDlg{border-radius:0;margin:0;width:100%;max-width:100%;height:100dvh}}
+.wrap-in{position:relative;height:100%;display:flex;flex-direction:column}
+.wprog{position:absolute;top:12px;left:12px;right:60px;display:flex;gap:4px;z-index:3}
+.wprog i{flex:1;height:3px;border-radius:2px;background:#ffffff55}
+.wprog i.on{background:#fff}
+.wx{position:absolute;top:6px;right:10px;z-index:4;width:40px;height:40px;border-radius:50%;background:#ffffff33;color:#fff;font-size:22px}
+.slide{flex:1;padding:64px 28px 28px;display:flex;flex-direction:column;justify-content:center;gap:10px;animation:up .35s ease;cursor:pointer;user-select:none}
+.slide .k{font:600 15px var(--f-d);opacity:.8}
+.slide h2{font-size:clamp(30px,8vw,40px);line-height:1.15;text-wrap:balance}
+.slide .hg{font:700 clamp(84px,24vw,120px)/1 var(--f-d)}
+.slide p{margin:0;font-size:16px;opacity:.85}
+.slide .ph{width:min(240px,70%);aspect-ratio:1;border-radius:22px;overflow:hidden;position:relative;margin:6px 0;box-shadow:0 18px 40px #0003}
+.slide .ph img{width:100%;height:100%;object-fit:cover}
+.slide .ph .tile span{font-size:80px}
+.slide .vsb{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.slide .vsb div{border-radius:18px;padding:16px;background:#ffffff22}
+.slide .vsb b{display:block;font:700 44px/1 var(--f-d)}
+.slide .vsb.w{color:var(--pink-d)}
+.slide .vsb.w div{background:#fff}
+.slide .mon{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end;height:140px;margin-top:10px}
+.slide .mon div{display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:4px}
+.slide .mon i{display:block;width:100%;border-radius:4px 4px 0 0;background:currentColor;min-height:3px;opacity:.9}
+.slide .mon span{font-size:10px;opacity:.7}
+.slide .yrs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.slide .yrs button{min-height:36px;padding:0 14px;border-radius:999px;background:#ffffff33;color:inherit;font:600 14px var(--f-d)}
+.slide .yrs button[aria-pressed=true]{background:#fff;color:var(--pink-d)}
+.slide .sum{display:grid;gap:8px;margin-top:8px}
+.slide .sum div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff33;padding:6px 0;font-size:15px}
+.slide .sum b{font-family:var(--f-d);text-align:end}
+.slide .acts{border:0;padding-top:6px}
+.s-pink{background:linear-gradient(160deg,#ff7aa6,#e5457a);color:#fff}
+.s-white{background:#fff;color:var(--ink)}
+.s-ink{background:var(--ink);color:#fff}
+.s-blush{background:linear-gradient(160deg,#ffe8ef,#ffc8d9);color:var(--ink)}
+.whint{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:12px;opacity:.6;pointer-events:none}
+</style>
 </head>
 <body>
 
@@ -110,6 +232,7 @@ label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
 .peek h3{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .peek .x{align-self:start}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
+@media(min-width:900px){.peek{bottom:66px}}
 .tour{position:absolute;z-index:600;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:var(--sh);font-size:14px;white-space:nowrap;max-width:calc(100% - 24px)}
 .tour span{overflow:hidden;text-overflow:ellipsis}
 .tour button{min-height:32px;padding:0 12px;border-radius:999px;background:#ffffff22;color:#fff;font:600 13px var(--f-d)}
@@ -122,6 +245,7 @@ label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
   <div class="mtools" id="mtools">
     <button class="btn" id="spinBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>วันนี้กินไหนดี</button>
     <button class="btn ghost" id="tourBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c3-1 3-6 7-7s5-5 9-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg>ย้อนดูเส้นทาง</button>
+    <button class="btn ghost" id="nearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/></svg>ใกล้ฉัน</button>
     <button class="btn ghost" id="fitBtn" aria-label="ดูทุกร้าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
   <div class="tour" id="tour" hidden><span id="tourTxt"></span><button id="tourStop">หยุด</button></div>
@@ -197,6 +321,13 @@ label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
       <button role="tab" id="tabBeen" data-tab="been" aria-selected="true">ไปแล้ว <span class="c" id="cBeen"></span></button>
       <button role="tab" id="tabWish" data-tab="wish" aria-selected="false">อยากไป <span class="c" id="cWish"></span></button>
     </div>
+    <div class="feats">
+      <button data-f="wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 3v3M15 3v3M8 11h8M8 15h5"/></svg><b>สรุปปีของเรา</b><small id="fWrap"></small></button>
+      <button data-f="conq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><b>พิชิตกรุงเทพฯ</b><small id="fConq"></small></button>
+      <button data-f="battle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg><b>ศึกร้านโปรด</b><small id="fBattle"></small></button>
+      <button data-f="near"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg><b>ใกล้ฉัน</b><small id="fNear"></small></button>
+    </div>
+    <div id="otd"></div>
     <div id="sumBox" hidden>
       <div class="stats">
         <div class="stat"><b id="sN">0</b><span>ร้านที่ไปด้วยกัน</span></div>
@@ -312,6 +443,11 @@ dialog[open]{animation:up .22s ease}
 @keyframes fly{to{transform:translate(var(--dx),var(--dy)) scale(.4) rotate(var(--r));opacity:0}}
 </style>
 <dialog id="dlg" aria-labelledby="dName"></dialog>
+<dialog id="revDlg" class="sm" aria-labelledby="revName"><div class="rev"><div class="k">เปิดดาวพร้อมกัน</div><h2 id="revName"></h2>
+  <div class="flip2"><div class="fc" id="fc_feem"><div class="in"><div class="bk">ฟีม</div><div class="fr"></div></div></div><div class="fc" id="fc_new"><div class="in"><div class="bk">นิว</div><div class="fr"></div></div></div></div>
+  <div id="revMsg" aria-live="polite"></div><div class="acts" style="justify-content:center;border:0"><button class="btn" data-close>เยี่ยมเลย</button></div></div></dialog>
+<dialog id="fDlg" aria-label="ลูกเล่น"></dialog>
+<dialog id="wrapDlg" aria-label="สรุปปีของเรา"></dialog>
 
 <dialog id="spinDlg" class="sm" aria-label="สุ่มร้าน">
   <div class="slot">
@@ -398,21 +534,37 @@ if (!PEOPLE[pinWho]) pinWho = "feem";
 
 /* ---------- โหมดทดลองในเครื่อง (เมื่อยังไม่ได้ใส่ API) ---------- */
 const DEMO_PIN = { feem: "1111", new: "2222" };
+let DB = [];
+function dView(v) {
+  return JSON.parse(JSON.stringify(DB)).map(r => {
+    const both = r.feem.stars > 0 && r.new.stars > 0;
+    const one = k => { const show = both || k === v; return {stars: show ? r[k].stars : 0, review: show ? r[k].review : "", rated: r[k].stars > 0, hidden: !show && r[k].stars > 0}; };
+    return {...r, feem: one("feem"), new: one("new"), revealed: both, guess: {feem: both || v === "feem" ? r.guess.feem : 0, new: both || v === "new" ? r.guess.new : 0}};
+  });
+}
 function demoApi(action, p) {
+  if (action === "list") return {ok: true, items: dView(null)};
   const who = DEMO_PIN[pinWho] === pin ? pinWho : null;
   if (!who) throw new Error("pin");
-  const it = items.find(x => x.id === p.id);
-  if (action === "resolve") { const n = p.q.replace(/https?:\S+/, "").trim() || "ร้านจากลิงก์"; return {ok: true, places: [0, 1, 2].map(i => ({name: n, lat: 13.72 + Math.random() * .08, lng: 100.52 + Math.random() * .08, address: `ถนนสุขุมวิท ${i + 1} กรุงเทพมหานคร`, area: ["วัฒนา", "พญาไท", "ปทุมวัน"][i], map: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(n)}))}; }
+  const it = DB.find(x => x.id === p.id);
+  if (action === "resolve") { const n = p.q.replace(/https?:\S+/, "").trim() || "ร้านจากลิงก์"; return {ok: true, places: [0, 1, 2].map(i => ({name: n, lat: 13.72 + Math.random() * .08, lng: 100.52 + Math.random() * .08, address: `ถนนสุขุมวิท ${i + 1} แขวงคลองเตยเหนือ เขต${["วัฒนา", "พญาไท", "ปทุมวัน"][i]} กรุงเทพมหานคร`, area: ["วัฒนา", "พญาไท", "ปทุมวัน"][i], map: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(n)}))}; }
   if (action === "save") {
     const geo = {lat: p.item.lat === "" ? null : p.item.lat, lng: p.item.lng === "" ? null : p.item.lng, address: p.item.addr};
-    if (p.item.id) Object.assign(items.find(x => x.id === p.item.id), p.item, geo);
-    else items.push({...p.item, ...geo, id: "d" + Date.now(), feem: {stars: 0, review: ""}, new: {stars: 0, review: ""}, photos: []});
+    if (p.item.id) Object.assign(DB.find(x => x.id === p.item.id), p.item, geo);
+    else DB.push({...p.item, ...geo, id: "d" + Date.now() + Math.random().toString(36).slice(2, 5), feem: {stars: 0, review: ""}, new: {stars: 0, review: ""}, guess: {feem: 0, new: 0}, photos: []});
   }
-  if (action === "rate") it[who] = {stars: p.stars, review: p.review};
+  if (action === "rate") { const both = it.feem.stars > 0 && it.new.stars > 0; if (!both && p.guess >= .5) it.guess[who] = p.guess; it[who] = {stars: p.stars, review: p.review}; }
   if (action === "photo") it.photos.push("data:image/jpeg;base64," + p.data);
   if (action === "delPhoto") it.photos = it.photos.filter(x => x !== p.photo);
-  if (action === "delete") items = items.filter(x => x.id !== p.id);
-  return {ok: true, who, items: JSON.parse(JSON.stringify(items))};
+  if (action === "delete") DB = DB.filter(x => x.id !== p.id);
+  return {ok: true, who, items: dView(who)};
+}
+async function publicList() {
+  if (demo) return dView(null);
+  const j = await (await fetch(API)).json();
+  if (!j.ok) throw new Error(j.error);
+  if (j.pinSet) pinSet = j.pinSet;
+  return j.items;
 }
 
 /* ---------- เชื่อมต่อ ---------- */
@@ -432,9 +584,9 @@ function toast(t, keep) { const el = $("toast"); el.textContent = t; el.hidden =
 function load(btn, on, label) { if (!btn) return; if (on) { btn.dataset.l = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span><span>${esc(label || "กำลังบันทึก")}</span>`; } else if (btn.dataset.l != null) { btn.disabled = false; btn.innerHTML = btn.dataset.l; delete btn.dataset.l; } }
 
 /* ---------- ตัวช่วยแสดงผล ---------- */
-const avg = it => { const a = [it.feem.stars, it.new.stars].filter(Boolean); return a.length ? a.reduce((x, y) => x + y) / a.length : 0; };
-const gap = it => it.feem.stars && it.new.stars ? Math.abs(it.feem.stars - it.new.stars) : -1;
-const match = it => it.feem.stars >= 4.5 && it.new.stars >= 4.5;
+const avg = it => it.revealed ? (it.feem.stars + it.new.stars) / 2 : 0;
+const gap = it => it.revealed ? Math.abs(it.feem.stars - it.new.stars) : -1;
+const match = it => it.revealed && it.feem.stars >= 4.5 && it.new.stars >= 4.5;
 const f1 = n => n ? (Math.round(n * 10) / 10).toFixed(1) : "–";
 const stars = (v, s = 15) => `<span class="stars" style="--v:${+v || 0};--s:${s}px" role="img" aria-label="${f1(v)} จาก 5 ดาว"></span>`;
 const thDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString("th-TH", {day: "numeric", month: "short", year: "2-digit"}) : ""; };
@@ -500,7 +652,7 @@ function select(id, fromMap) {
   if (map && hasGeo(it)) map.panTo([+it.lat, +it.lng], {animate: !calm});
   $("peek").innerHTML = `<div class="th">${it.photos[0] ? pImg(it.photos[0], 300, it.name, false) : tile(it)}</div>
     <div><h3>${esc(it.name)}</h3><div class="meta">${metaHtml(it)}</div>
-      ${it.status === "wish" ? (it.dish ? `<div class="meta">อยากลอง: ${esc(it.dish)}</div>` : "") : `<div class="rows">${["feem", "new"].map(k => `<div class="row"><b>${PEOPLE[k]}</b>${it[k].stars ? stars(it[k].stars, 13) : '<span class="none">ยังไม่ให้ดาว</span>'}<span></span></div>`).join("")}</div>`}</div>
+      ${it.status === "wish" ? (it.dish ? `<div class="meta">อยากลอง: ${esc(it.dish)}</div>` : "") : `<div class="rows">${rowHtml(it, "feem", 13, false)}${rowHtml(it, "new", 13, false)}</div>`}</div>
     <button class="x" data-close-peek aria-label="ปิด">×</button>`;
   $("peek").dataset.id = id; $("peek").hidden = false;
   if (fromMap && wide()) { const c = document.querySelector(`.card[data-id="${CSS.escape(id)}"]`); if (c) c.scrollIntoView({block: "nearest", behavior: calm ? "auto" : "smooth"}); }
@@ -589,9 +741,9 @@ function renderSummary() {
   const been = items.filter(i => i.status !== "wish");
   $("sumBox").hidden = tab !== "been" || !been.length;
   if ($("sumBox").hidden) return;
-  const mean = k => { const a = been.map(i => i[k].stars).filter(Boolean); return a.length ? a.reduce((x, y) => x + y) / a.length : 0; };
+  const mean = k => { const a = been.filter(i => i.revealed).map(i => i[k].stars); return a.length ? a.reduce((x, y) => x + y) / a.length : 0; };
   $("sN").textContent = been.length; $("sF").textContent = f1(mean("feem")); $("sW").textContent = f1(mean("new"));
-  const both = been.filter(i => i.feem.stars && i.new.stars);
+  const both = been.filter(i => i.revealed);
   const top = [...both].sort((a, b) => avg(b) - avg(a))[0];
   const far = [...both].sort((a, b) => gap(b) - gap(a))[0];
   const areas = {}; been.forEach(i => { if (i.area) areas[i.area] = (areas[i.area] || 0) + 1; });
@@ -619,6 +771,7 @@ function render() {
   $("meBox").hidden = !me; $("loginBtn").hidden = !!me; $("addTop").hidden = !me; $("fab").hidden = !me;
   if (me) { $("meAv").textContent = PEOPLE[me][0]; $("meAv").className = "av" + (me === "new" ? " n" : ""); $("meName").textContent = PEOPLE[me]; }
   $("spinBtn").hidden = !items.length;
+  renderExtras();
   if (openId && $("dlg").open) detail(openId, true);
 }
 const card = it => `
@@ -627,7 +780,7 @@ const card = it => `
     <div class="cb"><h3><span>${esc(it.name)}</span>${match(it) ? "<em>ชอบตรงกัน</em>" : ""}</h3>
       <div class="meta">${metaHtml(it)}</div>
       ${it.status === "wish" ? (it.dish ? `<div class="meta">อยากลอง: ${esc(it.dish)}</div>` : "")
-        : `<div class="rows">${["feem", "new"].map(k => `<div class="row"><b>${PEOPLE[k]}</b>${it[k].stars ? stars(it[k].stars, 13) : '<span class="none">ยังไม่ให้ดาว</span>'}<span class="t">${esc(it[k].review)}</span></div>`).join("")}</div>`}
+        : `<div class="rows">${rowHtml(it, "feem")}${rowHtml(it, "new")}</div>`}
       ${hasGeo(it) ? "" : `<div class="nopin">ยังไม่ได้ปักหมุด</div>`}
     </div></article>`;
 function emptyState() {
@@ -645,16 +798,23 @@ function detail(id, keep) {
   openId = id;
   const sx = keep ? $("dlg").scrollTop : 0;
   const st0 = keep ? $("dlg").querySelector(".strip") : null, gx = st0 ? st0.scrollLeft : 0;
-  if (me && (!rDraft || rDraft.id !== id || rDraft.who !== me)) rDraft = {id, who: me, stars: it[me].stars, review: it[me].review};
+  if (me && (!rDraft || rDraft.id !== id || rDraft.who !== me)) rDraft = {id, who: me, stars: it[me].stars, review: it[me].review, guess: it.guess[me] || 0};
   const been = it.status !== "wish";
-  const rv = k => k === me && been ? `
+  const picker = (pid, sm) => `<div class="pick${sm ? " sm" : ""}" id="${pid}" role="group" aria-label="ให้ดาว">${[1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ดาว">★</button>`).join("")}</div>`;
+  const rv = k => {
+    const o = other(k), x = it[k];
+    if (k === me && been) return `
     <div class="rv mine"><div class="rvh"><b>${PEOPLE[k]} (คุณ)</b><span id="pickV" class="num"></span></div>
-      <div class="pick" id="pick" role="group" aria-label="ให้ดาว">${[1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ดาว">★</button>`).join("")}</div>
-      <div class="hint">แตะดาวดวงเดิมซ้ำเพื่อให้ครึ่งดาว</div>
+      ${picker("pick")}<div class="hint">แตะดาวดวงเดิมซ้ำเพื่อให้ครึ่งดาว</div>
       <textarea id="rvText" maxlength="2000" placeholder="อร่อยไหม อะไรควรสั่ง" aria-label="รีวิวของคุณ"></textarea>
-      <button class="btn" id="rvSave" style="margin-top:10px;width:100%">บันทึกดาวและรีวิว</button></div>` : `
-    <div class="rv"><div class="rvh"><b>${PEOPLE[k]}</b>${it[k].stars ? `${stars(it[k].stars, 17)}<span class="num">${f1(it[k].stars)}</span>` : '<span class="none">ยังไม่ให้ดาว</span>'}</div>
-      ${it[k].review ? `<p>${esc(it[k].review)}</p>` : ""}</div>`;
+      ${!it.revealed ? `<div class="guess"><div class="lbl">ทายใจ: ${PEOPLE[o]}ให้กี่ดาว <span class="num" id="gV" style="color:var(--muted)"></span></div>${picker("gpick", 1)}
+        <div class="hint">${it[o].rated ? `${PEOPLE[o]}ให้ดาวแล้วแต่ปิดไว้ บันทึกของคุณแล้วจะเปิดดูพร้อมกัน` : `ดาวของคุณจะปิดไว้จนกว่า${PEOPLE[o]}จะให้ดาว`}</div></div>` : ""}
+      <button class="btn" id="rvSave" style="margin-top:10px;width:100%">${!it.revealed && it[o].rated ? "บันทึกแล้วเปิดดาวพร้อมกัน" : "บันทึกดาวและรีวิว"}</button></div>`;
+    if (x.hidden) return `<div class="rv lockd"><div class="rvh"><b>${PEOPLE[k]}</b><span class="lock">${LOCK}ให้ดาวแล้ว ปิดไว้</span></div><p class="muted">${me && been ? "ให้ดาวของคุณก่อน แล้วจะเปิดดูพร้อมกัน" : "จะเห็นเมื่อให้ดาวครบทั้งสองคน"}</p></div>`;
+    const g = it.revealed && it.guess[k] ? Math.abs(it.guess[k] - it[o].stars) : null;
+    return `<div class="rv"><div class="rvh"><b>${PEOPLE[k]}</b>${x.stars ? `${stars(x.stars, 17)}<span class="num">${f1(x.stars)}</span>` : '<span class="none">ยังไม่ให้ดาว</span>'}</div>
+      ${x.review ? `<p>${esc(x.review)}</p>` : ""}${g !== null ? `<div class="gline">${PEOPLE[k]}ทายว่า${PEOPLE[o]}ให้ ${f1(it.guess[k])} · <b>${g === 0 ? "ทายเป๊ะ!" : `ห่าง ${f1(g)} ดาว`}</b></div>` : ""}</div>`;
+  };
   const n = it.photos.length;
   $("dlg").innerHTML = `
     <div class="dh"><h2 id="dName">${esc(it.name)}</h2><button class="x" data-close aria-label="ปิด">×</button></div>
@@ -662,12 +822,13 @@ function detail(id, keep) {
       ${n > 1 ? `<button class="gnav p" data-g="-1" aria-label="รูปก่อนหน้า">‹</button><button class="gnav n" data-g="1" aria-label="รูปถัดไป">›</button><div class="dots">${it.photos.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}</div>` : ""}
     <div class="dp">
       <div class="dtitle"><h2>${esc(it.name)}</h2><div class="meta">${metaHtml(it)}</div>${it.address ? `<div class="addr">${esc(it.address)}</div>` : ""}</div>
-      ${been ? `<div class="score"><span class="n">${f1(avg(it))}</span>${stars(avg(it), 22)}${match(it) ? `<span class="match">${HEART}ชอบตรงกัน</span>` : `<span class="meta">คะแนนเฉลี่ยของสองคน</span>`}</div>` : ""}
+      ${been ? (it.revealed ? `<div class="score"><span class="n">${f1(avg(it))}</span>${stars(avg(it), 22)}${match(it) ? `<span class="match">${HEART}ชอบตรงกัน</span>` : `<span class="meta">คะแนนเฉลี่ยของสองคน</span>`}</div>` : `<div class="score"><span class="wait">${LOCK}ดาวปิดไว้ จะเปิดเมื่อให้ครบทั้งสองคน</span></div>`) : ""}
       ${it.dish ? `<div class="kv"><span>${been ? "เมนูเด็ด" : "อยากลอง"}: ${esc(it.dish)}</span></div>` : ""}
       ${been ? `<div class="revs">${rv("feem")}${rv("new")}</div>` : ""}
       <div class="acts">
         ${/^https:\/\//.test(it.map) ? `<a class="btn soft" href="${esc(it.map)}" target="_blank" rel="noopener">เปิด Google Maps</a>` : ""}
         ${hasGeo(it) && map ? `<button class="btn ghost" id="dMap">ดูบนแผนที่</button>` : ""}
+        ${been ? `<button class="btn ghost" id="dShare">การ์ดรีวิว</button>` : ""}
         ${me ? `${!been ? `<button class="btn" id="dGo">ไปมาแล้ว ให้ดาวเลย</button>` : ""}
           <label class="btn ghost" style="margin:0;font-size:15px">+ รูป<input id="dFile" type="file" accept="image/*" multiple hidden></label>
           <button class="btn ghost" id="dEdit">แก้ข้อมูล</button><button class="btn ghost" id="dDel">ลบร้าน</button>` : ""}
@@ -675,21 +836,32 @@ function detail(id, keep) {
   if (me && been) {
     $("rvText").value = rDraft.review;
     $("rvText").oninput = e => rDraft.review = e.target.value;
-    const paint = () => { for (const b of $("pick").children) b.style.setProperty("--f", Math.max(0, Math.min(1, rDraft.stars - (b.dataset.n - 1)))); $("pickV").textContent = rDraft.stars ? f1(rDraft.stars) + " / 5" : ""; };
-    $("pick").onclick = e => { const b = e.target.closest("button"); if (!b) return; const k = +b.dataset.n; rDraft.stars = rDraft.stars === k ? k - .5 : k; paint(); };
+    const paint = () => {
+      for (const b of $("pick").children) b.style.setProperty("--f", Math.max(0, Math.min(1, rDraft.stars - (b.dataset.n - 1))));
+      $("pickV").textContent = rDraft.stars ? f1(rDraft.stars) + " / 5" : "";
+      if ($("gpick")) { for (const b of $("gpick").children) b.style.setProperty("--f", Math.max(0, Math.min(1, rDraft.guess - (b.dataset.n - 1)))); $("gV").textContent = rDraft.guess ? f1(rDraft.guess) : ""; }
+    };
+    const tap = key => e => { const b = e.target.closest("button"); if (!b) return; const k = +b.dataset.n; rDraft[key] = rDraft[key] === k ? k - .5 : k; paint(); };
+    $("pick").onclick = tap("stars");
+    if ($("gpick")) $("gpick").onclick = tap("guess");
     paint();
     $("rvSave").onclick = async e => {
-      if (busy) return; busy = true; load(e.currentTarget, true);
+      if (busy) return;
+      if (!rDraft.stars) { toast("ให้ดาวก่อนนะ"); return; }
+      busy = true; load(e.currentTarget, true);
+      const wasOpen = it.revealed;
       try {
-        const r = await api("rate", {id, stars: rDraft.stars, review: rDraft.review.trim()});
-        items = r.items; render(); toast("บันทึกแล้ว");
+        const r = await api("rate", {id, stars: rDraft.stars, review: rDraft.review.trim(), guess: wasOpen ? null : (rDraft.guess || null)});
+        items = r.items; render();
         const now = items.find(x => x.id === id);
-        if (now && match(now)) burst(document.querySelector("#dlg .score"));
+        if (now && now.revealed && !wasOpen) reveal(now);
+        else { toast(now && !now.revealed ? `บันทึกแล้ว ปิดไว้จนกว่า${PEOPLE[other(me)]}จะให้ดาว` : "บันทึกแล้ว"); if (now && match(now)) burst(document.querySelector("#dlg .score")); }
       } catch (x) { toast(em(x)); if (x.message === "pin") logout(); load($("rvSave"), false); }
       finally { busy = false; }
     };
   }
   if ($("dMap")) $("dMap").onclick = () => { $("dlg").close(); showOnMap(id); };
+  if ($("dShare")) $("dShare").onclick = e => shareCard(it, e.currentTarget);
   if (me) {
     $("dFile").onchange = e => uploadAll(id, [...e.target.files]);
     $("dEdit").onclick = () => openEdit(it);
@@ -821,7 +993,7 @@ $("editForm").onsubmit = async e => {
 };
 
 /* ---------- เข้าสู่ระบบ ---------- */
-function logout() { me = null; pin = ""; rDraft = null; try { localStorage.removeItem("eats_pin"); } catch (e) {} render(); }
+function logout() { me = null; pin = ""; rDraft = null; try { localStorage.removeItem("eats_pin"); } catch (e) {} render(); publicList().then(x => { items = x; render(); }).catch(() => {}); }
 function paintWho() {
   $("whoPick").innerHTML = Object.keys(PEOPLE).map(k => `<button type="button" data-v="${k}" aria-pressed="${k === pinWho}">${esc(PEOPLE[k])}</button>`).join("");
   const fresh = !pinSet[pinWho];
@@ -841,7 +1013,7 @@ $("pinForm").onsubmit = async e => {
   if (!pinSet[pinWho]) { if (!/^\d{4,12}$/.test(v)) return err(ERR.pinshort); if (v !== $("pin2").value.trim()) return err("รหัสสองช่องไม่ตรงกัน"); }
   pin = v; load($("pinGo"), true, "กำลังตรวจ");
   try {
-    const r = await api("login"); me = r.who; pinSet[me] = true;
+    const r = await api("login"); me = r.who; pinSet[me] = true; if (r.items) items = r.items;
     try { localStorage.setItem("eats_pin", pin); localStorage.setItem("eats_who", me); } catch (x) {}
     $("pinDlg").close(); render(); toast(r.created ? `ตั้งรหัสของ${PEOPLE[me]}แล้ว` : `สวัสดี ${PEOPLE[me]}`);
   } catch (x) { pin = ""; err(em(x)); }
@@ -872,20 +1044,371 @@ document.addEventListener("error", e => { const t = e.target; if (t.tagName === 
 const ro = new ResizeObserver(() => { if (map) map.invalidateSize(); });
 ro.observe(document.querySelector(".mapbox"));
 
+/* ================= ลูกเล่น ================= */
+const LOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
+const other = k => k === "feem" ? "new" : "feem";
+const DISTRICTS = ["พระนคร","ดุสิต","หนองจอก","บางรัก","บางเขน","บางกะปิ","ปทุมวัน","ป้อมปราบศัตรูพ่าย","พระโขนง","มีนบุรี","ลาดกระบัง","ยานนาวา","สัมพันธวงศ์","พญาไท","ธนบุรี","บางกอกใหญ่","ห้วยขวาง","คลองสาน","ตลิ่งชัน","บางกอกน้อย","บางขุนเทียน","ภาษีเจริญ","หนองแขม","ราษฎร์บูรณะ","บางพลัด","ดินแดง","บึงกุ่ม","สาทร","บางซื่อ","จตุจักร","บางคอแหลม","ประเวศ","คลองเตย","สวนหลวง","จอมทอง","ดอนเมือง","ราชเทวี","ลาดพร้าว","วัฒนา","บางแค","หลักสี่","สายไหม","คันนายาว","สะพานสูง","วังทองหลาง","คลองสามวา","บางนา","ทวีวัฒนา","ทุ่งครุ","บางบอน"];
+const PRICE_MID = [0, 200, 500, 1100, 2000];
+const MONTHS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+const been = () => items.filter(i => i.status !== "wish");
+const fmtB = n => "฿" + Math.round(n).toLocaleString("th-TH");
+const district = it => DISTRICTS.find(d => it.area === d || (it.address || "").includes("เขต" + d) || (it.address || "").includes("เขต " + d)) || "";
+const inBkk = it => !it.address || /กรุงเทพ/.test(it.address) || !!district(it);
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+const thumb = (it, w = 300) => it.photos[0] ? pImg(it.photos[0], w, it.name) : tile(it);
+
+/* ---------- แถวดาวในการ์ด ---------- */
+function rowHtml(it, k, size = 13, withText = true) {
+  const x = it[k];
+  let mid;
+  if (x.stars) mid = stars(x.stars, size) + (!it.revealed ? `<span class="lock">${LOCK}เห็นคนเดียว</span>` : "");
+  else if (x.hidden) mid = `<span class="lock">${LOCK}ให้ดาวแล้ว ปิดไว้</span>`;
+  else mid = '<span class="none">ยังไม่ให้ดาว</span>';
+  return `<div class="row"><b>${PEOPLE[k]}</b>${mid}<span class="t">${withText && x.stars && it.revealed ? esc(x.review) : ""}</span></div>`;
+}
+
+/* ---------- เปิดดาวพร้อมกัน ---------- */
+function reveal(it) {
+  const d = $("revDlg");
+  $("revName").textContent = it.name;
+  const g = gap(it);
+  const lines = [];
+  for (const k of ["feem", "new"]) {
+    const gs = it.guess[k];
+    if (gs) { const diff = Math.abs(gs - it[other(k)].stars); lines.push(`${PEOPLE[k]}ทายว่า${PEOPLE[other(k)]}ให้ ${f1(gs)} · ${diff === 0 ? "ทายเป๊ะ!" : `ห่าง ${f1(diff)} ดาว`}`); }
+  }
+  const head = g === 0 ? "ให้ดาวเท่ากันเป๊ะ ใจตรงกัน" : match(it) ? "ชอบตรงกันทั้งคู่" : g >= 2 ? `ห่างกัน ${f1(g)} ดาว เถียงกันหน่อยไหม` : `ใกล้เคียงกัน ห่าง ${f1(g)} ดาว`;
+  for (const k of ["feem", "new"]) {
+    const c = $("fc_" + k);
+    c.classList.remove("on");
+    c.querySelector(".fr").innerHTML = `<b>${PEOPLE[k]}</b><span class="n">${f1(it[k].stars)}</span>${stars(it[k].stars, 18)}`;
+  }
+  $("revMsg").innerHTML = "";
+  d.showModal();
+  const t = calm ? 0 : 450;
+  setTimeout(() => $("fc_feem").classList.add("on"), t);
+  setTimeout(() => $("fc_new").classList.add("on"), t * 2.2);
+  setTimeout(() => {
+    $("revMsg").innerHTML = `${esc(head)}${lines.map(l => `<p>${esc(l)}</p>`).join("")}`;
+    if (g <= .5 || match(it)) burst($("revMsg"));
+  }, t * 2.2 + (calm ? 0 : 700));
+}
+
+/* ---------- เมนูลูกเล่น + วันนี้เมื่อก่อน ---------- */
+function renderExtras() {
+  const b = been();
+  const dset = new Set(b.map(district).filter(Boolean));
+  const nB = b.filter(i => i.revealed).length;
+  $("fConq").textContent = `${dset.size}/50 เขต`;
+  $("fBattle").textContent = nB >= 4 ? `${Math.min(nB, 16)} ร้านลงแข่ง` : "ให้ดาวครบ 4 ร้าน";
+  const ch = store("eats_champ"); if (ch && nB >= 4) $("fBattle").textContent = "แชมป์: " + ch.name;
+  const ys = [...new Set(b.map(i => (i.date || "").slice(0, 4)).filter(Boolean))].sort();
+  $("fWrap").textContent = ys.length ? `ปี ${+ys[ys.length - 1] + 543}` : "เริ่มเมื่อมีร้าน";
+  $("fNear").textContent = `${items.filter(i => i.status === "wish" && hasGeo(i)).length} ร้านที่อยากไป`;
+  // วันนี้เมื่อก่อน
+  const now = new Date(); let best = null;
+  for (const it of b) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(it.date || ""); if (!m) continue;
+    const y = +m[1], mo = +m[2] - 1, d = +m[3];
+    const yrs = now.getFullYear() - y - ((now.getMonth() < mo || (now.getMonth() === mo && now.getDate() < d)) ? 1 : 0);
+    const md = Math.abs(new Date(now.getFullYear(), mo, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5;
+    if (yrs >= 1 && md <= 3) { if (!best || md < best.md) best = {it, md, label: `${yrs} ปีก่อน`}; continue; }
+    const months = (now.getFullYear() - y) * 12 + now.getMonth() - mo;
+    if ([1, 3, 6].includes(months) && Math.abs(now.getDate() - d) <= 1 && !best) best = {it, md: 9, label: `${months} เดือนก่อน`};
+  }
+  $("otd").innerHTML = best && tab === "been" ? `<button class="otd" data-id="${esc(best.it.id)}"><div class="th">${thumb(best.it, 160)}</div><div><small>วันนี้เมื่อ ${best.label} · ${thDate(best.it.date)}</small><b>เราไป ${esc(best.it.name)} ด้วยกัน</b></div></button>` : "";
+  checkBadges();
+}
+
+/* ---------- เหรียญรางวัล ---------- */
+const MD = {
+  star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s-7.5-6.6-7.5-12.2a7.5 7.5 0 0 1 15 0C19.5 15.4 12 22 12 22zm0-9.3a2.9 2.9 0 1 0 0-5.8 2.9 2.9 0 0 0 0 5.8z"/></svg>',
+  heart: HEART,
+  bolt: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  gem: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12l4 6-10 12L2 9z"/></svg>',
+  car: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l2-5h10l2 5h1v6h-2v2h-3v-2H9v2H6v-2H4v-6zm2.5 0h9l-1.2-3H8.7zM7 15a1.3 1.3 0 1 0 0-2.6A1.3 1.3 0 0 0 7 15zm10 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z"/></svg>',
+  cup: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 7h13v6a6 6 0 0 1-12 0zm13 1h2a2.5 2.5 0 0 1 0 5h-2v-1.6h2a.9.9 0 0 0 0-1.8h-2zM5 20h12v1.6H5z"/></svg>'
+};
+function badges() {
+  const b = been(), rv = b.filter(i => i.revealed);
+  const ds = new Set(b.map(district).filter(Boolean)).size;
+  const types = {}; b.forEach(i => { if (i.type) types[i.type] = (types[i.type] || 0) + 1; });
+  const exact = rv.filter(i => ["feem", "new"].some(k => i.guess[k] && i.guess[k] === i[other(k)].stars)).length;
+  const photos = items.reduce((a, i) => a + i.photos.length, 0);
+  const L = [
+    {id: "b1", ic: "pin", name: "ร้านแรกของเรา", desc: "ปักหมุดร้านแรก", n: b.length, need: 1},
+    {id: "b10", ic: "star", name: "ครบ 10 ร้าน", desc: "ไปด้วยกัน 10 ร้าน", n: b.length, need: 10},
+    {id: "b25", ic: "star", name: "ครบ 25 ร้าน", desc: "ไปด้วยกัน 25 ร้าน", n: b.length, need: 25},
+    {id: "b50", ic: "cup", name: "ครบ 50 ร้าน", desc: "ไปด้วยกัน 50 ร้าน", n: b.length, need: 50},
+    {id: "b100", ic: "cup", name: "ร้อยร้านร้อยความทรงจำ", desc: "ไปด้วยกัน 100 ร้าน", n: b.length, need: 100},
+    {id: "d5", ic: "pin", name: "นักสำรวจ", desc: "ไปกินครบ 5 เขต", n: ds, need: 5},
+    {id: "d15", ic: "pin", name: "เจ้าถิ่นกรุงเทพฯ", desc: "ไปกินครบ 15 เขต", n: ds, need: 15},
+    {id: "d50", ic: "cup", name: "พิชิตครบ 50 เขต", desc: "ไปกินครบทุกเขต", n: ds, need: 50},
+    {id: "m3", ic: "heart", name: "ใจตรงกัน", desc: "ชอบตรงกัน 3 ร้าน", n: rv.filter(match).length, need: 3},
+    {id: "f3", ic: "bolt", name: "คู่กัดสายกิน", desc: "ให้ดาวห่างกัน 2 ดาวขึ้นไป 3 ร้าน", n: rv.filter(i => gap(i) >= 2).length, need: 3},
+    {id: "g3", ic: "eye", name: "ตาทิพย์", desc: "ทายดาวอีกคนถูกเป๊ะ 3 ครั้ง", n: exact, need: 3},
+    {id: "p30", ic: "cam", name: "ช่างภาพประจำโต๊ะ", desc: "เก็บรูปครบ 30 รูป", n: photos, need: 30},
+    {id: "lux", ic: "gem", name: "มื้อพิเศษ", desc: "ไปร้านราคา ฿฿฿฿ ครั้งแรก", n: b.filter(i => i.price === 4).length, need: 1},
+    {id: "out", ic: "car", name: "กินข้ามจังหวัด", desc: "ไปกินร้านนอกกรุงเทพฯ", n: b.filter(i => hasGeo(i) && !inBkk(i)).length, need: 1}
+  ];
+  for (const [t, n] of Object.entries(types)) L.push({id: "t_" + t, ic: "star", name: "สาย" + t, desc: `ไป${t}ครบ 5 ร้าน`, n, need: 5});
+  return L.map(x => ({...x, got: x.n >= x.need}));
+}
+let loaded = false;
+function checkBadges() {
+  if (!loaded) return;
+  const got = badges().filter(x => x.got);
+  const prev = store("eats_badges");
+  store("eats_badges", got.map(x => x.id));
+  if (!prev) return;
+  const fresh = got.filter(x => !prev.includes(x.id));
+  if (fresh.length) { setTimeout(() => { toast(`ปลดล็อกเหรียญ: ${fresh.map(x => x.name).join(", ")}`); burst($("toast")); }, 900); }
+}
+
+/* ---------- หน้าต่างลูกเล่น ---------- */
+function fOpen(title, html) {
+  $("fDlg").innerHTML = `<div class="fdh"><h2>${esc(title)}</h2><button class="x" data-close aria-label="ปิด">×</button></div><div class="fb" id="fBody">${html}</div>`;
+  if (!$("fDlg").open) $("fDlg").showModal();
+  $("fDlg").scrollTop = 0;
+}
+
+/* ---------- พิชิตกรุงเทพฯ ---------- */
+function openConq() {
+  const b = been();
+  const cnt = {}; b.forEach(i => { const d = district(i); if (d) cnt[d] = (cnt[d] || 0) + 1; });
+  const n = Object.keys(cnt).length, out = b.filter(i => hasGeo(i) && !inBkk(i)).length;
+  const bs = badges(), gotN = bs.filter(x => x.got).length;
+  fOpen("พิชิตกรุงเทพฯ", `
+    <div class="big">${n}<small>จาก 50 เขต</small></div>
+    <div class="bar"><i style="width:${n / 50 * 100}%"></i></div>
+    <div class="dgrid">${[...DISTRICTS].sort((a, c) => (cnt[c] || 0) - (cnt[a] || 0) || a.localeCompare(c, "th")).map(d => `<span class="${cnt[d] ? "on" : ""}">${esc(d)}${cnt[d] ? `<em>${cnt[d]}</em>` : ""}</span>`).join("")}</div>
+    ${out ? `<p class="hint" style="margin-top:10px">และร้านนอกกรุงเทพฯ อีก ${out} ร้าน</p>` : ""}
+    <div class="h3">เหรียญรางวัล ${gotN}/${bs.length}</div>
+    <div class="bgrid">${bs.sort((a, c) => c.got - a.got).map(x => `<div class="badge${x.got ? "" : " no"}"><div class="md">${MD[x.ic]}</div><b>${esc(x.name)}</b><small>${esc(x.desc)}${x.got ? "" : ` · ${Math.min(x.n, x.need)}/${x.need}`}</small></div>`).join("")}</div>`);
+}
+
+/* ---------- ศึกร้านโปรด ---------- */
+let bt = null;
+function openBattle() {
+  const pool = been().filter(i => i.revealed).sort((a, c) => avg(c) - avg(a)).slice(0, 16);
+  if (pool.length < 4) { fOpen("ศึกร้านโปรด", `<div class="empty" style="border:0"><h2>ยังจัดศึกไม่ได้</h2><p>ต้องมีร้านที่ให้ดาวครบสองคนอย่างน้อย 4 ร้าน ตอนนี้มี ${pool.length} ร้าน</p></div>`); return; }
+  const sh = [...pool].sort(() => Math.random() - .5);
+  bt = {round: sh, next: [], i: 0};
+  btDraw();
+}
+function rName(n) { return n === 2 ? "รอบชิงชนะเลิศ" : n <= 4 ? "รอบรองชนะเลิศ" : `รอบ ${n} ร้าน`; }
+function btDraw() {
+  const {round, i} = bt;
+  if (i >= round.length - 1) {
+    if (i === round.length - 1) bt.next.push(round[i]);
+    if (bt.next.length === 1) return btWin(bt.next[0]);
+    bt = {round: bt.next, next: [], i: 0};
+  }
+  const a = bt.round[bt.i], b = bt.round[bt.i + 1];
+  const vc = (it, s) => `<button class="vc" data-s="${s}"><div class="im">${thumb(it, 500)}</div><div class="tx"><b>${esc(it.name)}</b><small>★ ${f1(avg(it))} · ${esc(it.area || it.type || "")}</small></div></button>`;
+  fOpen("ศึกร้านโปรด", `<div class="bt"><div class="rd">${rName(bt.round.length)} · คู่ที่ ${bt.i / 2 + 1}/${Math.floor(bt.round.length / 2)}</div><h3 style="font-size:20px;margin-top:4px">ชอบร้านไหนมากกว่า</h3>
+    <div class="vs">${vc(a, 0)}<span class="o">VS</span>${vc(b, 1)}</div></div>`);
+  $("fBody").querySelectorAll(".vc").forEach(el => el.onclick = () => { bt.next.push(el.dataset.s === "0" ? a : b); bt.i += 2; btDraw(); });
+}
+function btWin(it) {
+  store("eats_champ", {id: it.id, name: it.name});
+  fOpen("ศึกร้านโปรด", `<div class="bt champ"><div class="rd">แชมป์ร้านโปรดตลอดกาลของเรา</div><div class="im">${thumb(it, 600)}</div><h3>${esc(it.name)}</h3><p class="hint">★ ${f1(avg(it))} · ${esc([it.type, it.area].filter(Boolean).join(" · "))}</p>
+    <div class="acts" style="justify-content:center;border:0"><button class="btn" id="btAgain">แข่งใหม่</button><button class="btn ghost" id="btSee">ดูร้านนี้</button></div></div>`);
+  burst($("fBody").querySelector(".im"));
+  $("btAgain").onclick = openBattle;
+  $("btSee").onclick = () => { $("fDlg").close(); detail(it.id); };
+  renderExtras();
+}
+
+/* ---------- ใกล้ฉัน ---------- */
+let meMark = null, myPos = null, nearMode = "wish";
+const km = (a, b) => { const R = 6371, t = x => x * Math.PI / 180, dl = t(b[0] - a[0]), dn = t(b[1] - a[1]); const h = Math.sin(dl / 2) ** 2 + Math.cos(t(a[0])) * Math.cos(t(b[0])) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+function openNear() {
+  fOpen("ใกล้ฉัน", `<p class="hint">กำลังหาตำแหน่งของคุณ...</p>`);
+  if (!navigator.geolocation) { $("fBody").innerHTML = `<p class="hint">เครื่องนี้หาตำแหน่งไม่ได้</p>`; return; }
+  navigator.geolocation.getCurrentPosition(p => {
+    myPos = [p.coords.latitude, p.coords.longitude];
+    if (map) { if (meMark) meMark.remove(); meMark = L.marker(myPos, {icon: L.divIcon({className: "", html: '<div class="me-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9]}), interactive: false}).addTo(map); }
+    nearDraw();
+  }, e => { $("fBody").innerHTML = `<p class="hint">${e.code === 1 ? "ยังไม่ได้อนุญาตให้ใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งให้เบราว์เซอร์แล้วลองใหม่" : "หาตำแหน่งไม่สำเร็จ ลองใหม่อีกครั้ง"}</p><button class="btn ghost" id="nearAgain">ลองใหม่</button>`; $("nearAgain").onclick = openNear; }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
+}
+function nearDraw() {
+  const pool = (nearMode === "wish" ? items.filter(i => i.status === "wish") : been().filter(i => avg(i) >= 4)).filter(hasGeo).map(it => ({it, d: km(myPos, [+it.lat, +it.lng])})).sort((a, b) => a.d - b.d);
+  $("fBody").innerHTML = `<div class="seg" id="nearSeg"><button data-v="wish" aria-pressed="${nearMode === "wish"}">ร้านที่อยากไป</button><button data-v="fav" aria-pressed="${nearMode === "fav"}">ร้านโปรด 4 ดาวขึ้นไป</button></div>
+    <div style="margin-top:8px">${pool.length ? pool.map(({it, d}) => `<div class="nr"><div class="th">${thumb(it, 160)}</div><div><b>${esc(it.name)}</b><span class="km">${d < 1 ? Math.round(d * 1000) + " ม." : d.toFixed(1) + " กม."}</span> <span class="meta" style="display:inline">${esc(it.area || "")}</span></div>
+      <a class="btn soft" href="https://www.google.com/maps/dir/?api=1&destination=${+it.lat},${+it.lng}" target="_blank" rel="noopener">นำทาง</a></div>`).join("") : `<p class="hint" style="margin-top:12px">ยังไม่มีร้านที่ปักหมุดไว้ในกลุ่มนี้</p>`}</div>
+    ${map ? `<button class="btn ghost" id="nearMap" style="margin-top:14px">ดูตำแหน่งฉันบนแผนที่</button>` : ""}`;
+  $("nearSeg").onclick = e => { const b = e.target.closest("button"); if (b) { nearMode = b.dataset.v; nearDraw(); } };
+  if ($("nearMap")) $("nearMap").onclick = () => { $("fDlg").close(); if (!wide()) document.querySelector(".mapbox").scrollIntoView({behavior: calm ? "auto" : "smooth"}); const pts = [myPos, ...pool.slice(0, 5).map(x => [+x.it.lat, +x.it.lng])]; fit(pts); };
+}
+
+/* ---------- สรุปปีของเรา ---------- */
+let wYear = null, wSlides = [], wI = 0;
+function yearStats(y) {
+  const b = been().filter(i => (i.date || "").startsWith(y));
+  const rv = b.filter(i => i.revealed);
+  const mean = k => rv.length ? rv.reduce((a, i) => a + i[k].stars, 0) / rv.length : 0;
+  const err = k => { const a = rv.filter(i => i.guess[k]).map(i => Math.abs(i.guess[k] - i[other(k)].stars)); return a.length ? {e: a.reduce((x, z) => x + z) / a.length, n: a.length} : null; };
+  const cnt = f => { const c = {}; b.forEach(i => { const v = f(i); if (v) c[v] = (c[v] || 0) + 1; }); return Object.entries(c).sort((a, z) => z[1] - a[1])[0] || null; };
+  const months = Array(12).fill(0); b.forEach(i => months[+i.date.slice(5, 7) - 1]++);
+  const priced = b.filter(i => i.price);
+  return {y, b, n: b.length, rv, first: [...b].sort((a, z) => a.date.localeCompare(z.date))[0], top: [...rv].sort((a, z) => avg(z) - avg(a))[0],
+    fight: [...rv].sort((a, z) => gap(z) - gap(a))[0], mF: mean("feem"), mN: mean("new"), eF: err("feem"), eN: err("new"),
+    area: cnt(i => district(i) || i.area), type: cnt(i => i.type), months, spend: priced.reduce((a, i) => a + PRICE_MID[i.price] * 2, 0), priced: priced.length,
+    photos: b.reduce((a, i) => a + i.photos.length, 0), matches: rv.filter(match).length};
+}
+function openWrap(y) {
+  const ys = [...new Set(been().map(i => (i.date || "").slice(0, 4)).filter(Boolean))].sort().reverse();
+  wYear = y || ys[0] || String(new Date().getFullYear());
+  const s = yearStats(wYear), Y = +wYear + 543;
+  const yrs = ys.length > 1 ? `<div class="yrs">${ys.map(v => `<button data-y="${v}" aria-pressed="${v === wYear}">${+v + 543}</button>`).join("")}</div>` : "";
+  const sl = [];
+  if (!s.n) sl.push({c: "s-pink", h: `<div class="k">สรุปปีของเรา ${Y}</div><h2>ยังไม่มีร้านในปีนี้</h2><p>เพิ่มร้านที่ไปด้วยกัน แล้วกลับมาดูสรุปอีกที</p>${yrs}`});
+  else {
+    sl.push({c: "s-pink", h: `<div class="k">ฟีม × นิว · สรุปปี ${Y}</div><div class="hg">${s.n}</div><h2>ร้านที่เราไปกินด้วยกันปีนี้</h2>${yrs}`});
+    if (s.first) sl.push({c: "s-white", h: `<div class="k">มื้อแรกของปี · ${thDate(s.first.date)}</div><div class="ph">${thumb(s.first, 600)}</div><h2>${esc(s.first.name)}</h2><p>${esc([s.first.type, s.first.area].filter(Boolean).join(" · "))}</p>`});
+    if (s.top) sl.push({c: "s-blush", h: `<div class="k">ร้านที่เราชอบที่สุด</div><div class="ph">${thumb(s.top, 600)}</div><h2>${esc(s.top.name)}</h2><p>ฟีม ${f1(s.top.feem.stars)} · นิว ${f1(s.top.new.stars)} ดาว</p>`});
+    if (s.rv.length) { const kinder = s.mF === s.mN ? null : s.mF > s.mN ? "feem" : "new"; sl.push({c: "s-ink", h: `<div class="k">ใครใจดีกว่ากัน</div><h2>${kinder ? `${PEOPLE[kinder]}ใจดีกว่า ${f1(Math.abs(s.mF - s.mN))} ดาว` : "ใจดีพอๆ กันเป๊ะ"}</h2><div class="vsb"><div>ฟีมให้เฉลี่ย<b>${f1(s.mF)}</b></div><div>นิวให้เฉลี่ย<b>${f1(s.mN)}</b></div></div>`}); }
+    if (s.eF || s.eN) { const w = !s.eF ? "new" : !s.eN ? "feem" : s.eF.e === s.eN.e ? null : s.eF.e < s.eN.e ? "feem" : "new"; sl.push({c: "s-pink", h: `<div class="k">ใครรู้ใจกว่ากัน</div><h2>${w ? `${PEOPLE[w]}รู้ใจ${PEOPLE[other(w)]}มากกว่า` : "รู้ใจกันพอๆ กัน"}</h2><div class="vsb w">${["feem", "new"].map(k => { const e = k === "feem" ? s.eF : s.eN; return `<div>${PEOPLE[k]}ทายพลาดเฉลี่ย<b>${e ? e.e.toFixed(1) : "–"}</b>${e ? `<small>จาก ${e.n} ครั้ง</small>` : ""}</div>`; }).join("")}</div>`}); }
+    if (s.fight && gap(s.fight) >= 1) sl.push({c: "s-white", h: `<div class="k">ร้านที่เถียงกันหนักสุด</div><div class="ph">${thumb(s.fight, 600)}</div><h2>${esc(s.fight.name)}</h2><p>ฟีม ${f1(s.fight.feem.stars)} · นิว ${f1(s.fight.new.stars)} ดาว ห่างกัน ${f1(gap(s.fight))} ดาว</p>`});
+    const mx = Math.max(...s.months, 1), bm = s.months.indexOf(Math.max(...s.months));
+    sl.push({c: "s-blush", h: `<div class="k">เดือนที่ออกไปกินบ่อยสุด</div><h2>${MONTHS[bm]} ไป ${s.months[bm]} ร้าน</h2><div class="mon" style="color:var(--pink)">${s.months.map((v, i) => `<div><i style="height:${v / mx * 100}%"></i><span>${MONTHS[i].replace(".", "").slice(0, 3)}</span></div>`).join("")}</div>`});
+    if (s.area || s.type) sl.push({c: "s-ink", h: `<div class="k">ที่ประจำของเรา</div>${s.area ? `<h2>ย่าน${esc(s.area[0])}</h2><p>ไป ${s.area[1]} ร้าน</p>` : ""}${s.type ? `<h2 style="margin-top:14px">สาย${esc(s.type[0])}</h2><p>${s.type[1]} ร้าน</p>` : ""}`});
+    if (s.priced) sl.push({c: "s-pink", h: `<div class="k">ค่ากินโดยประมาณ (สองคน)</div><div class="hg" style="font-size:clamp(56px,16vw,84px)">${fmtB(s.spend)}</div><p>คิดจากระดับราคาของ ${s.priced} ร้านที่ใส่ราคาไว้ เป็นตัวเลขคร่าวๆ</p>`});
+    sl.push({c: "s-white", last: 1, h: `<div class="k">ฟีม × นิว · ปี ${Y}</div><h2>ปีนี้ของเรา</h2><div class="sum" style="border-color:var(--line)">
+      <div><span>ร้านที่ไปด้วยกัน</span><b>${s.n} ร้าน</b></div>
+      ${s.top ? `<div><span>ร้านโปรด</span><b>${esc(s.top.name)}</b></div>` : ""}
+      <div><span>ชอบตรงกัน</span><b>${s.matches} ร้าน</b></div>
+      ${s.area ? `<div><span>ย่านประจำ</span><b>${esc(s.area[0])}</b></div>` : ""}
+      <div><span>รูปที่เก็บไว้</span><b>${s.photos} รูป</b></div>
+      ${s.priced ? `<div><span>ค่ากินประมาณ</span><b>${fmtB(s.spend)}</b></div>` : ""}</div>
+      <div class="acts"><button class="btn" id="wSave">บันทึกเป็นรูปลงสตอรี่</button><button class="btn ghost" id="wAgain">ดูอีกครั้ง</button></div>`});
+  }
+  wSlides = sl; wI = 0; wDraw();
+  if (!$("wrapDlg").open) $("wrapDlg").showModal();
+}
+function wDraw() {
+  const s = wSlides[wI];
+  $("wrapDlg").innerHTML = `<div class="wrap-in ${s.c}"><div class="wprog">${wSlides.map((_, i) => `<i class="${i <= wI ? "on" : ""}"></i>`).join("")}</div><button class="wx" data-close aria-label="ปิด">×</button>
+    <div class="slide" id="wSlide">${s.h}</div>${s.last || wSlides.length < 2 ? "" : `<div class="whint">แตะเพื่อไปต่อ</div>`}</div>`;
+  $("wSlide").onclick = e => {
+    const y = e.target.closest("[data-y]"); if (y) { openWrap(y.dataset.y); return; }
+    if (e.target.closest("#wSave")) { wImage(); return; }
+    if (e.target.closest("#wAgain")) { wI = 0; wDraw(); return; }
+    if (e.target.closest("button,a")) return;
+    const back = e.clientX < $("wSlide").getBoundingClientRect().left + $("wSlide").clientWidth * .3;
+    wI = Math.max(0, Math.min(wSlides.length - 1, wI + (back ? -1 : 1))); wDraw();
+  };
+}
+$("wrapDlg").addEventListener("keydown", e => { if (e.key === "ArrowRight") { wI = Math.min(wSlides.length - 1, wI + 1); wDraw(); } if (e.key === "ArrowLeft") { wI = Math.max(0, wI - 1); wDraw(); } });
+
+/* ---------- วาดรูปสำหรับแชร์ ---------- */
+async function fontsReady() { try { await Promise.all(["700 60px Anuphan, sans-serif", "600 40px Anuphan, sans-serif", "400 32px 'IBM Plex Sans Thai', sans-serif"].map(f => document.fonts.load(f))); } catch (e) {} }
+function wrapLines(ctx, text, maxW, maxLines) {
+  const seg = window.Intl && Intl.Segmenter ? [...new Intl.Segmenter("th", {granularity: "word"}).segment(text)].map(s => s.segment) : [...text];
+  const out = []; let line = "";
+  for (const w of seg) {
+    if (ctx.measureText(line + w).width > maxW && line) { out.push(line); line = w.trimStart(); if (out.length === maxLines) break; }
+    else line += w;
+  }
+  if (out.length < maxLines && line) out.push(line);
+  if (out.length === maxLines && seg.join("").length > out.join("").length) out[maxLines - 1] = out[maxLines - 1].replace(/.{0,2}$/, "…");
+  return out;
+}
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function drawStars(ctx, x, y, v, size) {
+  ctx.font = `${size}px Arial`; ctx.textBaseline = "alphabetic";
+  for (let i = 0; i < 5; i++) {
+    const f = Math.max(0, Math.min(1, v - i)), cx = x + i * size * 1.05;
+    ctx.fillStyle = "#f3d9e2"; ctx.fillText("★", cx, y);
+    if (f > 0) { ctx.save(); ctx.beginPath(); ctx.rect(cx, y - size, size * f, size * 1.3); ctx.clip(); ctx.fillStyle = "#e5457a"; ctx.fillText("★", cx, y); ctx.restore(); }
+  }
+}
+const loadImg = src => new Promise(ok => { if (!src) return ok(null); const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; setTimeout(() => ok(null), 8000); });
+function cover(ctx, im, x, y, w, h) { const k = Math.max(w / im.width, h / im.height), sw = w / k, sh = h / k; ctx.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, w, h); }
+async function shareCanvas(cv, name, btn) {
+  const blob = await new Promise(ok => { try { cv.toBlob(ok, "image/png"); } catch (e) { ok(null); } });
+  if (!blob) { toast("สร้างรูปไม่สำเร็จ"); return; }
+  const file = new File([blob], name, {type: "image/png"});
+  try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file]}); return; } } catch (e) { if (e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("บันทึกรูปแล้ว");
+}
+async function wImage() {
+  const btn = $("wSave"); load(btn, true, "กำลังสร้างรูป");
+  await fontsReady();
+  const s = yearStats(wYear), Y = +wYear + 543;
+  const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1920; const c = cv.getContext("2d");
+  const g = c.createLinearGradient(0, 0, 1080, 1920); g.addColorStop(0, "#ff86ad"); g.addColorStop(1, "#d83a70"); c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
+  c.globalAlpha = .18; c.fillStyle = "#fff"; c.beginPath(); c.arc(900, 260, 260, 0, 7); c.fill(); c.beginPath(); c.arc(140, 1700, 220, 0, 7); c.fill(); c.globalAlpha = 1;
+  c.fillStyle = "#fff"; c.textAlign = "left";
+  c.font = "600 40px Anuphan, sans-serif"; c.fillText(`ฟีม × นิว · สรุปปี ${Y}`, 90, 200);
+  c.font = "700 300px Anuphan, sans-serif"; c.fillText(String(s.n), 80, 520);
+  c.font = "700 64px Anuphan, sans-serif"; c.fillText("ร้านที่เราไปกินด้วยกัน", 90, 620);
+  const rows = [s.top && ["ร้านโปรด", s.top.name], ["ชอบตรงกัน", `${s.matches} ร้าน`], s.area && ["ย่านประจำ", s.area[0]], s.type && ["สายที่ชอบ", s.type[0]],
+    s.rv.length && ["ใครใจดีกว่า", s.mF === s.mN ? "พอๆ กัน" : `${PEOPLE[s.mF > s.mN ? "feem" : "new"]} (${f1(Math.max(s.mF, s.mN))} ดาว)`],
+    s.priced && ["ค่ากินประมาณ", fmtB(s.spend)], ["รูปที่เก็บไว้", `${s.photos} รูป`]].filter(Boolean);
+  rr(c, 70, 720, 940, 120 + rows.length * 120, 44); c.fillStyle = "#fff"; c.fill();
+  rows.forEach(([k, v], i) => {
+    const y = 820 + i * 120;
+    c.fillStyle = "#80636f"; c.font = "400 36px 'IBM Plex Sans Thai', sans-serif"; c.textAlign = "left"; c.fillText(k, 130, y);
+    c.fillStyle = "#2a1720"; c.font = "700 44px Anuphan, sans-serif"; c.textAlign = "right"; c.fillText(wrapLines(c, v, 520, 1)[0] || "", 950, y);
+    if (i < rows.length - 1) { c.fillStyle = "#efe2e7"; c.fillRect(130, y + 44, 820, 2); }
+  });
+  c.textAlign = "left"; c.fillStyle = "#fff"; c.font = "600 36px Anuphan, sans-serif"; c.fillText("ร้านที่เราไป", 90, 1820);
+  load(btn, false);
+  shareCanvas(cv, `our-food-${Y}.png`);
+}
+async function shareCard(it, btn) {
+  load(btn, true, "กำลังสร้างรูป");
+  await fontsReady();
+  const cv = document.createElement("canvas"); cv.width = 1080; cv.height = 1350; const c = cv.getContext("2d");
+  c.fillStyle = "#fdebf1"; c.fillRect(0, 0, 1080, 1350);
+  rr(c, 60, 60, 960, 1230, 48); c.fillStyle = "#fff"; c.fill();
+  c.save(); rr(c, 60, 60, 960, 600, 48); c.rect(60, 400, 960, 260); c.clip();
+  const im = it.photos[0] ? await loadImg(pUrl(it.photos[0], 1200)) : null;
+  if (im) cover(c, im, 60, 60, 960, 600);
+  else { const [a, b] = hue(it.name), g = c.createLinearGradient(60, 60, 1020, 660); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(60, 60, 960, 600); c.fillStyle = "#fff"; c.font = "700 260px Anuphan, sans-serif"; c.textAlign = "center"; c.fillText(initial(it), 540, 450); }
+  c.restore();
+  if (it.revealed) { rr(c, 100, 100, 210, 84, 42); c.fillStyle = "#fff"; c.fill(); c.fillStyle = "#c02c60"; c.font = "700 46px Anuphan, sans-serif"; c.textAlign = "center"; c.fillText("★ " + f1(avg(it)), 205, 159); }
+  c.textAlign = "left"; c.fillStyle = "#2a1720"; c.font = "700 64px Anuphan, sans-serif";
+  const nl = wrapLines(c, it.name, 860, 2); nl.forEach((l, i) => c.fillText(l, 110, 750 + i * 76));
+  let y = 750 + (nl.length - 1) * 76 + 60;
+  c.fillStyle = "#80636f"; c.font = "400 34px 'IBM Plex Sans Thai', sans-serif"; c.fillText([it.type, it.area, it.price ? PRICE[it.price] : "", thDate(it.date)].filter(Boolean).join("  ·  "), 110, y);
+  y += 40;
+  for (const k of ["feem", "new"]) {
+    y += 78; c.fillStyle = "#2a1720"; c.font = "700 40px Anuphan, sans-serif"; c.fillText(PEOPLE[k], 110, y);
+    if (it.revealed && it[k].stars) { drawStars(c, 220, y + 2, it[k].stars, 44); c.font = "600 34px 'IBM Plex Mono', monospace"; c.fillStyle = "#c02c60"; c.fillText(f1(it[k].stars), 500, y); }
+    else { c.fillStyle = "#bfa3ae"; c.font = "400 32px 'IBM Plex Sans Thai', sans-serif"; c.fillText(it[k].hidden || it[k].stars ? "ให้ดาวแล้ว รอเปิดพร้อมกัน" : "ยังไม่ให้ดาว", 220, y); }
+    if (it.revealed && it[k].review) { c.fillStyle = "#5c4450"; c.font = "400 32px 'IBM Plex Sans Thai', sans-serif"; wrapLines(c, "“" + it[k].review + "”", 840, 2).forEach((l, i) => c.fillText(l, 130, y + 50 + i * 44)); y += 50 + Math.min(2, Math.ceil(c.measureText(it[k].review).width / 840)) * 44; }
+  }
+  c.fillStyle = "#e5457a"; c.font = "700 34px Anuphan, sans-serif"; c.fillText("ร้านที่เราไป · ฟีม × นิว", 110, 1240);
+  load(btn, false);
+  shareCanvas(cv, `review-${it.id}.png`);
+}
+
+/* ---------- ปุ่มเมนู ---------- */
+document.querySelector(".feats").onclick = e => {
+  const b = e.target.closest("button[data-f]"); if (!b) return;
+  ({wrap: () => openWrap(), conq: openConq, battle: openBattle, near: openNear})[b.dataset.f]();
+};
+$("nearBtn").onclick = openNear;
+$("otd").onclick = e => { const b = e.target.closest("[data-id]"); if (b) detail(b.dataset.id); };
+
 /* ---------- เริ่ม ---------- */
 async function start() {
   initMap();
-  if (demo) { items = []; render(); return; }
-  try {
-    const j = await (await fetch(API)).json();
-    if (!j.ok) throw new Error(j.error);
-    items = j.items; if (j.pinSet) pinSet = j.pinSet;
-  } catch (e) {
+  try { items = await publicList(); }
+  catch (e) {
     $("list").innerHTML = `<div class="empty"><h2>โหลดร้านไม่ได้</h2><p>ตรวจอินเทอร์เน็ตแล้วลองใหม่</p><button class="btn ghost" onclick="location.reload()">โหลดใหม่</button></div>`;
     return;
   }
   render();
-  if (pin) { try { me = (await api("login")).who; render(); } catch (e) { if (e.message === "pin") logout(); } }
+  if (pin) { try { const r = await api("login"); me = r.who; if (r.items) items = r.items; } catch (e) { if (e.message === "pin") logout(); } }
+  loaded = true; render();
 }
 start();
 }
