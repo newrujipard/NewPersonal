@@ -1144,10 +1144,10 @@ $("sort").onchange = e => { sort = e.target.value; render(); };
 $("chips").onclick = e => { const b = e.target.closest("button"); if (b) { type = b.dataset.t; render(); fit(); } };
 $("list").onclick = e => {
   const c = e.target.closest(".card");
-  if (c) { const it = items.find(x => x.id === c.dataset.id); if (!it) return; if (selId === it.id || !showOnMap(it.id)) detail(it.id); }
+  if (c) { const it = items.find(x => x.id === c.dataset.id); if (!it) return; detail(it.id); }
   else if (e.target.closest("[data-add]")) addNew(); else if (e.target.closest("[data-login]")) openLogin();
 };
-$("facts").onclick = e => { const f = e.target.closest(".fact"); if (!f) return; if (f.dataset.area) { q = f.dataset.area; $("q").value = q; render(); fit(); } else if (!showOnMap(f.dataset.id)) detail(f.dataset.id); };
+$("facts").onclick = e => { const f = e.target.closest(".fact"); if (!f) return; if (f.dataset.area) { q = f.dataset.area; $("q").value = q; render(); fit(); } else detail(f.dataset.id); };
 $("otd").onclick = e => { const b = e.target.closest("[data-id]"); if (b) detail(b.dataset.id); };
 for (const el of [$("list"), $("facts"), $("cPicked")]) el.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset.id) { e.preventDefault(); detail(e.target.dataset.id); } });
 $("peek").onclick = e => { if (e.target.closest("[data-close-peek]")) { e.stopPropagation(); select(null); return; } detail($("peek").dataset.id); };
