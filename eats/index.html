@@ -2,180 +2,282 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>ร้านที่เราไป</title>
-<meta name="description" content="รวมร้านอาหารและคาเฟ่ที่ไปมาแล้ว พร้อมดาวและรีวิว">
+<meta name="description" content="บันทึกร้านอาหารและคาเฟ่ที่ฟีมกับนิวไปกินด้วยกัน พร้อมดาว รีวิว และรูปของทั้งสองคน">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='12' cy='16' r='9' fill='%23ffc2d4'/%3E%3Ccircle cx='20' cy='16' r='9' fill='%23e5457a' fill-opacity='.9'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23fff'/%3E%3Ccircle cx='12' cy='16' r='9' fill='%23ffc2d4'/%3E%3Ccircle cx='20' cy='16' r='9' fill='%23e5457a' fill-opacity='.9'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Trirong:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--blush:#ffeef3;--pink:#ffd6e2;--line:#f6dde5;--rose:#e23d74;--rose-d:#b9265a;--ink:#2c1a22;--soft:#8b6b78;--sh:0 10px 30px #b9265a1a}
+:root{color-scheme:light;
+  --bg:#fbf7f8;--paper:#fff;--ink:#2a1720;--muted:#80636f;--line:#efe2e7;
+  --pink:#e5457a;--pink-d:#c02c60;--pink-soft:#fdebf1;--pink-mid:#ffc2d4;
+  --star:#e5457a;--star-off:#f3d9e2;--ok-soft:#e9f5ef;--ok:#2f7d5c;
+  --r:16px;--sh:0 1px 2px #2a17200a,0 8px 24px #2a17200d;
+  --f-d:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-b:"IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-n:"IBM Plex Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Trirong,"IBM Plex Sans Thai",serif;line-height:1.15;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-b);overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:var(--f-d);font-weight:700;line-height:1.2;margin:0}
 img{max-width:100%;display:block}
 [hidden]{display:none!important}
-.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,4vw)}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
-.btn{min-height:44px;padding:0 20px;border-radius:999px;background:var(--rose);color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:background .2s}
-.btn:hover{background:var(--rose-d)}
-.btn.line{background:#fff;color:var(--rose-d);box-shadow:inset 0 0 0 1.5px var(--pink)}
-.btn.line:hover{background:var(--blush)}
-.btn.sm{min-height:44px;padding:0 14px;font-size:14px}
-.btn[disabled]{opacity:.5;cursor:wait}
-:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
-input,select,textarea{width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:16px}
-textarea{resize:vertical;min-height:96px}
-label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px;color:var(--soft)}
-.stars{display:inline-block;position:relative;font-size:var(--s,16px);line-height:1;letter-spacing:1px;white-space:nowrap;font-family:Arial,sans-serif}
-.stars::before{content:"★★★★★";color:var(--pink)}
-.stars::after{content:"★★★★★";position:absolute;inset:0 auto 0 0;width:calc(var(--v)/5*100%);overflow:hidden;color:var(--rose)}
+button{cursor:pointer;border:0;background:none;padding:0}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left),3vw)}
+:focus-visible{outline:2.5px solid var(--pink);outline-offset:2px;border-radius:8px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;background:var(--pink);color:#fff;font:600 15px var(--f-d);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .1s;white-space:nowrap}
+.btn:hover{background:var(--pink-d)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.ghost:hover{background:var(--pink-soft)}
+.btn.soft{background:var(--pink-soft);color:var(--pink-d)}
+.btn.soft:hover{background:#fbdce7}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.btn .spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+input,select,textarea{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-size:16px;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--pink);outline:none;box-shadow:0 0 0 3px #e5457a22}
+textarea{resize:vertical;min-height:92px;line-height:1.55}
+label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
+.stars{display:inline-block;position:relative;font:var(--s,15px)/1 Arial,sans-serif;letter-spacing:1px;white-space:nowrap;vertical-align:-1px}
+.stars::before{content:"★★★★★";color:var(--star-off)}
+.stars::after{content:"★★★★★";position:absolute;left:0;top:0;width:calc(var(--v)/5*100%);overflow:hidden;color:var(--star)}
+.num{font-family:var(--f-n);font-size:.92em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{position:sticky;top:0;z-index:5;background:#ffffffee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:10px;min-height:64px}
-.brand{font:700 20px Trirong,serif;margin-inline-end:auto;display:flex;align-items:center;gap:10px}
-.brand svg{width:30px;height:30px;flex:none}
-#who{font-size:14px;color:var(--soft)}
+.top{position:sticky;top:0;z-index:20;background:#ffffffeb;backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:60px}
+.mark{display:flex;align-items:center;gap:10px;font:700 18px var(--f-d);margin-inline-end:auto}
+.mark svg{width:30px;height:30px;flex:none}
+.me{display:flex;align-items:center;gap:8px;font:600 14px var(--f-d);padding:4px 6px 4px 4px;border-radius:999px;background:var(--pink-soft);color:var(--pink-d)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--pink);color:#fff;font:700 14px var(--f-d)}
+.av.n{background:#2a1720}
+#outBtn{min-height:32px;padding:0 10px;border-radius:999px;font-size:13px;color:var(--muted)}
+#outBtn:hover{color:var(--pink-d)}
+@media(max-width:560px){#addTop{display:none}}
 </style>
 <header class="top"><div class="wrap">
-  <div class="brand">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffd6e2"/><circle cx="16" cy="16" r="9.5" fill="#fff"/><circle cx="16" cy="16" r="5.5" fill="#e23d74"/></svg>
-    <span id="brand">ร้านที่เราไป</span>
+  <div class="mark">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="9" fill="#ffc2d4"/><circle cx="20" cy="16" r="9" fill="#e5457a" fill-opacity=".9"/></svg>
+    <span>ร้านที่เราไป</span>
   </div>
-  <span id="who"></span>
-  <button class="btn sm" id="addBtn" hidden>+ เพิ่มร้าน</button>
-  <button class="btn sm line" id="loginBtn">เข้าสู่ระบบ</button>
+  <button class="btn" id="addTop" hidden>+ เพิ่มร้าน</button>
+  <div class="me" id="meBox" hidden><span class="av" id="meAv"></span><span id="meName"></span><button id="outBtn" aria-label="ออกจากระบบ">ออก</button></div>
+  <button class="btn ghost" id="loginBtn">เข้าสู่ระบบ</button>
 </div></header>
 
 <style>
-.hero{background:linear-gradient(160deg,#ffeef3,#ffdbe6);padding-block:clamp(32px,6vw,64px)}
-.hero h1{font-size:clamp(34px,6vw,52px)}
-.hero p{margin:12px 0 0;color:var(--soft);max-width:34em}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px;max-width:560px}
-.stat{background:#fff;border-radius:20px;padding:16px;box-shadow:var(--sh)}
-.stat b{display:block;font:700 clamp(26px,5vw,36px)/1 Trirong,serif;color:var(--rose-d)}
-.stat span{font-size:13px;color:var(--soft)}
-#demo{background:var(--ink);color:#fff;font-size:14px;padding:10px 0}
-#demo b{color:#ffb3c9}
+.intro{padding-top:28px;padding-bottom:6px}
+.eyebrow{font:600 13px var(--f-d);color:var(--muted);letter-spacing:.02em}
+.intro h1{font-size:clamp(30px,5.2vw,42px);margin:6px 0 4px}
+.intro p{margin:0;color:var(--muted);font-size:15px}
+.tabs{display:flex;gap:6px;margin:20px 0 0;border-bottom:1px solid var(--line);padding-bottom:12px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;font:600 15px var(--f-d);color:var(--muted);display:inline-flex;align-items:center;gap:8px}
+.tabs button:hover{color:var(--ink);background:var(--pink-soft)}
+.tabs button[aria-selected=true]{background:var(--pink);color:#fff}
+.tabs .c{font:500 12px var(--f-n);opacity:.8}
 </style>
-<div id="demo" hidden><div class="wrap">หน้านี้กำลังแสดง<b>ข้อมูลตัวอย่าง</b> เพราะยังไม่ได้เชื่อม Google Sheet ลองเข้าสู่ระบบเป็นฟีม (รหัส 1111) หรือนิว (รหัส 2222) ได้ ข้อมูลที่ลองใส่จะหายเมื่อรีเฟรช</div></div>
-<section class="hero"><div class="wrap">
-  <h1 id="title">ร้านที่เราไป</h1>
-  <p id="sub">รวมร้านอาหารและคาเฟ่ที่ฟีมกับนิวไปมาแล้ว ให้ดาวกันคนละเสียง รีวิวตามจริง</p>
-  <div class="stats">
-    <div class="stat"><b id="stN">–</b><span>ร้านทั้งหมด</span></div>
-    <div class="stat"><b id="stF">–</b><span>ฟีมให้เฉลี่ย</span></div>
-    <div class="stat"><b id="stW">–</b><span>นิวให้เฉลี่ย</span></div>
+<section class="wrap intro">
+  <div class="eyebrow">ฟีม × นิว · บันทึกร้านที่ไปกินด้วยกัน</div>
+  <h1>ร้านที่เราไป</h1>
+  <p>ให้ดาวกันคนละเสียง รีวิวตามจริง เก็บรูปไว้ดูย้อนหลัง</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabBeen" data-tab="been" aria-selected="true">ไปแล้ว <span class="c" id="cBeen"></span></button>
+    <button role="tab" id="tabWish" data-tab="wish" aria-selected="false">อยากไป <span class="c" id="cWish"></span></button>
   </div>
+</section>
+
+<style>
+.sum{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-top:18px;display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;align-items:center}
+.sum .big{font:700 clamp(40px,7vw,56px)/1 var(--f-d)}
+.sum .big small{font-size:.42em;font-weight:600;margin-inline-start:6px}
+.sum .k{font-size:13px;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{border-radius:12px;padding:10px 12px;background:var(--pink-soft);text-align:start;transition:transform .15s}
+.fact[data-id]{cursor:pointer}
+.fact[data-id]:hover{transform:translateY(-2px)}
+.fact b{display:block;font:600 13px var(--f-d);color:var(--pink-d)}
+.fact span{font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fact.g{background:var(--ok-soft)}.fact.g b{color:var(--ok)}
+@media(max-width:640px){.sum{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="wrap" id="sumWrap" hidden><div class="sum">
+  <div><div class="k">ไปกินด้วยกันมาแล้ว</div><div class="big"><span id="sN">0</span><small>ร้าน</small></div></div>
+  <div class="facts" id="facts"></div>
 </div></section>
 
 <style>
-.tools{padding-block:22px 6px}
-.tools .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:10px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 6px;scrollbar-width:none}
-.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;background:var(--blush);color:var(--rose-d);font-weight:500;font-size:15px}
-.chips button[aria-pressed=true]{background:var(--rose);color:#fff}
-@media(max-width:480px){.tools .r{grid-template-columns:minmax(0,1fr)}}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:10px;margin-top:18px}
+.sbox{position:relative}
+.sbox svg{position:absolute;left:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.sbox input{padding-left:42px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+.chips button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font:500 14px var(--f-b);color:var(--muted)}
+.chips button:hover{color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}
+@media(max-width:520px){.tools{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="tools"><div class="wrap">
-  <div class="r">
-    <input id="q" type="search" placeholder="ค้นหาชื่อร้าน ย่าน หรือประเภท" aria-label="ค้นหา">
+<section class="wrap">
+  <div class="tools">
+    <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="ค้นหาชื่อร้าน ย่าน เมนู" aria-label="ค้นหา"></div>
     <select id="sort" aria-label="เรียงตาม">
-      <option value="new">ไปล่าสุดก่อน</option>
+      <option value="date">ไปล่าสุดก่อน</option>
       <option value="avg">คะแนนรวมสูงสุด</option>
       <option value="feem">ฟีมให้สูงสุด</option>
-      <option value="new_">นิวให้สูงสุด</option>
+      <option value="new">นิวให้สูงสุด</option>
+      <option value="gap">เห็นต่างกันมากสุด</option>
       <option value="name">ตามชื่อร้าน</option>
     </select>
   </div>
   <div class="chips" id="chips"></div>
-</div></section>
+</section>
 
 <style>
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px;padding-block:14px 64px}
-.card{background:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--sh);border:1px solid var(--line);cursor:pointer;text-align:start;transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column}
-.card:hover{transform:translateY(-3px);box-shadow:0 16px 40px #b9265a2b}
-.cover{aspect-ratio:4/3;position:relative;background:var(--blush)}
-.cover img{width:100%;height:100%;object-fit:cover}
-.ph{width:100%;height:100%}
-.badge{position:absolute;left:12px;bottom:12px;background:#fff;border-radius:999px;padding:5px 12px;font-weight:600;display:flex;gap:6px;align-items:center;box-shadow:0 4px 14px #0002}
-.badge i{color:var(--rose);font-style:normal;font-family:Arial,sans-serif}
-.cnt{position:absolute;right:12px;bottom:12px;background:#2c1a22cc;color:#fff;border-radius:999px;padding:3px 10px;font-size:13px}
-.cb{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
-.cb h3{font-size:22px}
-.meta{font-size:14px;color:var(--soft);margin:0}
-.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:auto;padding-top:12px;border-top:1px dashed var(--line)}
-.duo div{font-size:14px}.duo b{display:block;font-weight:500;color:var(--soft);font-size:13px}
-.none{color:#c9a9b5;font-size:13px}
-.empty{grid-column:1/-1;text-align:center;padding:56px 16px;background:var(--blush);border-radius:24px;color:var(--soft)}
-.empty h2{font-size:26px;color:var(--ink);margin-bottom:8px}
-footer{border-top:1px solid var(--line);padding:22px 0 36px;font-size:13px;color:var(--soft);text-align:center}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px;padding:16px 0 120px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:start;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.cover{aspect-ratio:16/10;position:relative;overflow:hidden;background:var(--pink-soft)}
+.cover img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.card:hover .cover img{transform:scale(1.03)}
+.tile{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,var(--a),var(--b))}
+.tile span{font:700 64px/1 var(--f-d);color:#fff;text-shadow:0 2px 12px #0001}
+.pill{position:absolute;top:10px;left:10px;background:#fffffff2;border-radius:999px;padding:4px 10px;font:600 13px var(--f-d);display:flex;gap:5px;align-items:center}
+.pill i{font-style:normal;color:var(--pink);font-family:Arial,sans-serif}
+.pcount{position:absolute;right:10px;bottom:10px;background:#2a1720b3;color:#fff;border-radius:999px;padding:2px 9px;font:500 12px var(--f-n)}
+.cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.cb h3{font-size:19px}
+.meta{font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:0 8px}
+.meta span+span::before{content:"·";margin-inline-end:8px}
+.rows{margin-top:10px;display:grid;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:36px auto minmax(0,1fr);gap:8px;align-items:center;font-size:14px}
+.row b{font:600 13px var(--f-d);color:var(--muted)}
+.row .t{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+.none{color:#bfa3ae;font-size:13px}
+.wish .cb{gap:6px}
+.wish .dish{font-size:14px}
+.empty{grid-column:1/-1;text-align:center;padding:48px 20px;background:var(--paper);border:1px dashed var(--pink-mid);border-radius:var(--r)}
+.empty svg{width:72px;height:72px;margin:0 auto 12px}
+.empty h2{font-size:22px;margin-bottom:6px}
+.empty p{color:var(--muted);margin:0 0 16px}
+.sk{border-radius:var(--r);background:linear-gradient(90deg,#f6ecf0,#fdf6f8,#f6ecf0);background-size:200% 100%;animation:shim 1.2s infinite;height:300px}
+@keyframes shim{to{background-position:-200% 0}}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:15;min-height:54px;padding:0 22px;font-size:16px;box-shadow:0 10px 28px #c02c6055}
+@media(min-width:561px){.fab{display:none}}
+@media(max-width:560px){body:has(.fab:not([hidden])) #toast{bottom:calc(86px + env(safe-area-inset-bottom))}}
+footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color:var(--muted)}
 </style>
-<main class="wrap"><div id="grid"><div class="empty"><h2>กำลังโหลดร้าน…</h2></div></div></main>
-<footer><div class="wrap" id="foot">คะแนนและรีวิวทั้งหมดเป็นความเห็นส่วนตัว</div></footer>
+<main class="wrap"><div id="grid" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></main>
+<button class="btn fab" id="fab" hidden>+ เพิ่มร้าน</button>
+<footer><div class="wrap">คะแนนและรีวิวเป็นความเห็นส่วนตัวของฟีมกับนิว</div></footer>
 
 <style>
-dialog{border:0;padding:0;border-radius:26px;width:min(720px,calc(100% - 20px));max-height:92dvh;color:var(--ink);background:#fff;box-shadow:0 30px 80px #2c1a2255}
-dialog::backdrop{background:#2c1a2288}
-dialog.sm{width:min(400px,calc(100% - 20px))}
-.dp{padding:22px clamp(18px,4vw,30px) 26px}
-.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 2px 10px #0002;font-size:22px;line-height:1;z-index:2}
-.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:var(--blush);scrollbar-width:none}
-.gal figure{flex:none;width:100%;margin:0;scroll-snap-align:center;aspect-ratio:4/3;position:relative}
-.gal img{width:100%;height:100%;object-fit:cover}
-.gal .del{position:absolute;right:12px;bottom:12px;background:#fff;border-radius:999px;min-height:44px;padding:0 14px;font-size:14px;font-weight:600;color:var(--rose-d)}
-.gn{text-align:center;font-size:13px;color:var(--soft);padding:8px 0 0}
-.dh h2{font-size:clamp(28px,5vw,36px)}
-.dh .avg{display:flex;align-items:center;gap:10px;margin-top:10px}
-.dh .avg b{font:700 28px/1 Trirong,serif;color:var(--rose-d)}
-.rv{background:var(--blush);border-radius:20px;padding:16px 18px;margin-top:14px}
-.rv.mine{background:#fff;box-shadow:inset 0 0 0 2px var(--pink)}
-.rvh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.rvh b{font:700 20px Trirong,serif;margin-inline-end:auto}
-.rv p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.pick{display:flex}
-.pick button{width:44px;height:44px;font:32px/1 Arial,sans-serif;position:relative;color:var(--pink)}
-.pick button::after{content:"★";position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;justify-content:center;width:44px;color:var(--rose);clip-path:inset(0 calc((1 - var(--f))*100%) 0 0)}
-.hint{font-size:13px;color:var(--soft);margin:4px 0 10px}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;padding-top:18px;border-top:1px dashed var(--line)}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;z-index:99;max-width:calc(100% - 32px);text-align:center}
+dialog{border:0;padding:0;color:var(--ink);background:var(--paper);box-shadow:0 30px 80px #2a172040;border-radius:22px;width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 40px);overflow:auto;overscroll-behavior:contain}
+dialog.sm{width:min(420px,calc(100% - 24px))}
+dialog::backdrop{background:#2a172066}
+dialog[open]{animation:up .22s ease}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@media(max-width:640px){
+  dialog:not(.sm){width:100%;max-width:100%;max-height:calc(100dvh - 24px);margin:auto 0 0;border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+}
+.dh{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 12px 12px 20px;background:#fffffff2;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.dh h2{font-size:18px;margin-inline-end:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{width:40px;height:40px;border-radius:50%;background:var(--pink-soft);color:var(--pink-d);font-size:22px;line-height:1;flex:none}
+.dp{padding:18px 20px 24px}
+.gal{position:relative;background:#f7eef1}
+.strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.strip figure{flex:none;width:100%;margin:0;scroll-snap-align:center;aspect-ratio:4/3;max-height:min(440px,60dvh);position:relative}
+.strip img{width:100%;height:100%;object-fit:cover}
+.strip .del{position:absolute;right:10px;top:10px;background:#fffffff2;border-radius:999px;min-height:36px;padding:0 12px;font:600 13px var(--f-d);color:var(--pink-d)}
+.gnav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:#fffffff2;font-size:20px;box-shadow:var(--sh)}
+.gnav.p{left:10px}.gnav.n{right:10px}
+@media(hover:none){.gnav{display:none}}
+.dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:5px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#ffffff99}
+.dots i.on{background:#fff;width:16px;border-radius:3px}
+.dtitle h2{font-size:clamp(26px,5vw,32px)}
+.dtitle .meta{margin-top:6px;font-size:14.5px}
+.score{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.score .n{font:700 34px/1 var(--f-d);color:var(--pink-d)}
+.kv{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.kv span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px}
+.revs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+@media(max-width:640px){.revs{grid-template-columns:minmax(0,1fr)}}
+.rv{border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.rv.mine{border-color:var(--pink-mid);background:#fffafc}
+.rvh{display:flex;align-items:center;gap:10px}
+.rvh b{font:700 16px var(--f-d);margin-inline-end:auto}
+.rv p{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.pick{display:flex;margin:8px 0 2px}
+.pick button{width:44px;height:44px;font:30px/1 Arial,sans-serif;position:relative;color:var(--star-off)}
+.pick button::after{content:"★";position:absolute;inset:0;display:grid;place-items:center;color:var(--star);clip-path:inset(0 calc((1 - var(--f,0))*100%) 0 0)}
+.hint{font-size:13px;color:var(--muted);margin:2px 0 10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:42px;padding:0 16px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font:500 15px var(--f-b);background:var(--paper)}
+.seg button[aria-pressed=true]{background:var(--pink);color:#fff;box-shadow:none}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs div{width:76px;height:76px;border-radius:12px;overflow:hidden;position:relative;background:var(--pink-soft)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#2a1720cc;color:#fff;font-size:14px;line-height:1}
+.addph{width:76px;height:76px;border-radius:12px;border:1.5px dashed var(--pink-mid);display:grid;place-items:center;color:var(--pink-d);font:600 13px var(--f-d);cursor:pointer;text-align:center;margin:0}
+.err{color:var(--pink-d);font-size:14px;min-height:20px;margin:10px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));white-space:nowrap;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:15px;z-index:99;max-width:calc(100% - 32px);text-align:center;box-shadow:var(--sh)}
 </style>
-<dialog id="dlg"><button class="x" data-close aria-label="ปิด">×</button><div id="dBody"></div></dialog>
+<dialog id="dlg" aria-labelledby="dName"></dialog>
 
-<dialog id="pinDlg" class="sm"><button class="x" data-close aria-label="ปิด">×</button>
-  <form class="dp" id="pinForm">
-    <h2 style="font-size:28px">เข้าสู่ระบบ</h2>
-    <p class="hint">สำหรับเจ้าของเว็บ เลือกชื่อแล้วใส่รหัสของตัวเองเพื่อให้ดาว เขียนรีวิว และเพิ่มรูป</p>
-    <div class="chips" id="whoPick" role="radiogroup" aria-label="คุณคือใคร" style="padding-top:4px"></div>
-    <label for="pin" id="pinLbl">รหัส</label>
-    <input id="pin" type="password" inputmode="numeric" autocomplete="off" required>
-    <div id="pin2Box" hidden><label for="pin2">ใส่รหัสใหม่อีกครั้ง</label><input id="pin2" type="password" inputmode="numeric" autocomplete="off"></div>
-    <p class="hint" id="pinErr" style="color:var(--rose-d);min-height:20px"></p>
-    <button class="btn" style="width:100%">เข้าสู่ระบบ</button>
+<dialog id="editDlg" aria-labelledby="eT">
+  <div class="dh"><h2 id="eT">เพิ่มร้าน</h2><button class="x" data-close aria-label="ปิด">×</button></div>
+  <form class="dp" id="editForm" novalidate>
+    <div class="lbl">ร้านนี้</div>
+    <div class="seg" id="fStatus"><button type="button" data-v="been">ไปมาแล้ว</button><button type="button" data-v="wish">อยากไป</button></div>
+    <label for="fName">ชื่อร้าน</label><input id="fName" maxlength="100" autocomplete="off">
+    <div class="lbl">ประเภท</div>
+    <div class="seg" id="fTypes"></div>
+    <input id="fType" maxlength="40" placeholder="หรือพิมพ์ประเภทเอง" style="margin-top:8px" aria-label="ประเภท">
+    <div class="two">
+      <div><label for="fArea">ย่าน</label><input id="fArea" maxlength="60" placeholder="เช่น อารีย์"></div>
+      <div id="dateBox"><label for="fDate">วันที่ไป</label><input id="fDate" type="date"></div>
+    </div>
+    <div class="lbl">ราคาประมาณต่อคน</div>
+    <div class="seg" id="fPrice"><button type="button" data-v="1">฿ ไม่เกิน 300</button><button type="button" data-v="2">฿฿ 300–700</button><button type="button" data-v="3">฿฿฿ 700–1,500</button><button type="button" data-v="4">฿฿฿฿ 1,500+</button></div>
+    <label for="fDish">เมนูเด็ด</label><input id="fDish" maxlength="200" placeholder="เมนูที่ต้องสั่ง">
+    <label for="fMap">ลิงก์ Google Maps</label><input id="fMap" type="url" inputmode="url" placeholder="https://maps.app.goo.gl/...">
+    <div id="mineBox">
+      <div class="lbl" id="mineLbl">ดาวของคุณ</div>
+      <div class="pick" id="fPick" role="group" aria-label="ให้ดาว"></div>
+      <div class="hint">แตะดาวดวงเดิมซ้ำเพื่อให้ครึ่งดาว</div>
+      <textarea id="fReview" maxlength="2000" placeholder="อร่อยไหม อะไรควรสั่ง บรรยากาศเป็นยังไง" aria-label="รีวิวของคุณ"></textarea>
+      <div class="lbl">รูป</div>
+      <div class="thumbs" id="fThumbs"></div>
+    </div>
+    <p class="err" id="eErr"></p>
+    <div class="acts" style="border:0;padding-top:0"><button class="btn" id="eSave" style="flex:1">บันทึกร้าน</button><button type="button" class="btn ghost" data-close>ยกเลิก</button></div>
   </form>
 </dialog>
 
-<dialog id="editDlg"><button class="x" data-close aria-label="ปิด">×</button>
-  <form class="dp" id="editForm">
-    <h2 style="font-size:28px" id="editT">เพิ่มร้าน</h2>
-    <label for="fName">ชื่อร้าน</label><input id="fName" required maxlength="100">
-    <div class="two">
-      <div><label for="fType">ประเภท</label><input id="fType" list="types" maxlength="40" placeholder="เช่น คาเฟ่"><datalist id="types"></datalist></div>
-      <div><label for="fArea">ย่าน</label><input id="fArea" maxlength="60" placeholder="เช่น อารีย์"></div>
-    </div>
-    <div class="two">
-      <div><label for="fDate">วันที่ไป</label><input id="fDate" type="date"></div>
-      <div><label for="fMap">ลิงก์ Google Maps</label><input id="fMap" type="url" placeholder="https://"></div>
-    </div>
-    <div class="acts"><button class="btn" id="editSave">บันทึก</button><button type="button" class="btn line" data-close>ยกเลิก</button></div>
+<dialog id="pinDlg" class="sm" aria-labelledby="pT">
+  <div class="dh"><h2 id="pT">เข้าสู่ระบบ</h2><button class="x" data-close aria-label="ปิด">×</button></div>
+  <form class="dp" id="pinForm" novalidate>
+    <div class="lbl" style="margin-top:0">คุณคือ</div>
+    <div class="seg" id="whoPick"></div>
+    <label for="pin" id="pinLbl">รหัส</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+    <div id="pin2Box" hidden><label for="pin2">ใส่รหัสใหม่อีกครั้ง</label><input id="pin2" type="password" inputmode="numeric" autocomplete="off"></div>
+    <p class="hint" id="pinHint" style="margin-top:10px"></p>
+    <p class="err" id="pinErr"></p>
+    <button class="btn" id="pinGo" style="width:100%;margin-top:6px">เข้าสู่ระบบ</button>
   </form>
 </dialog>
 <div id="toast" hidden role="status"></div>
@@ -183,33 +285,21 @@ dialog.sm{width:min(400px,calc(100% - 20px))}
 <script>
 {
 /* ============ ตั้งค่า ============ */
-const API = "https://script.google.com/macros/s/AKfycbzR3lsyg7umfVlKn6G4RGInyogRdmDBuzRBgamKD_GckINQCOJfsUXbSeDPs4ZVE1edpg/exec";   // วางลิงก์ Web app จาก Apps Script (ลงท้ายด้วย /exec) ไว้ในเครื่องหมายคำพูด
-const SITE = {
-  name: "ร้านที่เราไป",
-  sub: "รวมร้านอาหารและคาเฟ่ที่ฟีมกับนิวไปมาแล้ว ให้ดาวกันคนละเสียง รีวิวตามจริง"
-};
+const API = "https://script.google.com/macros/s/AKfycbzR3lsyg7umfVlKn6G4RGInyogRdmDBuzRBgamKD_GckINQCOJfsUXbSeDPs4ZVE1edpg/exec";
 const PEOPLE = { feem: "ฟีม", new: "นิว" };
-const TYPES = ["คาเฟ่","อาหารไทย","อาหารญี่ปุ่น","ชาบู ปิ้งย่าง","อิตาเลียน","ของหวาน","สตรีทฟู้ด","บาร์"];
+const TYPES = ["คาเฟ่","อาหารไทย","ญี่ปุ่น","เกาหลี","ชาบู ปิ้งย่าง","อิตาเลียน","ของหวาน","สตรีทฟู้ด","บาร์"];
+const PRICE = ["", "฿", "฿฿", "฿฿฿", "฿฿฿฿"];
 /* ================================= */
 
 const $ = i => document.getElementById(i);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const demo = !API;
-let items = [], me = null, pin = "", pinWho = "feem", pinSet = {feem: true, new: true}, q = "", type = "", sort = "new", openId = null, draft = null, busy = false;
+let items = [], me = null, pin = "", pinWho = "feem", pinSet = {feem: true, new: true};
+let tab = "been", q = "", type = "", sort = "date", openId = null, busy = false;
 try { pin = localStorage.getItem("eats_pin") || ""; pinWho = localStorage.getItem("eats_who") || "feem"; } catch (e) {}
+if (!PEOPLE[pinWho]) pinWho = "feem";
 
-$("brand").textContent = $("title").textContent = document.title = SITE.name;
-$("sub").textContent = SITE.sub;
-$("types").innerHTML = TYPES.map(t => `<option value="${esc(t)}">`).join("");
-$("demo").hidden = !demo;
-
-/* ---------- ข้อมูลตัวอย่าง (ใช้เฉพาะตอนยังไม่ได้ใส่ API) ---------- */
-const SAMPLE = [
-  {id:"s1",name:"ร้านตัวอย่าง โอมากาเสะ",area:"ทองหล่อ",type:"อาหารญี่ปุ่น",date:"2026-12-12",map:"",feem:{stars:5,review:"ปลาสดมาก เชฟอธิบายทุกคำ ไปซ้ำแน่นอน"},new:{stars:4.5,review:"อร่อยจริง แต่ต้องจองล่วงหน้านานหน่อย"},photos:[]},
-  {id:"s2",name:"คาเฟ่ตัวอย่าง ริมสวน",area:"อารีย์",type:"คาเฟ่",date:"2026-11-30",map:"",feem:{stars:4,review:"มุมถ่ายรูปเยอะ เค้กส้มดีมาก"},new:{stars:3.5,review:"กาแฟโอเค ที่จอดรถน้อย"},photos:[]},
-  {id:"s3",name:"หมูกระทะตัวอย่าง",area:"ลาดพร้าว",type:"ชาบู ปิ้งย่าง",date:"2026-11-08",map:"",feem:{stars:4.5,review:"น้ำจิ้มเด็ด"},new:{stars:5,review:"คุ้มสุดในย่านนี้ หมูหมักนุ่ม"},photos:[]},
-  {id:"s4",name:"พาสต้าตัวอย่าง",area:"สาทร",type:"อิตาเลียน",date:"2026-10-19",map:"",feem:{stars:3.5,review:""},new:{stars:0,review:""},photos:[]}
-];
+/* ---------- โหมดทดลองในเครื่อง (ใช้เมื่อยังไม่ได้ใส่ API) ---------- */
 const DEMO_PIN = { feem: "1111", new: "2222" };
 function demoApi(action, p) {
   const who = DEMO_PIN[pinWho] === pin ? pinWho : null;
@@ -217,114 +307,186 @@ function demoApi(action, p) {
   const it = items.find(x => x.id === p.id);
   if (action === "save") {
     if (p.item.id) Object.assign(items.find(x => x.id === p.item.id), p.item);
-    else items.push({...p.item, id: "d" + Date.now(), feem:{stars:0,review:""}, new:{stars:0,review:""}, photos:[]});
+    else items.push({...p.item, id: "d" + Date.now(), feem: {stars: 0, review: ""}, new: {stars: 0, review: ""}, photos: []});
   }
   if (action === "rate") it[who] = {stars: p.stars, review: p.review};
   if (action === "photo") it.photos.push("data:image/jpeg;base64," + p.data);
   if (action === "delPhoto") it.photos = it.photos.filter(x => x !== p.photo);
   if (action === "delete") items = items.filter(x => x.id !== p.id);
-  return {ok: true, who, items};
+  return {ok: true, who, items: JSON.parse(JSON.stringify(items))};
 }
 
-/* ---------- ติดต่อ Apps Script ---------- */
+/* ---------- เชื่อมต่อ ---------- */
 async function api(action, payload = {}) {
   if (demo) return demoApi(action, payload);
-  const r = await fetch(API, {method: "POST", body: JSON.stringify({action, pin, who: pinWho, ...payload})});
-  const j = await r.json();
+  let r;
+  try { r = await fetch(API, {method: "POST", body: JSON.stringify({action, pin, who: pinWho, ...payload})}); }
+  catch (e) { throw new Error("net"); }
+  const j = await r.json().catch(() => ({ok: false, error: "net"}));
   if (!j.ok) throw new Error(j.error || "error");
   return j;
 }
-const ERR = {pin: "รหัสไม่ถูกต้อง", pinshort: "รหัสต้องเป็นตัวเลข 4–12 หลัก", locked: "ใส่รหัสผิดหลายครั้ง กรุณารอ 10 นาทีแล้วลองใหม่", notfound: "ไม่พบร้านนี้แล้ว ลองรีเฟรชหน้า", toomany: "ร้านนี้มีรูปครบ 30 รูปแล้ว", noname: "กรุณาใส่ชื่อร้าน"};
-const msg = e => ERR[e.message] || "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง";
-let toastT;
-function toast(t, keep) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toastT); if (!keep) toastT = setTimeout(() => el.hidden = true, 2800); }
-async function run(fn) {
-  if (busy) return; busy = true;
-  document.querySelectorAll("dialog .btn").forEach(b => b.disabled = true);
-  try { const res = await fn(); if (res && res.items) { items = res.items; render(); } return res; }
-  catch (e) { toast(msg(e)); if (e.message === "pin") logout(); }
-  finally { busy = false; document.querySelectorAll("dialog .btn").forEach(b => b.disabled = false); }
-}
+const ERR = {pin: "รหัสไม่ถูกต้อง", pinshort: "รหัสต้องเป็นตัวเลข 4–12 หลัก", locked: "ใส่รหัสผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่", notfound: "ไม่พบร้านนี้แล้ว ลองรีเฟรชหน้า", toomany: "ร้านนี้มีรูปครบ 30 รูปแล้ว", noname: "ใส่ชื่อร้านก่อนนะ", net: "เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่"};
+const em = e => ERR[e.message] || "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง";
+let tT;
+function toast(t, keep) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(tT); if (!keep) tT = setTimeout(() => el.hidden = true, 2600); }
+function load(btn, on, label) { if (!btn) return; if (on) { btn.dataset.l = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>${esc(label || "กำลังบันทึก")}`; } else if (btn.dataset.l != null) { btn.disabled = false; btn.innerHTML = btn.dataset.l; } }
 
-/* ---------- แสดงผล ---------- */
+/* ---------- ตัวช่วยแสดงผล ---------- */
 const avg = it => { const a = [it.feem.stars, it.new.stars].filter(Boolean); return a.length ? a.reduce((x, y) => x + y) / a.length : 0; };
-const fmt = n => n ? (Math.round(n * 10) / 10).toFixed(1) : "–";
-const stars = (v, s = 16) => `<span class="stars" style="--v:${+v || 0};--s:${s}px" role="img" aria-label="${fmt(v)} จาก 5 ดาว"></span>`;
-const thDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString("th-TH", {day: "numeric", month: "short", year: "numeric"}) : ""; };
+const f1 = n => n ? (Math.round(n * 10) / 10).toFixed(1) : "–";
+const stars = (v, s = 15) => `<span class="stars" style="--v:${+v || 0};--s:${s}px" role="img" aria-label="${f1(v)} จาก 5 ดาว"></span>`;
+const thDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString("th-TH", {day: "numeric", month: "short", year: "2-digit"}) : ""; };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const pUrl = (p, w) => p.startsWith("data:") ? p : /^[\w-]+$/.test(p) ? `https://lh3.googleusercontent.com/d/${p}=w${w}` : "";
-const pImg = (p, w, alt) => `<img src="${esc(pUrl(p, w))}" alt="${esc(alt)}" loading="lazy" data-fb="${p.startsWith("data:") ? "" : esc(p)}" data-w="${w}">`;
-const PH = ["#ffe3ec,#ffc9d9", "#fff0f4,#ffd6e2", "#ffdbe6,#f9b8cc"];
-const ph = i => `<svg class="ph" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${PH[i % 3].split(",")[0]}"/><stop offset="1" stop-color="${PH[i % 3].split(",")[1]}"/></linearGradient></defs><rect width="400" height="300" fill="url(#g${i})"/><ellipse cx="206" cy="166" rx="98" ry="92" fill="#e23d7422"/><circle cx="200" cy="150" r="92" fill="#fff"/><circle cx="200" cy="150" r="64" fill="none" stroke="#ffd6e2" stroke-width="3"/><circle cx="200" cy="150" r="30" fill="#ffd6e2"/><rect x="70" y="70" width="8" height="160" rx="4" fill="#fff"/><rect x="322" y="70" width="8" height="160" rx="4" fill="#fff"/><ellipse cx="326" cy="92" rx="13" ry="30" fill="#fff"/></svg>`;
+const pImg = (p, w, alt, lazy = true) => `<img src="${esc(pUrl(p, w))}" alt="${esc(alt)}" ${lazy ? 'loading="lazy"' : ""} decoding="async" data-fb="${p.startsWith("data:") ? "" : esc(p)}" data-w="${w}">`;
+const HUES = [["#ff9fbd","#e5457a"],["#ffc2a8","#f0708a"],["#f7a8d0","#c94f8f"],["#ffb3b3","#e0566b"],["#f9c6d7","#d9658c"]];
+const hue = s => HUES[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
+const tile = it => { const [a, b] = hue(it.name); const ch = [...it.name.replace(/^(ร้าน|คาเฟ่)\s*/, "").trim() || it.name][0] || "•"; return `<div class="tile" style="--a:${a};--b:${b}"><span>${esc(ch)}</span></div>`; };
+const metaHtml = (it, withDate = true) => [it.type, it.area, it.price ? PRICE[it.price] : "", withDate && it.status !== "wish" ? thDate(it.date) : ""].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
 
-function view() {
+/* ---------- หน้าหลัก ---------- */
+function list() {
   const s = q.trim().toLowerCase();
-  let a = items.filter(it => (!type || it.type === type) && (!s || [it.name, it.area, it.type].join(" ").toLowerCase().includes(s)));
-  const by = {new: (x, y) => (y.date || "").localeCompare(x.date || ""), avg: (x, y) => avg(y) - avg(x), feem: (x, y) => y.feem.stars - x.feem.stars, new_: (x, y) => y.new.stars - x.new.stars, name: (x, y) => x.name.localeCompare(y.name, "th")};
-  return a.sort(by[sort]);
+  const by = {
+    date: (x, y) => (y.date || "").localeCompare(x.date || ""),
+    avg: (x, y) => avg(y) - avg(x),
+    feem: (x, y) => y.feem.stars - x.feem.stars,
+    new: (x, y) => y.new.stars - x.new.stars,
+    gap: (x, y) => gap(y) - gap(x),
+    name: (x, y) => x.name.localeCompare(y.name, "th")
+  };
+  return items.filter(it => it.status === tab && (!type || it.type === type) && (!s || [it.name, it.area, it.type, it.dish, it.feem.review, it.new.review].join(" ").toLowerCase().includes(s))).sort(by[sort] || by.date);
 }
-function render() {
-  const mean = k => { const a = items.map(i => i[k].stars).filter(Boolean); return a.length ? a.reduce((x, y) => x + y) / a.length : 0; };
-  $("stN").textContent = items.length; $("stF").textContent = fmt(mean("feem")); $("stW").textContent = fmt(mean("new"));
-  const ts = [...new Set(items.map(i => i.type).filter(Boolean))];
-  if (type && !ts.includes(type)) type = "";
-  $("chips").innerHTML = ["", ...ts].map(t => `<button data-t="${esc(t)}" aria-pressed="${t === type}">${esc(t || "ทั้งหมด")}</button>`).join("");
-  const a = view();
-  $("grid").innerHTML = a.length ? a.map((it, i) => `
-    <article class="card" tabindex="0" role="button" data-id="${esc(it.id)}" aria-label="${esc(it.name)}">
-      <div class="cover">${it.photos[0] ? pImg(it.photos[0], 800, it.name) : ph(i)}
-        <span class="badge"><i>★</i>${fmt(avg(it))}</span>${it.photos.length > 1 ? `<span class="cnt">${it.photos.length} รูป</span>` : ""}</div>
-      <div class="cb"><h3>${esc(it.name)}</h3>
-        <p class="meta">${esc([it.type, it.area, thDate(it.date)].filter(Boolean).join(" · "))}</p>
-        <div class="duo">${["feem", "new"].map(k => `<div><b>${PEOPLE[k]}</b>${it[k].stars ? stars(it[k].stars) + " " + fmt(it[k].stars) : '<span class="none">ยังไม่ให้คะแนน</span>'}</div>`).join("")}</div>
-      </div></article>`).join("")
-    : `<div class="empty"><h2>${items.length ? "ไม่พบร้านที่ค้นหา" : "ยังไม่มีร้านในรายการ"}</h2><p>${items.length ? "ลองเปลี่ยนคำค้นหรือเลือกประเภทอื่น" : me ? "กดปุ่ม เพิ่มร้าน ด้านบนเพื่อเริ่มร้านแรก" : "เข้าสู่ระบบแล้วเพิ่มร้านแรกได้เลย"}</p></div>`;
-  $("who").textContent = me ? PEOPLE[me] : "";
-  $("addBtn").hidden = !me;
-  $("loginBtn").textContent = me ? "ออก" : "เข้าสู่ระบบ";
-  if (openId && $("dlg").open) detail(openId);
+const gap = it => it.feem.stars && it.new.stars ? Math.abs(it.feem.stars - it.new.stars) : -1;
+
+function renderSummary() {
+  const been = items.filter(i => i.status !== "wish");
+  $("sumWrap").hidden = tab !== "been" || !been.length;
+  if ($("sumWrap").hidden) return;
+  $("sN").textContent = been.length;
+  const mean = k => { const a = been.map(i => i[k].stars).filter(Boolean); return a.length ? a.reduce((x, y) => x + y) / a.length : 0; };
+  const both = been.filter(i => i.feem.stars && i.new.stars);
+  const top = [...both].sort((a, b) => avg(b) - avg(a))[0];
+  const far = [...both].sort((a, b) => gap(b) - gap(a))[0];
+  const f = [
+    {b: "ฟีมให้เฉลี่ย", s: `★ ${f1(mean("feem"))}`},
+    {b: "นิวให้เฉลี่ย", s: `★ ${f1(mean("new"))}`},
+    top ? {b: "ชอบที่สุดทั้งคู่", s: top.name, id: top.id, g: 1} : null,
+    far && gap(far) >= 1 ? {b: `เห็นต่างกันที่สุด (ห่าง ${f1(gap(far))} ดาว)`, s: far.name, id: far.id} : null
+  ].filter(Boolean);
+  $("facts").innerHTML = f.map(x => `<div class="fact${x.g ? " g" : ""}" ${x.id ? `data-id="${esc(x.id)}" role="button" tabindex="0"` : ""}><b>${esc(x.b)}</b><span>${esc(x.s)}</span></div>`).join("");
 }
 
-function detail(id) {
+function render() {
+  $("cBeen").textContent = items.filter(i => i.status !== "wish").length;
+  $("cWish").textContent = items.filter(i => i.status === "wish").length;
+  for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", b.dataset.tab === tab);
+  $("sort").closest(".tools").style.gridTemplateColumns = tab === "wish" ? "minmax(0,1fr)" : "";
+  $("sort").hidden = tab === "wish";
+  renderSummary();
+  $("q").closest("section").hidden = !items.some(i => i.status === tab);
+  const ts = [...new Set(items.filter(i => i.status === tab).map(i => i.type).filter(Boolean))];
+  if (type && !ts.includes(type)) type = "";
+  $("chips").innerHTML = ts.length > 1 ? ["", ...ts].map(t => `<button data-t="${esc(t)}" aria-pressed="${t === type}">${esc(t || "ทุกประเภท")}</button>`).join("") : "";
+  const a = list();
+  $("grid").innerHTML = a.length ? a.map(it => it.status === "wish" ? wishCard(it) : card(it)).join("") : emptyState();
+  $("meBox").hidden = !me; $("loginBtn").hidden = !!me; $("addTop").hidden = !me; $("fab").hidden = !me;
+  if (me) { $("meAv").textContent = PEOPLE[me][0]; $("meAv").className = "av" + (me === "new" ? " n" : ""); $("meName").textContent = PEOPLE[me]; }
+  if (openId && $("dlg").open) detail(openId, true);
+}
+const card = it => `
+  <article class="card" tabindex="0" role="button" data-id="${esc(it.id)}" aria-label="${esc(it.name)}">
+    <div class="cover">${it.photos[0] ? pImg(it.photos[0], 800, it.name) : tile(it)}
+      ${avg(it) ? `<span class="pill"><i>★</i>${f1(avg(it))}</span>` : ""}
+      ${it.photos.length > 1 ? `<span class="pcount">${it.photos.length} รูป</span>` : ""}</div>
+    <div class="cb"><h3>${esc(it.name)}</h3><div class="meta">${metaHtml(it)}</div>
+      <div class="rows">${["feem", "new"].map(k => `<div class="row"><b>${PEOPLE[k]}</b>${it[k].stars ? stars(it[k].stars) : '<span class="none">ยังไม่ให้ดาว</span>'}<span class="t">${esc(it[k].review)}</span></div>`).join("")}</div>
+    </div></article>`;
+const wishCard = it => `
+  <article class="card wish" tabindex="0" role="button" data-id="${esc(it.id)}" aria-label="${esc(it.name)}">
+    <div class="cover" style="aspect-ratio:16/7">${it.photos[0] ? pImg(it.photos[0], 800, it.name) : tile(it)}</div>
+    <div class="cb"><h3>${esc(it.name)}</h3><div class="meta">${metaHtml(it, false)}</div>
+      ${it.dish ? `<div class="dish">อยากลอง: ${esc(it.dish)}</div>` : ""}</div></article>`;
+function emptyState() {
+  const art = `<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="30" cy="36" r="22" fill="#ffc2d4"/><circle cx="42" cy="36" r="22" fill="#e5457a" fill-opacity=".85"/><path d="M36 26c-3-5-11-3-10 3 1 5 10 11 10 11s9-6 10-11c1-6-7-8-10-3z" fill="#fff"/></svg>`;
+  if (items.some(i => i.status === tab)) return `<div class="empty">${art}<h2>ไม่เจอร้านที่ค้นหา</h2><p>ลองเปลี่ยนคำค้น หรือเลือกทุกประเภท</p></div>`;
+  const msg = tab === "wish" ? ["ยังไม่มีร้านที่อยากไป", "เจอร้านน่าลองในไอจีหรือติ๊กต็อก เก็บไว้ที่นี่ก่อน"] : ["ยังไม่มีร้านที่ไปด้วยกัน", "เริ่มจากร้านล่าสุดที่ไปกินมา ให้ดาว เขียนรีวิว ใส่รูป"];
+  return `<div class="empty">${art}<h2>${msg[0]}</h2><p>${msg[1]}</p>${me ? `<button class="btn" data-add>+ เพิ่มร้านแรก</button>` : `<button class="btn ghost" data-login>เข้าสู่ระบบเพื่อเพิ่มร้าน</button>`}</div>`;
+}
+
+/* ---------- หน้าร้าน ---------- */
+let rDraft = null;
+function detail(id, keep) {
   const it = items.find(x => x.id === id);
   if (!it) { $("dlg").close(); return; }
   openId = id;
-  if (me && (!draft || draft.id !== id || draft.who !== me)) draft = {id, who: me, stars: it[me].stars, review: it[me].review};
-  const block = k => k === me ? `
-    <div class="rv mine"><div class="rvh"><b>${PEOPLE[k]} (คุณ)</b>
-      <span class="pick" id="pick" role="group" aria-label="ให้ดาว">${[1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ดาว">★</button>`).join("")}</span><span id="pickV"></span></div>
-      <p class="hint">แตะดาวดวงเดิมซ้ำเพื่อให้ครึ่งดาว</p>
-      <textarea id="rvText" maxlength="2000" placeholder="รีวิวสั้นๆ อะไรอร่อย อะไรควรสั่ง" aria-label="รีวิวของคุณ"></textarea>
-      <div style="margin-top:10px"><button class="btn" id="rvSave">บันทึกคะแนนและรีวิว</button></div></div>` : `
-    <div class="rv"><div class="rvh"><b>${PEOPLE[k]}</b>${it[k].stars ? stars(it[k].stars, 20) + `<span>${fmt(it[k].stars)}</span>` : '<span class="none">ยังไม่ให้คะแนน</span>'}</div>
+  const sx = keep ? $("dlg").scrollTop : 0;
+  const strip = keep ? document.querySelector("#dlg .strip") : null, gx = strip ? strip.scrollLeft : 0;
+  if (me && (!rDraft || rDraft.id !== id || rDraft.who !== me)) rDraft = {id, who: me, stars: it[me].stars, review: it[me].review};
+  const been = it.status !== "wish";
+  const rv = k => k === me && been ? `
+    <div class="rv mine"><div class="rvh"><b>${PEOPLE[k]} (คุณ)</b><span id="pickV" class="num"></span></div>
+      <div class="pick" id="pick" role="group" aria-label="ให้ดาว">${[1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ดาว">★</button>`).join("")}</div>
+      <div class="hint">แตะดาวดวงเดิมซ้ำเพื่อให้ครึ่งดาว</div>
+      <textarea id="rvText" maxlength="2000" placeholder="อร่อยไหม อะไรควรสั่ง" aria-label="รีวิวของคุณ"></textarea>
+      <button class="btn" id="rvSave" style="margin-top:10px;width:100%">บันทึกดาวและรีวิว</button></div>` : `
+    <div class="rv"><div class="rvh"><b>${PEOPLE[k]}</b>${it[k].stars ? `${stars(it[k].stars, 17)}<span class="num">${f1(it[k].stars)}</span>` : '<span class="none">ยังไม่ให้ดาว</span>'}</div>
       ${it[k].review ? `<p>${esc(it[k].review)}</p>` : ""}</div>`;
-  $("dBody").innerHTML = `
-    ${it.photos.length ? `<div class="gal" id="gal">${it.photos.map((p, i) => `<figure>${pImg(p, 1400, it.name + " รูปที่ " + (i + 1))}${me ? `<button class="del" data-p="${esc(p)}">ลบรูป</button>` : ""}</figure>`).join("")}</div>${it.photos.length > 1 ? `<div class="gn">เลื่อนดูได้ ${it.photos.length} รูป</div>` : ""}` : ""}
-    <div class="dp"><div class="dh"><h2 style="padding-inline-end:${it.photos.length ? 0 : 44}px">${esc(it.name)}</h2>
-      <p class="meta" style="margin-top:8px">${esc([it.type, it.area, thDate(it.date)].filter(Boolean).join(" · "))}</p>
-      <div class="avg"><b>${fmt(avg(it))}</b>${stars(avg(it), 22)}<span class="meta">คะแนนเฉลี่ย</span></div></div>
-      ${block("feem")}${block("new")}
+  const n = it.photos.length;
+  $("dlg").innerHTML = `
+    <div class="dh"><h2 id="dName">${esc(it.name)}</h2><button class="x" data-close aria-label="ปิด">×</button></div>
+    ${n ? `<div class="gal"><div class="strip">${it.photos.map((p, i) => `<figure>${pImg(p, 1400, `${it.name} รูปที่ ${i + 1}`, i > 1)}${me ? `<button class="del" data-p="${esc(p)}">ลบรูป</button>` : ""}</figure>`).join("")}</div>
+      ${n > 1 ? `<button class="gnav p" data-g="-1" aria-label="รูปก่อนหน้า">‹</button><button class="gnav n" data-g="1" aria-label="รูปถัดไป">›</button><div class="dots">${it.photos.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("")}</div>` : ""}</div>` : ""}
+    <div class="dp">
+      <div class="dtitle"><h2>${esc(it.name)}</h2><div class="meta">${metaHtml(it)}</div></div>
+      ${been ? `<div class="score"><span class="n">${f1(avg(it))}</span>${stars(avg(it), 22)}<span class="meta">คะแนนเฉลี่ยของสองคน</span></div>` : ""}
+      ${it.dish ? `<div class="kv"><span>${been ? "เมนูเด็ด" : "อยากลอง"}: ${esc(it.dish)}</span></div>` : ""}
+      ${been ? `<div class="revs">${rv("feem")}${rv("new")}</div>` : ""}
       <div class="acts">
-        ${/^https:\/\//.test(it.map) ? `<a class="btn line" href="${esc(it.map)}" target="_blank" rel="noopener">เปิดแผนที่</a>` : ""}
-        ${me ? `<label class="btn line" style="margin:0;color:var(--rose-d);font-size:16px;cursor:pointer">เพิ่มรูป<input id="file" type="file" accept="image/*" multiple hidden></label>
-        <button class="btn line" id="edit">แก้ข้อมูลร้าน</button><button class="btn line" id="del">ลบร้าน</button>` : ""}
+        ${/^https:\/\//.test(it.map) ? `<a class="btn soft" href="${esc(it.map)}" target="_blank" rel="noopener">เปิดแผนที่</a>` : ""}
+        ${me ? `${!been ? `<button class="btn" id="dGo">ไปมาแล้ว ให้ดาวเลย</button>` : ""}
+          <label class="btn ghost" style="margin:0;font-size:15px">+ รูป<input id="dFile" type="file" accept="image/*" multiple hidden></label>
+          <button class="btn ghost" id="dEdit">แก้ข้อมูล</button><button class="btn ghost" id="dDel">ลบร้าน</button>` : ""}
       </div></div>`;
-  if (me) {
-    $("rvText").value = draft.review;
-    $("rvText").oninput = e => draft.review = e.target.value;
-    const paint = () => { $("pick").querySelectorAll("button").forEach(b => b.style.setProperty("--f", Math.max(0, Math.min(1, draft.stars - (b.dataset.n - 1))))); $("pickV").textContent = draft.stars ? fmt(draft.stars) : ""; };
-    $("pick").onclick = e => { const b = e.target.closest("button"); if (!b) return; const n = +b.dataset.n; draft.stars = draft.stars === n ? n - .5 : n; paint(); };
+  if (me && been) {
+    $("rvText").value = rDraft.review;
+    $("rvText").oninput = e => rDraft.review = e.target.value;
+    const paint = () => { for (const b of $("pick").children) b.style.setProperty("--f", Math.max(0, Math.min(1, rDraft.stars - (b.dataset.n - 1)))); $("pickV").textContent = rDraft.stars ? f1(rDraft.stars) + " / 5" : ""; };
+    $("pick").onclick = e => { const b = e.target.closest("button"); if (!b) return; const k = +b.dataset.n; rDraft.stars = rDraft.stars === k ? k - .5 : k; paint(); };
     paint();
-    $("rvSave").onclick = async () => { const r = await run(() => api("rate", {id, stars: draft.stars, review: draft.review.trim()})); if (r) toast("บันทึกแล้ว"); };
-    $("file").onchange = e => upload(id, [...e.target.files]);
-    $("edit").onclick = () => openEdit(it);
-    $("del").onclick = e => twice(e.target, "แตะอีกครั้งเพื่อลบร้าน", async () => { const r = await run(() => api("delete", {id})); if (r) { $("dlg").close(); toast("ลบร้านแล้ว"); } });
-    $("dBody").querySelectorAll(".del").forEach(b => b.onclick = () => twice(b, "แตะอีกครั้งเพื่อลบ", () => run(() => api("delPhoto", {id, photo: b.dataset.p}))));
+    $("rvSave").onclick = async e => {
+      if (busy) return; busy = true; load(e.currentTarget, true);
+      try { const r = await api("rate", {id, stars: rDraft.stars, review: rDraft.review.trim()}); items = r.items; render(); toast("บันทึกแล้ว"); }
+      catch (x) { toast(em(x)); if (x.message === "pin") logout(); load($("rvSave"), false); }
+      finally { busy = false; }
+    };
+  }
+  if (me) {
+    $("dFile").onchange = e => uploadAll(id, [...e.target.files]);
+    $("dEdit").onclick = () => openEdit(it);
+    if ($("dGo")) $("dGo").onclick = () => openEdit(it, "been");
+    $("dDel").onclick = e => twice(e.currentTarget, "แตะอีกครั้งเพื่อลบ", () => act(e.currentTarget, "delete", {id}, "ลบร้านแล้ว", () => $("dlg").close()));
+    $("dlg").querySelectorAll(".del").forEach(b => b.onclick = () => twice(b, "แตะอีกครั้ง", () => act(null, "delPhoto", {id, photo: b.dataset.p}, "ลบรูปแล้ว")));
+  }
+  const st = $("dlg").querySelector(".strip");
+  if (st && n > 1) {
+    const dots = $("dlg").querySelectorAll(".dots i");
+    st.onscroll = () => { const i = Math.round(st.scrollLeft / st.clientWidth); dots.forEach((d, j) => d.classList.toggle("on", i === j)); };
+    $("dlg").querySelectorAll(".gnav").forEach(b => b.onclick = () => st.scrollBy({left: st.clientWidth * b.dataset.g, behavior: "smooth"}));
   }
   if (!$("dlg").open) $("dlg").showModal();
+  if (keep) { $("dlg").scrollTop = sx; if (st) st.scrollLeft = gx; }
 }
-function twice(btn, label, fn) { if (btn.dataset.sure) return fn(); btn.dataset.sure = 1; const old = btn.textContent; btn.textContent = label; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.sure; btn.textContent = old; } }, 3000); }
+async function act(btn, action, payload, done, after) {
+  if (busy) return; busy = true; load(btn, true, "กำลังทำ");
+  try { const r = await api(action, payload); items = r.items; if (after) after(); render(); toast(done); }
+  catch (x) { toast(em(x)); if (x.message === "pin") logout(); load(btn, false); }
+  finally { busy = false; }
+}
+function twice(btn, label, fn) { if (btn.dataset.sure) return fn(); btn.dataset.sure = 1; const old = btn.innerHTML; btn.textContent = label; setTimeout(() => { if (btn.isConnected && !btn.disabled) { delete btn.dataset.sure; btn.innerHTML = old; } }, 3000); }
 
-/* ---------- รูป: ย่อก่อนอัปโหลด ---------- */
+/* ---------- รูป ---------- */
 function shrink(file) {
   return new Promise((ok, no) => {
     const url = URL.createObjectURL(file), im = new Image();
@@ -333,82 +495,129 @@ function shrink(file) {
     im.src = url;
   });
 }
-async function upload(id, files) {
-  let n = 0;
-  for (const f of files) {
-    toast(`กำลังอัปโหลดรูป ${++n}/${files.length}`, true);
-    let data; try { data = await shrink(f); } catch (e) { toast("เปิดไฟล์รูปนี้ไม่ได้"); continue; }
-    if (!await run(() => api("photo", {id, data}))) return;
-  }
-  toast("เพิ่มรูปแล้ว");
+async function uploadAll(id, files) {
+  if (!files.length || busy) return;
+  busy = true; let n = 0, ok = 0;
+  try {
+    for (const f of files) {
+      toast(`กำลังอัปโหลดรูป ${++n}/${files.length}`, true);
+      let data; try { data = await shrink(f); } catch (e) { continue; }
+      try { const r = await api("photo", {id, data}); items = r.items; ok++; }
+      catch (x) { toast(em(x)); if (x.message === "pin") logout(); return; }
+    }
+    render(); toast(ok ? `เพิ่มรูปแล้ว ${ok} รูป` : "เปิดไฟล์รูปไม่ได้");
+  } finally { busy = false; }
 }
 
 /* ---------- เพิ่ม / แก้ร้าน ---------- */
-let editId = null;
-function openEdit(it) {
-  editId = it ? it.id : null;
-  $("editT").textContent = it ? "แก้ข้อมูลร้าน" : "เพิ่มร้าน";
-  $("fName").value = it?.name || ""; $("fType").value = it?.type || ""; $("fArea").value = it?.area || ""; $("fMap").value = it?.map || "";
-  const d = new Date(); $("fDate").value = it ? it.date : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+let eId = null, eStatus = "been", ePrice = 0, eStars = 0, eFiles = [];
+function segSet(box, v) { for (const b of $(box).children) b.setAttribute("aria-pressed", String(b.dataset.v) === String(v)); }
+$("fTypes").innerHTML = TYPES.map(t => `<button type="button" data-v="${esc(t)}">${esc(t)}</button>`).join("");
+$("fPick").innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ดาว">★</button>`).join("");
+const paintE = () => { for (const b of $("fPick").children) b.style.setProperty("--f", Math.max(0, Math.min(1, eStars - (b.dataset.n - 1)))); };
+const paintThumbs = () => { $("fThumbs").innerHTML = eFiles.map((f, i) => `<div><img src="${f.u}" alt=""><button type="button" data-i="${i}" aria-label="เอารูปออก">×</button></div>`).join("") + `<label class="addph">+ เพิ่มรูป<input type="file" id="fFile" accept="image/*" multiple hidden></label>`; $("fFile").onchange = e => { for (const f of e.target.files) eFiles.push({f, u: URL.createObjectURL(f)}); paintThumbs(); }; };
+function syncEdit() { $("dateBox").style.visibility = eStatus === "been" ? "" : "hidden"; $("mineBox").hidden = !!eId || eStatus !== "been"; segSet("fStatus", eStatus); }
+function openEdit(it, asStatus) {
+  eId = it ? it.id : null; eStatus = asStatus || (it ? it.status : tab); ePrice = it ? it.price : 0; eStars = 0;
+  eFiles.forEach(x => URL.revokeObjectURL(x.u)); eFiles = [];
+  $("eT").textContent = it ? (asStatus === "been" ? "ไปมาแล้ว" : "แก้ข้อมูลร้าน") : "เพิ่มร้าน";
+  $("eSave").textContent = it ? "บันทึก" : "บันทึกร้าน";
+  $("fName").value = it?.name || ""; $("fType").value = it?.type || ""; $("fArea").value = it?.area || ""; $("fMap").value = it?.map || ""; $("fDish").value = it?.dish || "";
+  $("fDate").value = it?.date || today(); $("fReview").value = ""; $("eErr").textContent = "";
+  $("mineLbl").textContent = `ดาวของ${PEOPLE[me]}`;
+  segSet("fTypes", $("fType").value); segSet("fPrice", ePrice); paintE(); paintThumbs(); syncEdit();
+  if ($("dlg").open && !asStatus) $("dlg").close();
   $("editDlg").showModal();
+  if (!it) setTimeout(() => $("fName").focus(), 60);
 }
+$("fStatus").onclick = e => { const b = e.target.closest("button"); if (b) { eStatus = b.dataset.v; syncEdit(); } };
+$("fTypes").onclick = e => { const b = e.target.closest("button"); if (b) { $("fType").value = $("fType").value === b.dataset.v ? "" : b.dataset.v; segSet("fTypes", $("fType").value); } };
+$("fType").oninput = () => segSet("fTypes", $("fType").value);
+$("fPrice").onclick = e => { const b = e.target.closest("button"); if (b) { ePrice = ePrice === +b.dataset.v ? 0 : +b.dataset.v; segSet("fPrice", ePrice); } };
+$("fPick").onclick = e => { const b = e.target.closest("button"); if (b) { const k = +b.dataset.n; eStars = eStars === k ? k - .5 : k; paintE(); } };
+$("fThumbs").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (b) { URL.revokeObjectURL(eFiles[b.dataset.i].u); eFiles.splice(b.dataset.i, 1); paintThumbs(); } });
 $("editForm").onsubmit = async e => {
   e.preventDefault();
-  const item = {id: editId, name: $("fName").value.trim(), type: $("fType").value.trim(), area: $("fArea").value.trim(), date: $("fDate").value, map: $("fMap").value.trim()};
+  if (busy) return;
+  const name = $("fName").value.trim();
+  if (!name) { $("eErr").textContent = ERR.noname; $("fName").focus(); return; }
+  const map = $("fMap").value.trim();
+  if (map && !/^https:\/\//.test(map)) { $("eErr").textContent = "ลิงก์แผนที่ต้องขึ้นต้นด้วย https://"; return; }
+  const item = {id: eId, name, status: eStatus, type: $("fType").value.trim(), area: $("fArea").value.trim(), date: eStatus === "been" ? $("fDate").value : "", map, price: ePrice, dish: $("fDish").value.trim()};
   const before = new Set(items.map(x => x.id));
-  const r = await run(() => api("save", {item}));
-  if (!r) return;
-  $("editDlg").close(); toast("บันทึกแล้ว");
-  if (!editId) { const fresh = items.find(x => !before.has(x.id)); if (fresh) detail(fresh.id); }
+  busy = true; load($("eSave"), true);
+  try {
+    let r = await api("save", {item}); items = r.items;
+    const id = eId || (items.find(x => !before.has(x.id)) || {}).id;
+    if (!eId && id && eStatus === "been") {
+      const rv = $("fReview").value.trim();
+      if (eStars || rv) { r = await api("rate", {id, stars: eStars, review: rv}); items = r.items; }
+      let n = 0;
+      for (const x of eFiles) { $("eSave").lastChild.textContent = `อัปโหลดรูป ${++n}/${eFiles.length}`; try { r = await api("photo", {id, data: await shrink(x.f)}); items = r.items; } catch (er) { if (er.message !== "img") throw er; } }
+    }
+    $("editDlg").close(); render(); toast(eId ? "บันทึกแล้ว" : "เพิ่มร้านแล้ว");
+    if (id) { if (item.status !== tab) { tab = item.status; render(); } detail(id); }
+  } catch (x) { $("eErr").textContent = em(x); if (x.message === "pin") logout(); }
+  finally { busy = false; load($("eSave"), false); }
 };
 
 /* ---------- เข้าสู่ระบบ ---------- */
-function logout() { me = null; pin = ""; draft = null; try { localStorage.removeItem("eats_pin"); } catch (e) {} render(); }
+function logout() { me = null; pin = ""; rDraft = null; try { localStorage.removeItem("eats_pin"); } catch (e) {} render(); }
 function paintWho() {
-  $("whoPick").innerHTML = Object.keys(PEOPLE).map(k => `<button type="button" role="radio" data-k="${k}" aria-pressed="${k === pinWho}" aria-checked="${k === pinWho}">${esc(PEOPLE[k])}</button>`).join("");
+  $("whoPick").innerHTML = Object.keys(PEOPLE).map(k => `<button type="button" data-v="${k}" aria-pressed="${k === pinWho}">${esc(PEOPLE[k])}</button>`).join("");
   const fresh = !pinSet[pinWho];
-  $("pinLbl").textContent = fresh ? `ตั้งรหัสของ${PEOPLE[pinWho]} (ตัวเลข 4–12 หลัก)` : "รหัส";
+  $("pinLbl").textContent = fresh ? "ตั้งรหัสใหม่ (ตัวเลข 4–12 หลัก)" : `รหัสของ${PEOPLE[pinWho]}`;
   $("pin2Box").hidden = !fresh;
-  $("pinErr").textContent = fresh ? `${PEOPLE[pinWho]}ยังไม่มีรหัส ตั้งได้เลย ครั้งต่อไปใช้รหัสนี้เข้าสู่ระบบ` : "";
-  $("pinErr").style.color = fresh ? "var(--soft)" : "";
+  $("pinHint").textContent = fresh ? `${PEOPLE[pinWho]}ยังไม่มีรหัส ตั้งครั้งเดียว ครั้งต่อไปใช้รหัสนี้เข้าสู่ระบบ` : "สำหรับฟีมกับนิว เพื่อให้ดาว รีวิว และเพิ่มร้าน";
+  $("pinGo").textContent = fresh ? "ตั้งรหัสและเข้าสู่ระบบ" : "เข้าสู่ระบบ";
 }
-$("whoPick").onclick = e => { const b = e.target.closest("button"); if (b) { pinWho = b.dataset.k; paintWho(); } };
-$("loginBtn").onclick = () => { if (me) { logout(); toast("ออกจากระบบแล้ว"); } else { $("pin").value = ""; $("pin2").value = ""; paintWho(); $("pinDlg").showModal(); } };
+$("whoPick").onclick = e => { const b = e.target.closest("button"); if (b) { pinWho = b.dataset.v; $("pinErr").textContent = ""; paintWho(); $("pin").focus(); } };
+function openLogin() { $("pin").value = ""; $("pin2").value = ""; $("pinErr").textContent = ""; paintWho(); $("pinDlg").showModal(); setTimeout(() => $("pin").focus(), 60); }
+$("loginBtn").onclick = openLogin;
+$("outBtn").onclick = () => { logout(); toast("ออกจากระบบแล้ว"); };
 $("pinForm").onsubmit = async e => {
   e.preventDefault();
-  const v = $("pin").value.trim();
-  const err = t => { $("pinErr").style.color = ""; $("pinErr").textContent = t; };
-  if (!pinSet[pinWho]) {
-    if (!/^\d{4,12}$/.test(v)) return err(ERR.pinshort);
-    if (v !== $("pin2").value.trim()) return err("รหัสสองช่องไม่ตรงกัน");
-  }
-  pin = v;
+  const v = $("pin").value.trim(), err = t => $("pinErr").textContent = t;
+  if (!v) return err("ใส่รหัสก่อนนะ");
+  if (!pinSet[pinWho]) { if (!/^\d{4,12}$/.test(v)) return err(ERR.pinshort); if (v !== $("pin2").value.trim()) return err("รหัสสองช่องไม่ตรงกัน"); }
+  pin = v; load($("pinGo"), true, "กำลังตรวจ");
   try {
     const r = await api("login"); me = r.who; pinSet[me] = true;
     try { localStorage.setItem("eats_pin", pin); localStorage.setItem("eats_who", me); } catch (x) {}
-    $("pinDlg").close(); render(); toast(r.created ? `ตั้งรหัสของ${PEOPLE[me]}แล้ว` : "สวัสดี " + PEOPLE[me]);
-  } catch (x) { pin = ""; err(ERR[x.message] || "เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง"); }
+    $("pinDlg").close(); render(); toast(r.created ? `ตั้งรหัสของ${PEOPLE[me]}แล้ว` : `สวัสดี ${PEOPLE[me]}`);
+  } catch (x) { pin = ""; err(em(x)); }
+  finally { load($("pinGo"), false); }
 };
-$("addBtn").onclick = () => openEdit(null);
 
-/* ---------- เหตุการณ์ทั่วไป ---------- */
+/* ---------- เหตุการณ์ ---------- */
+const addNew = () => openEdit(null);
+$("addTop").onclick = addNew; $("fab").onclick = addNew;
+document.querySelector(".tabs").onclick = e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.tab; type = ""; render(); } };
 $("q").oninput = e => { q = e.target.value; render(); };
 $("sort").onchange = e => { sort = e.target.value; render(); };
 $("chips").onclick = e => { const b = e.target.closest("button"); if (b) { type = b.dataset.t; render(); } };
-$("grid").onclick = e => { const c = e.target.closest(".card"); if (c) detail(c.dataset.id); };
-$("grid").onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("card")) { e.preventDefault(); detail(e.target.dataset.id); } };
-document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }));
+const openCard = e => { const c = e.target.closest("[data-id]"); if (c) detail(c.dataset.id); else if (e.target.closest("[data-add]")) addNew(); else if (e.target.closest("[data-login]")) openLogin(); };
+$("grid").onclick = openCard; $("facts").onclick = openCard;
+for (const el of [$("grid"), $("facts")]) el.onkeydown = e => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset.id) { e.preventDefault(); detail(e.target.dataset.id); } };
+document.querySelectorAll("dialog").forEach(d => {
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
+  d.addEventListener("close", () => { if (d.id === "dlg") openId = null; });
+});
 document.addEventListener("error", e => { const t = e.target; if (t.tagName === "IMG" && t.dataset.fb) { const id = t.dataset.fb; t.dataset.fb = ""; t.src = `https://drive.google.com/thumbnail?id=${id}&sz=w${t.dataset.w}`; } }, true);
 
-/* ---------- เริ่มต้น ---------- */
+/* ---------- เริ่ม ---------- */
 async function start() {
-  if (demo) { items = JSON.parse(JSON.stringify(SAMPLE)); render(); return; }
+  if (demo) { items = []; render(); return; }
   try {
     const j = await (await fetch(API)).json();
     if (!j.ok) throw new Error(j.error);
-    items = j.items; if (j.pinSet) pinSet = j.pinSet; render();
-  } catch (e) { $("grid").innerHTML = '<div class="empty"><h2>โหลดข้อมูลไม่ได้</h2><p>ตรวจอินเทอร์เน็ตแล้วรีเฟรชอีกครั้ง</p></div>'; return; }
-  if (pin) { try { me = (await api("login")).who; render(); } catch (e) { logout(); } }
+    items = j.items; if (j.pinSet) pinSet = j.pinSet;
+  } catch (e) {
+    $("grid").innerHTML = `<div class="empty"><h2>โหลดร้านไม่ได้</h2><p>ตรวจอินเทอร์เน็ตแล้วลองใหม่</p><button class="btn ghost" onclick="location.reload()">โหลดใหม่</button></div>`;
+    return;
+  }
+  render();
+  if (pin) { try { me = (await api("login")).who; render(); } catch (e) { if (e.message === "pin") logout(); } }
 }
 start();
 }

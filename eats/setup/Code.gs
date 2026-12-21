@@ -11,9 +11,11 @@ const PEOPLE = ['feem', 'new'];
 const SHEET = 'ร้าน';
 const FOLDER_NAME = 'รูปร้านอาหาร (เว็บรวมร้าน)';
 const HEAD = ['id', 'ชื่อร้าน', 'ย่าน', 'ประเภท', 'วันที่ไป', 'ลิงก์แผนที่',
-              'ดาวฟีม', 'รีวิวฟีม', 'ดาวนิว', 'รีวิวนิว', 'รูป', 'แก้ไขล่าสุด'];
+              'ดาวฟีม', 'รีวิวฟีม', 'ดาวนิว', 'รีวิวนิว', 'รูป', 'แก้ไขล่าสุด',
+              'สถานะ', 'ราคา', 'เมนูเด็ด'];
 const C = { id: 0, name: 1, area: 2, type: 3, date: 4, map: 5,
-            feemStars: 6, feemReview: 7, newStars: 8, newReview: 9, photos: 10, updated: 11 };
+            feemStars: 6, feemReview: 7, newStars: 8, newReview: 9, photos: 10, updated: 11,
+            status: 12, price: 13, dish: 14 };
 
 /** กด Run ฟังก์ชันนี้ 1 ครั้งตอนติดตั้ง เพื่อสร้างชีต โฟลเดอร์รูป และขอสิทธิ์ */
 function setup() {
@@ -59,6 +61,9 @@ function doPost(e) {
         sh.getRange(row, 1).setValue(Utilities.getUuid().slice(0, 8));
       }
       sh.getRange(row, C.name + 1, 1, 5).setValues([vals]);
+      const price = Math.max(0, Math.min(4, Math.round(Number(it.price) || 0)));
+      sh.getRange(row, C.status + 1, 1, 3).setValues([[it.status === 'wish' ? 'wish' : 'been',
+        price ? String(price) : '', clean_(it.dish, 200)]]);
       touch_(sh, row);
     }
 
@@ -172,6 +177,10 @@ function sheet_() {
     sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#ffe4ec');
     sh.setFrozenRows(1);
   }
+  if (sh.getLastColumn() < HEAD.length) {
+    sh.getRange(1, 1, sh.getMaxRows(), HEAD.length).setNumberFormat('@');
+    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#ffe4ec');
+  }
   return sh;
 }
 
@@ -204,7 +213,10 @@ function list_() {
       map: String(r[C.map]),
       feem: { stars: Number(r[C.feemStars]) || 0, review: String(r[C.feemReview]) },
       new:  { stars: Number(r[C.newStars]) || 0,  review: String(r[C.newReview]) },
-      photos: String(r[C.photos]).split(',').filter(String)
+      photos: String(r[C.photos]).split(',').filter(String),
+      status: r[C.status] === 'wish' ? 'wish' : 'been',
+      price: Number(r[C.price]) || 0,
+      dish: String(r[C.dish] == null ? '' : r[C.dish])
     });
   }
   return out;
