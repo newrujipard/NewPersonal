@@ -652,8 +652,25 @@ function menuHtml() {
   const sub = {conq: pro !== null ? `ไปแล้ว ${pro}/77 จังหวัด` : null, map: items.length ? `${items.length} ร้านบนแผนที่` : null};
   $("menuGrid").innerHTML = NAV.map(([k, a, b, d]) => `<button data-go="${k}" class="${k === "sum" ? "wide" : ""}" ${k === view ? 'aria-current="page"' : ""}><span class="ic">${I(d)}</span><span><b>${a}</b><br><small>${esc(sub[k] || b)}</small></span></button>`).join("");
 }
+/* ติดตั้งเป็นแอป */
+let instEv = null;
+const isApp = () => matchMedia("(display-mode:standalone)").matches || navigator.standalone === true;
+function instShow() { $("instBtn").hidden = isApp(); $("instHow").hidden = true; }
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEv = e; });
+addEventListener("appinstalled", () => { instEv = null; $("instBtn").hidden = true; toast("ติดตั้งแล้ว ดูไอคอนที่หน้าจอหลัก"); });
+$("instBtn").onclick = async () => {
+  if (instEv) { const ev = instEv; instEv = null; ev.prompt(); await ev.userChoice; return; }
+  const ua = navigator.userAgent;
+  $("instHow").textContent = /Line\//i.test(ua) ? "ตอนนี้เปิดอยู่ในไลน์ ติดตั้งไม่ได้ กดเมนูแล้วเลือกเปิดในเบราว์เซอร์ก่อน"
+    : /iPhone|iPad/.test(ua) ? "กดปุ่มแชร์ของ Safari แล้วเลือก เพิ่มไปยังหน้าจอโฮม"
+    : /SamsungBrowser/.test(ua) ? "กดเมนู ≡ ล่างขวา เลือก เพิ่มหน้าไปยัง แล้วเลือก หน้าจอหลัก"
+    : /Android/.test(ua) ? "กด ⋮ มุมขวาบนของ Chrome แล้วเลือก เพิ่มลงในหน้าจอหลัก หรือ ติดตั้งแอป ถ้าไม่มี แปลว่าอาจติดตั้งไว้แล้ว"
+    : "เปิดลิงก์นี้ในมือถือเพื่อติดตั้ง หรือกดไอคอนติดตั้งที่แถบที่อยู่ของ Chrome";
+  $("instHow").hidden = false;
+};
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 function navCounts() { if ($("menuDlg").open) menuHtml(); }
-$("menuBtn").onclick = () => { menuHtml(); $("menuDlg").showModal(); };
+$("menuBtn").onclick = () => { menuHtml(); instShow(); $("menuDlg").showModal(); };
 function go(v, push = true) {
   if (v === "wrap") v = "sum";
   if (!NAV.some(n => n[0] === v)) v = "map";
