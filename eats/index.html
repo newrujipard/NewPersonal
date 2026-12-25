@@ -230,7 +230,11 @@ body.sheet-full .fab{opacity:0;pointer-events:none}
 @media(max-width:899px){
   .sheet{left:0;right:0;bottom:0;height:var(--sh);border-radius:22px 22px 0 0;box-shadow:0 -8px 30px #2a172026;transition:height .32s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
   .sheet.drag{transition:none}
-  .shead{touch-action:none;cursor:grab}
+  .shead{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+  .shead .tabs{touch-action:none;overflow:visible}
+  .sheet .panel{overscroll-behavior:none}
+  body:not([data-sheet=full]) .sheet .panel,body:not([data-sheet=full]) .sheet .chips{touch-action:pan-x}
+  body.sheet-drag .fab,body.sheet-drag .peek{transition:none}
   .grab{display:grid;place-items:center;padding:9px 0 2px}
   .grab i{width:44px;height:5px;border-radius:3px;background:#dcc6cf}
   .shead .tabs{padding:6px 0 10px}
@@ -738,6 +742,6 @@ dialog[open]{animation:up .22s ease}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
-<script src="app.js?v=202612220520"></script>
+<script src="app.js?v=202612250620"></script>
 </body>
 </html>

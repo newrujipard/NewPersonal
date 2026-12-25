@@ -1106,7 +1106,7 @@ const sheetMode = () => matchMedia("(max-width:899px)").matches;
 let sheetState = "peek";
 const sheetH = s => { const H = innerHeight; return s === "peek" ? 150 : s === "half" ? Math.round(H * .5) : H - 76; };
 function setSheet(s) {
-  sheetState = s;
+  sheetState = s; document.body.dataset.sheet = s;
   document.documentElement.style.setProperty("--sh", sheetH(s) + "px");
   document.body.classList.toggle("sheet-full", s === "full");
   if (s === "peek") $("panel").scrollTop = 0;
@@ -1115,32 +1115,58 @@ function setSheet(s) {
 function sheetFit() { if (sheetMode()) document.documentElement.style.setProperty("--sh", sheetH(sheetState) + "px"); }
 addEventListener("resize", sheetFit);
 {
-  const hd = $("shead"); let y0 = 0, h0 = 0, moved = false, down = false, t0 = 0;
-  hd.addEventListener("pointerdown", e => { if (!sheetMode()) return; down = true; moved = false; y0 = e.clientY; h0 = $("sheet").getBoundingClientRect().height; t0 = Date.now(); });
-  addEventListener("pointermove", e => {
-    if (!down) return;
-    const dy = e.clientY - y0;
-    if (!moved && Math.abs(dy) < 6) return;
-    if (!moved) { moved = true; $("sheet").classList.add("drag"); try { hd.setPointerCapture(e.pointerId); } catch (x) {} }
-    const h = Math.max(110, Math.min(innerHeight - 60, h0 - dy));
-    document.documentElement.style.setProperty("--sh", h + "px");
-  });
-  addEventListener("pointerup", e => {
-    if (!down) return; down = false;
-    $("sheet").classList.remove("drag");
-    if (!moved) return;
-    const h = $("sheet").getBoundingClientRect().height, v = (y0 - e.clientY) / Math.max(1, Date.now() - t0);
-    let s = ["peek", "half", "full"].map(k => [k, Math.abs(sheetH(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
-    if (v > .6) s = h < sheetH("half") ? "half" : "full"; else if (v < -.6) s = h > sheetH("half") ? "half" : "peek";
-    setSheet(s);
-  });
-  hd.addEventListener("click", e => { if (!sheetMode() || moved || e.target.closest(".tabs button")) return; setSheet(sheetState === "peek" ? "half" : "peek"); });
+  /* ลากได้ทั้งแผ่น: ยังไม่เต็มจอ = นิ้วเลื่อนแผ่น, เต็มจอ = เลื่อนรายการ, ดึงลงจากบนสุด = ย่อแผ่น */
+  const sh = $("sheet"), pn = $("panel"), root = document.documentElement.style;
+  let g = null, raf = 0, eatClick = 0;
+  const begin = (x, y, t) => { g = {x, y, h0: sh.getBoundingClientRect().height, inPanel: pn.contains(t), mode: null, pts: [[performance.now(), y]], h: 0}; };
+  /* คืนค่า true เมื่อแผ่นรับการลากนี้ไป */
+  const move = (x, y) => {
+    if (!g || g.mode === "native") return false;
+    if (!g.mode) {
+      const dx = x - g.x, dy = y - g.y;
+      if (Math.hypot(dx, dy) < 4) return false;
+      if (Math.abs(dx) > Math.abs(dy) || (g.inPanel && sheetState === "full" && (dy < 0 || pn.scrollTop > 0))) { g.mode = "native"; return false; }
+      g.mode = "sheet"; g.y = y;
+      sh.classList.add("drag"); document.body.classList.add("sheet-drag");
+    }
+    const now = performance.now();
+    g.pts.push([now, y]); while (g.pts.length > 2 && now - g.pts[0][0] > 90) g.pts.shift();
+    const max = sheetH("full"), want = g.h0 - (y - g.y);
+    g.h = Math.max(120, Math.min(max, want)); g.over = Math.max(0, want - max);
+    if (!raf) raf = requestAnimationFrame(() => {
+      raf = 0; if (!g || g.mode !== "sheet") return;
+      root.setProperty("--sh", g.h + "px");
+      if (g.inPanel) pn.scrollTop = g.over;
+      document.body.classList.toggle("sheet-full", g.h > (sheetH("half") + max) / 2);
+    });
+    return true;
+  };
+  const end = () => {
+    const q = g; g = null; if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (!q || q.mode !== "sheet") return;
+    sh.classList.remove("drag"); document.body.classList.remove("sheet-drag"); eatClick = performance.now();
+    const [t0, p0] = q.pts[0], p1 = q.pts[q.pts.length - 1][1], still = performance.now() - q.pts[q.pts.length - 1][0] > 90;
+    const v = still ? 0 : (p0 - p1) / Math.max(8, performance.now() - t0), aim = q.h + v * 220;
+    const S = ["peek", "half", "full"];
+    let to = [...S].sort((m, n) => Math.abs(sheetH(m) - aim) - Math.abs(sheetH(n) - aim))[0];
+    if (v > .25 && sheetH(to) < q.h) to = S.find(k => sheetH(k) >= q.h) || "full";
+    if (v < -.25 && sheetH(to) > q.h) to = [...S].reverse().find(k => sheetH(k) <= q.h) || "peek";
+    setSheet(to);
+  };
+  sh.addEventListener("touchstart", e => { if (!sheetMode()) return; if (e.touches.length > 1) { end(); return; } const t = e.touches[0]; begin(t.clientX, t.clientY, e.target); }, {passive: true});
+  sh.addEventListener("touchmove", e => { const t = e.touches[0]; if (move(t.clientX, t.clientY) && e.cancelable) e.preventDefault(); }, {passive: false});
+  sh.addEventListener("touchend", end); sh.addEventListener("touchcancel", end);
+  sh.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" && e.button === 0 && sheetMode() && !pn.contains(e.target)) begin(e.clientX, e.clientY, e.target); });
+  addEventListener("pointermove", e => { if (e.pointerType === "mouse") move(e.clientX, e.clientY); });
+  addEventListener("pointerup", e => { if (e.pointerType === "mouse") end(); });
+  sh.addEventListener("click", e => { if (performance.now() - eatClick < 80) { e.stopPropagation(); e.preventDefault(); } }, true);
+  $("shead").addEventListener("click", e => { if (!sheetMode() || e.target.closest(".tabs button")) return; setSheet(sheetState === "peek" ? "half" : "peek"); });
 }
 $("sheetClose").onclick = () => { document.body.classList.remove("panel-on"); setTimeout(() => map && map.invalidateSize(), 320); };
 $("listBtn").onclick = () => { document.body.classList.add("panel-on"); setTimeout(() => map && map.invalidateSize(), 320); };
 document.body.classList.add("panel-on");
 setSheet("peek");
-$("panel").addEventListener("focusin", () => { if (sheetMode() && sheetState === "peek") setSheet("half"); });
+$("panel").addEventListener("focusin", () => { if (sheetMode() && sheetState === "peek" && document.activeElement.matches(":focus-visible")) setSheet("half"); });
 $("locBtn").onclick = () => {
   if (!navigator.geolocation || !map) { toast("เครื่องนี้หาตำแหน่งไม่ได้"); return; }
   toast("กำลังหาตำแหน่ง...", true);
