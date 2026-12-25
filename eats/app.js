@@ -398,7 +398,6 @@ function render() {
   if (me) { $("meAv").textContent = PEOPLE[me][0]; $("meAv").className = "av" + (me === "new" ? " n" : ""); $("meName").textContent = PEOPLE[me]; }
   sheetFit();
   $("spinBtn").hidden = !items.length;
-  navCounts();
   if (view !== "map") renderView();
   checkBadges();
   if (openId && $("dlg").open) detail(openId, true);
@@ -648,22 +647,11 @@ $("pinForm").onsubmit = async e => {
 };
 
 /* ================= หน้าต่างๆ ================= */
-const NAV = [
-  ["map", "แผนที่ร้าน", "ร้านทั้งหมดบนแผนที่", '<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'],
-  ["conq", "พิชิตประเทศไทย", "จังหวัดและเขตที่ไปกินแล้ว", '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'],
-  ["battle", "ศึกร้านโปรด", "จับร้านแข่งหาแชมป์", '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>'],
-  ["near", "ใกล้ฉัน", "ร้านที่อยากไปใกล้ตรงนี้", '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/>'],
-  ["sum", "สรุปของเรา", "รายเดือน · รายปี", '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/>']
-];
-function menuHtml() {
-  const pro = TH ? new Set(been().map(i => place(i).pro).filter(Boolean)).size : null;
-  const sub = {conq: pro !== null ? `ไปแล้ว ${pro}/77 จังหวัด` : null, map: items.length ? `${items.length} ร้านบนแผนที่` : null};
-  $("menuGrid").innerHTML = NAV.map(([k, a, b, d]) => `<button data-go="${k}" class="${k === "sum" ? "wide" : ""}" ${k === view ? 'aria-current="page"' : ""}><span class="ic">${I(d)}</span><span><b>${a}</b><br><small>${esc(sub[k] || b)}</small></span></button>`).join("");
-}
+const NAV = ["map", "conq", "battle", "near", "sum"];
 /* ติดตั้งเป็นแอป */
 let instEv = null;
 const isApp = () => matchMedia("(display-mode:standalone)").matches || navigator.standalone === true;
-function instShow() { $("instBtn").hidden = isApp(); $("instHow").hidden = true; }
+$("instBtn").hidden = isApp();
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEv = e; });
 addEventListener("appinstalled", () => { instEv = null; $("instBtn").hidden = true; toast("ติดตั้งแล้ว ดูไอคอนที่หน้าจอหลัก"); });
 $("instBtn").onclick = async () => {
@@ -677,12 +665,10 @@ $("instBtn").onclick = async () => {
   $("instHow").hidden = false;
 };
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-function navCounts() { if ($("menuDlg").open) menuHtml(); }
-$("menuBtn").onclick = () => { menuHtml(); instShow(); $("menuDlg").showModal(); };
 function go(v, push = true) {
   if (v === "wrap") v = "sum";
-  if (!NAV.some(n => n[0] === v)) v = "map";
-  if ($("menuDlg").open) $("menuDlg").close();
+  if (!NAV.includes(v)) v = "map";
+  if (v === "map" && view === "map" && sheetMode()) setSheet("peek");
   view = v; document.body.dataset.view = v;
   document.querySelectorAll(".view").forEach(s => s.hidden = s.dataset.v !== v);
   document.querySelectorAll("[data-go]").forEach(b => { if (b.dataset.go === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
@@ -1112,15 +1098,15 @@ async function shareCard(it, btn) {
 /* ---------- แผ่นรายการร้าน ---------- */
 const sheetMode = () => matchMedia("(max-width:899px)").matches;
 let sheetState = "peek";
-const sheetH = s => { const H = innerHeight; return s === "peek" ? 150 : s === "half" ? Math.round(H * .5) : H - 76; };
+const sheetH = s => { const H = $("vMap").clientHeight || innerHeight - $("tabbar").offsetHeight; return s === "peek" ? 74 : s === "half" ? Math.round(H * .5) : H - 70; };
 function setSheet(s) {
   sheetState = s; document.body.dataset.sheet = s;
-  document.documentElement.style.setProperty("--sh", sheetH(s) + "px");
+  document.documentElement.style.setProperty("--sht", sheetH(s) + "px");
   document.body.classList.toggle("sheet-full", s === "full");
   if (s === "peek") $("panel").scrollTop = 0;
   setTimeout(() => map && map.invalidateSize(), 340);
 }
-function sheetFit() { if (sheetMode()) document.documentElement.style.setProperty("--sh", sheetH(sheetState) + "px"); }
+function sheetFit() { if (sheetMode()) document.documentElement.style.setProperty("--sht", sheetH(sheetState) + "px"); }
 addEventListener("resize", sheetFit);
 {
   /* ลากได้ทั้งแผ่น: ยังไม่เต็มจอ = นิ้วเลื่อนแผ่น, เต็มจอ = เลื่อนรายการ, ดึงลงจากบนสุด = ย่อแผ่น */
@@ -1140,10 +1126,10 @@ addEventListener("resize", sheetFit);
     const now = performance.now();
     g.pts.push([now, y]); while (g.pts.length > 2 && now - g.pts[0][0] > 90) g.pts.shift();
     const max = sheetH("full"), want = g.h0 - (y - g.y);
-    g.h = Math.max(120, Math.min(max, want)); g.over = Math.max(0, want - max);
+    g.h = Math.max(74, Math.min(max, want)); g.over = Math.max(0, want - max);
     if (!raf) raf = requestAnimationFrame(() => {
       raf = 0; if (!g || g.mode !== "sheet") return;
-      root.setProperty("--sh", g.h + "px");
+      root.setProperty("--sht", g.h + "px");
       if (g.inPanel) pn.scrollTop = g.over;
       document.body.classList.toggle("sheet-full", g.h > (sheetH("half") + max) / 2);
     });
