@@ -202,6 +202,14 @@ function initMap() {
   baseMap(map);
   layer = L.layerGroup().addTo(map);
   map.on("click", () => select(null));
+  map.on("zoomanim", e => pinSize(e.zoom)); map.on("zoom zoomend", () => pinSize(map.getZoom())); pinSize(map.getZoom());
+}
+/* ยิ่งซูมออกหมุดยิ่งเล็ก จะได้ไม่บังแผนที่ */
+const PIN_Z = [[5, .36], [8, .44], [10, .54], [12, .7], [14, .88], [15, 1]];
+function pinSize(z) {
+  let k = z <= 5 ? PIN_Z[0][1] : 1;
+  for (let i = 1; i < PIN_Z.length; i++) { const [a, p] = PIN_Z[i - 1], [b, q] = PIN_Z[i]; if (z > a && z <= b) k = p + (q - p) * (z - a) / (b - a); }
+  const el = map.getContainer(); el.style.setProperty("--z", k.toFixed(3)); el.classList.toggle("far", z < 10.5);
 }
 function pinHtml(it) {
   const t = tier(it);
@@ -220,7 +228,7 @@ function drawMap(shown) {
   const pts = [];
   for (const it of shown) {
     if (!hasGeo(it)) continue;
-    const m = L.marker([+it.lat, +it.lng], {icon: L.divIcon({className: "", html: pinHtml(it), iconSize: [52, 60], iconAnchor: [26, 60]}), title: it.name, riseOnHover: true});
+    const m = L.marker([+it.lat, +it.lng], {icon: L.divIcon({className: "pw", html: pinHtml(it), iconSize: [52, 60], iconAnchor: [26, 60]}), title: it.name, riseOnHover: true});
     m.on("click", e => { L.DomEvent.stopPropagation(e); select(it.id, true); });
     m.addTo(layer); marks[it.id] = m; pts.push([+it.lat, +it.lng]);
   }

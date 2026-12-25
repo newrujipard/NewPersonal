@@ -103,7 +103,13 @@ label,.lbl{display:block;font:600 14px var(--f-d);margin:16px 0 7px}
 .pin.wish{--c:#fff}
 .pin.wish .c{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--pink),0 8px 18px #2a172033}
 .pin.wish::after{background:var(--pink)}
-.pin.on{transform:scale(1.22)}
+.pin{scale:var(--z,1);transition:transform .2s,scale .2s;pointer-events:auto;cursor:pointer}
+.leaflet-marker-icon.pw{pointer-events:none}
+.pin::before{content:"";position:absolute;inset:calc(-7px / var(--z,1));z-index:-2}
+.pin b{transition:opacity .15s}
+.far .pin:not(.on) b{opacity:0}
+.far .pin:not(.on) .fi{width:42px;height:42px}
+.pin.on{scale:max(calc(var(--z,1) * 1.2),.8)}
 .pin.pop{animation:drop .6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes drop{from{transform:translateY(-40px) scale(.6);opacity:0}}
 .legend b{font:600 12.5px var(--f-d);color:var(--ink)}
@@ -742,6 +748,6 @@ dialog[open]{animation:up .22s ease}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
-<script src="app.js?v=202612250620"></script>
+<script src="app.js?v=202612250627"></script>
 </body>
 </html>
