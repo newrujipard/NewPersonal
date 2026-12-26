@@ -4,6 +4,8 @@
 const API = "https://script.google.com/macros/s/AKfycbzR3lsyg7umfVlKn6G4RGInyogRdmDBuzRBgamKD_GckINQCOJfsUXbSeDPs4ZVE1edpg/exec";
 const PEOPLE = { feem: "ฟีม", new: "นิว" };
 const TYPES = ["คาเฟ่","ชานม","เบเกอรี่","ของหวาน","ไอศกรีม","อาหารไทย","ญี่ปุ่น","เกาหลี","จีน","ชาบู ปิ้งย่าง","สเต๊ก","อิตาเลียน","เบอร์เกอร์","ไก่ทอด","สลัด สุขภาพ","ก๋วยเตี๋ยว ราเมน","บาร์"];
+const TRIPS = ["ทะเล เกาะ","ภูเขา","ธรรมชาติ น้ำตก","วัด ศาลเจ้า","จุดชมวิว","พิพิธภัณฑ์","สวนสนุก","สวนสัตว์","ห้าง ตลาด","ที่พัก","แคมป์ปิ้ง","ออนเซ็น สปา","คอนเสิร์ต งาน","กีฬา","เดินเล่นในเมือง"];
+const GO = "#1f9d8b";
 const PRICE = ["", "฿", "฿฿", "฿฿฿", "฿฿฿฿"];
 const PRICE_MID = [0, 200, 500, 1100, 2000];
 const HOME = [13.7466, 100.5393];
@@ -17,7 +19,7 @@ const phone = () => matchMedia("(max-width:599px)").matches;
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
 const other = k => k === "feem" ? "new" : "feem";
 let items = [], me = null, pin = "", pinWho = "feem", pinSet = {feem: true, new: true}, loaded = false;
-let tab = "been", q = "", type = "", sort = "date", openId = null, selId = null, busy = false, view = "map";
+let kind = "", tab = "been", q = "", type = "", sort = "date", openId = null, selId = null, busy = false, view = "map";
 try { pin = localStorage.getItem("eats_pin") || ""; pinWho = localStorage.getItem("eats_who") || "feem"; } catch (e) {}
 if (!PEOPLE[pinWho]) pinWho = "feem";
 
@@ -63,7 +65,17 @@ const FOOD_KEYS = [
   ["curry", /ข้าวแกง|แกง|curry|กะหรี่|ข้าวราด|อาหารตามสั่ง/i],
   ["thai", /อาหารไทย|ไทย|thai|ส้มตำ|อีสาน|ต้มยำ|สตรีทฟู้ด|street/i]
 ];
-const foodKey = it => { for (const s of [it.type || "", `${it.name || ""} ${it.dish || ""}`]) if (s.trim()) for (const [k, re] of FOOD_KEYS) if (re.test(s)) return k; return "dish"; };
+const TRIP_KEYS = [
+  ["beach", /ทะเล|หาด|เกาะ|beach|island|bay|อ่าว/i], ["onsen", /ออนเซ็น|สปา|onsen|spa|น้ำพุร้อน|hot ?spring/i], ["camp", /แคมป์|camp|กางเต็นท์/i],
+  ["view", /จุดชมวิว|ชมวิว|view|หอคอย|tower|ถ่ายรูป/i], ["temple", /วัด|ศาลเจ้า|temple|shrine|เจดีย์|พระธาตุ|โบสถ์/i], ["zoo", /สวนสัตว์|zoo|safari|ซาฟารี|aquarium|อควาเรียม/i],
+  ["park", /สวนสนุก|theme ?park|disney|universal|ดิสนีย์|สวนน้ำ/i], ["museum", /พิพิธภัณฑ์|museum|gallery|แกลเลอรี|หอศิลป์|วัง|ปราสาท|castle/i], ["hotel", /ที่พัก|โรงแรม|hotel|resort|รีสอร์ต|hostel|พูลวิลล่า/i],
+  ["shop", /ห้าง|ตลาด|market|mall|ช้อป|shopping|outlet/i], ["show", /คอนเสิร์ต|งาน|concert|เทศกาล|festival|โรงหนัง|cinema|โชว์/i], ["sport", /กีฬา|สนาม|stadium|sport|วิ่ง|ฟุตบอล/i],
+  ["mount", /ภูเขา|ดอย|ภู|เขา|mount|hill/i], ["nature", /ธรรมชาติ|น้ำตก|อุทยาน|ป่า|park|สวน|แม่น้ำ|ทะเลสาบ|waterfall|lake/i], ["city", /เมือง|เดินเล่น|city|street|ถนน|ย่าน/i]
+];
+const isTrip = it => it.kind === "trip";
+const norm = a => (a || []).map(it => { const m = /^เที่ยว(?::\s*(.*))?$/.exec(it.type || ""); return m ? {...it, kind: "trip", type: m[1] || "", price: 0} : {...it, kind: "food"}; });
+const tripKey = it => { for (const s of [it.type || "", it.name || ""]) if (s.trim()) for (const [k, re] of TRIP_KEYS) if (re.test(s)) return "go-" + k; return "go-pin"; };
+const foodKey = it => { if (isTrip(it)) return tripKey(it); for (const s of [it.type || "", `${it.name || ""} ${it.dish || ""}`]) if (s.trim()) for (const [k, re] of FOOD_KEYS) if (re.test(s)) return k; return "dish"; };
 const foodSrc = k => `food/${k}.png`;
 const foodIcon = it => `<img class="fi" src="${foodSrc(foodKey(it))}" alt="" draggable="false">`;
 
@@ -72,8 +84,8 @@ const avg = it => it.revealed ? (it.feem.stars + it.new.stars) / 2 : 0;
 const gap = it => it.revealed ? Math.abs(it.feem.stars - it.new.stars) : -1;
 const match = it => it.revealed && it.feem.stars >= 4.5 && it.new.stars >= 4.5;
 const TIERS = [["t1", 4.5, "อร่อยมาก", "#b3164f"], ["t2", 4, "อร่อย", "#e5457a"], ["t3", 3, "พอใช้", "#f59ab8"], ["t4", 0, "ไม่ปัง", "#a99aa1"]];
-const tier = it => it.status === "wish" ? "wish" : !it.revealed ? "wait" : TIERS.find(t => avg(it) >= t[1])[0];
-const tierColor = it => (TIERS.find(t => t[0] === tier(it)) || [0, 0, 0, "#f59ab8"])[3];
+const tier = it => isTrip(it) ? (it.status === "wish" ? "wish trip" : "trip") : it.status === "wish" ? "wish" : !it.revealed ? "wait" : TIERS.find(t => avg(it) >= t[1])[0];
+const tierColor = it => isTrip(it) ? GO : (TIERS.find(t => t[0] === tier(it)) || [0, 0, 0, "#f59ab8"])[3];
 const f1 = n => n ? (Math.round(n * 10) / 10).toFixed(1) : "–";
 const stars = (v, s = 15) => `<span class="stars" style="--v:${+v || 0};--s:${s}px" role="img" aria-label="${f1(v)} จาก 5 ดาว"></span>`;
 const thDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString("th-TH", {day: "numeric", month: "short", year: "2-digit"}) : ""; };
@@ -84,8 +96,14 @@ const pImg = (p, w, alt, lazy = true) => `<img src="${esc(pUrl(p, w))}" alt="${e
 const tile = it => { const t = tier(it); return `<div class="tile ${t}" style="--tc:${tierColor(it)}">${foodIcon(it)}</div>`; };
 const thumb = (it, w = 300) => it.photos[0] ? pImg(it.photos[0], w, it.name) : tile(it);
 const metaHtml = (it, withDate = true) => [it.type, it.area, it.price ? PRICE[it.price] : "", withDate && it.status !== "wish" ? thDate(it.date) : ""].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
-const been = () => items.filter(i => i.status !== "wish");
-const route = () => been().filter(i => hasGeo(i) && i.date).sort((a, b) => a.date.localeCompare(b.date));
+const visited = () => items.filter(i => i.status !== "wish");
+const been = () => visited().filter(i => !isTrip(i));      // ร้านอาหารที่ไปแล้ว (ใช้คิดดาวและสถิติ)
+const trips = () => visited().filter(isTrip);
+const inKind = it => !kind || it.kind === kind;
+const unit = () => kind === "food" ? "ร้าน" : "ที่";
+const noteHtml = it => it.dish ? `<div class="meta">${isTrip(it) ? "" : "อยากลอง: "}${esc(it.dish)}</div>` : "";
+const bodyHtml = (it, ...a) => isTrip(it) || it.status === "wish" ? noteHtml(it) : `<div class="rows">${rowHtml(it, "feem", ...a)}${rowHtml(it, "new", ...a)}</div>`;
+const route = () => visited().filter(i => inKind(i) && hasGeo(i) && i.date).sort((a, b) => a.date.localeCompare(b.date));
 const fmtB = n => "฿" + Math.round(n).toLocaleString("th-TH");
 const MONTHS = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 
@@ -118,20 +136,21 @@ function demoApi(action, p) {
 
 /* ---------- เชื่อมต่อ ---------- */
 async function api(action, payload = {}) {
-  if (demo) return demoApi(action, payload);
+  if (demo) { const d = demoApi(action, payload); if (d.items) d.items = norm(d.items); return d; }
   let r;
   try { r = await fetch(API, {method: "POST", body: JSON.stringify({action, pin, who: pinWho, ...payload})}); }
   catch (e) { throw new Error("net"); }
   const j = await r.json().catch(() => ({ok: false, error: "net"}));
   if (!j.ok) throw new Error(j.error || "error");
+  if (j.items) j.items = norm(j.items);
   return j;
 }
 async function publicList() {
-  if (demo) return dView(null);
+  if (demo) return norm(dView(null));
   const j = await (await fetch(API)).json();
   if (!j.ok) throw new Error(j.error);
   if (j.pinSet) pinSet = j.pinSet;
-  return j.items;
+  return norm(j.items);
 }
 const ERR = {pin: "รหัสไม่ถูกต้อง", pinshort: "รหัสต้องเป็นตัวเลข 4–12 หลัก", locked: "ใส่รหัสผิดหลายครั้ง รอ 10 นาทีแล้วลองใหม่", notfound: "ไม่พบร้านนี้แล้ว ลองรีเฟรชหน้า", toomany: "ร้านนี้มีรูปครบ 30 รูปแล้ว", noname: "ใส่ชื่อร้านก่อนนะ", net: "เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่"};
 const em = e => ERR[e.message] || "ทำไม่สำเร็จ ลองใหม่อีกครั้ง";
@@ -213,13 +232,15 @@ function pinSize(z) {
 }
 function pinHtml(it) {
   const t = tier(it);
-  return `<div class="pin ${t}" data-pid="${esc(it.id)}"><div class="c">${foodIcon(it)}</div>${t === "wish" ? `<b class="im"><img src="${foodSrc("wish")}" alt=""></b>` : t === "wait" ? `<b class="im"><img src="${foodSrc("lock")}" alt=""></b>` : `<b>${f1(avg(it))}</b>`}</div>`;
+  return `<div class="pin ${t}" data-pid="${esc(it.id)}"><div class="c">${foodIcon(it)}</div>${t === "trip" ? "" : t.startsWith("wish") ? `<b class="im"><img src="${foodSrc("wish")}" alt=""></b>` : t === "wait" ? `<b class="im"><img src="${foodSrc("lock")}" alt=""></b>` : `<b>${f1(avg(it))}</b>`}</div>`;
 }
 let legendOpen = !matchMedia("(max-width:899px)").matches;
 function legend() {
   $("legend").classList.toggle("open", legendOpen);
-  $("legend").innerHTML = tab === "wish" ? `<span><i class="h"></i><em>ร้านที่อยากไป</em></span>` :
-    `<b>ความอร่อย</b>${TIERS.map(t => `<span><i style="--c:${t[3]}"></i><em>${t[2]}${t[1] ? ` ${t[1]}+` : ""}</em></span>`).join("")}<span><i class="w"></i><em>รอเปิดดาว</em></span>`;
+  const go = kind !== "food" && items.some(i => isTrip(i) && i.status === tab) ? `<span><i class="${tab === "wish" ? "h go" : "sq"}"></i><em>${tab === "wish" ? "ที่เที่ยวที่อยากไป" : "ที่เที่ยว"}</em></span>` : "";
+  $("legend").hidden = kind === "trip";
+  $("legend").innerHTML = tab === "wish" ? `<span><i class="h"></i><em>ร้านที่อยากไป</em></span>${go}` :
+    `<b>ความอร่อย</b>${TIERS.map(t => `<span><i style="--c:${t[3]}"></i><em>${t[2]}${t[1] ? ` ${t[1]}+` : ""}</em></span>`).join("")}<span><i class="w"></i><em>รอเปิดดาว</em></span>${go}`;
 }
 $("legend").onclick = () => { legendOpen = !legendOpen; legend(); };
 function drawMap(shown) {
@@ -260,7 +281,7 @@ function select(id, fromMap) {
   if (map && hasGeo(it)) map.panTo([+it.lat, +it.lng], {animate: !calm});
   $("peek").innerHTML = `<div class="th">${it.photos[0] ? pImg(it.photos[0], 300, it.name, false) : tile(it)}</div>
     <div><h3>${esc(it.name)}</h3><div class="meta">${metaHtml(it)}</div>
-      ${it.status === "wish" ? (it.dish ? `<div class="meta">อยากลอง: ${esc(it.dish)}</div>` : "") : `<div class="rows">${rowHtml(it, "feem", 13, false)}${rowHtml(it, "new", 13, false)}</div>`}</div>
+      ${bodyHtml(it, 13, false)}</div>
     <button class="x" data-close-peek aria-label="ปิด">×</button>`;
   $("peek").dataset.id = id; $("peek").hidden = false;
   if (fromMap && sheetMode() && sheetState !== "peek") setSheet("peek");
@@ -270,7 +291,7 @@ function showOnMap(id) {
   const it = items.find(x => x.id === id);
   if (!it || !map || !hasGeo(it)) return false;
   if (view !== "map") go("map");
-  if (it.status !== tab) { tab = it.status; type = ""; render(); }
+  if (it.status !== tab || !inKind(it)) { tab = it.status; type = ""; if (!inKind(it)) kind = ""; render(); }
   if (sheetMode()) setSheet("peek");
   setTimeout(() => { map.invalidateSize(); map.flyTo([+it.lat, +it.lng], 16, {duration: calm ? 0 : 1}); select(id); }, 30);
   return true;
@@ -289,7 +310,7 @@ function startTour() {
   $("tour").hidden = false;
   let i = 0;
   const step = () => {
-    if (i >= r.length) { $("tourTxt").textContent = `${r.length} ร้านที่ไปด้วยกัน`; hiPin(null); fit(); tourT = setTimeout(stopTour, 2600); return; }
+    if (i >= r.length) { $("tourTxt").textContent = `${r.length} ${unit()}ที่ไปด้วยกัน`; hiPin(null); fit(); tourT = setTimeout(stopTour, 2600); return; }
     const it = r[i];
     $("tourTxt").textContent = `${i + 1}/${r.length} · ${thDate(it.date)} · ${it.name}`;
     map.flyTo([+it.lat, +it.lng], 15, {duration: calm ? 0 : 1.1});
@@ -302,7 +323,7 @@ function startTour() {
 /* ---------- วันนี้กินไหนดี ---------- */
 let slotT = null, slotPick = null;
 function spin() {
-  const wish = items.filter(i => i.status === "wish");
+  const wish = items.filter(i => i.status === "wish" && !isTrip(i));
   const pool = wish.length ? wish : items.filter(i => avg(i) >= 4);
   $("slotK").textContent = wish.length ? "วันนี้ไปลองร้านใหม่ที่..." : "วันนี้กลับไปกินร้านโปรดที่...";
   $("slotGo").hidden = true; $("slotMeta").innerHTML = "";
@@ -334,25 +355,26 @@ function rowHtml(it, k, size = 13, withText = true) {
 function list() {
   const s = q.trim().toLowerCase();
   const by = {date: (x, y) => (y.date || "").localeCompare(x.date || ""), avg: (x, y) => avg(y) - avg(x), feem: (x, y) => (y.revealed ? y.feem.stars : 0) - (x.revealed ? x.feem.stars : 0), new: (x, y) => (y.revealed ? y.new.stars : 0) - (x.revealed ? x.new.stars : 0), gap: (x, y) => gap(y) - gap(x), name: (x, y) => x.name.localeCompare(y.name, "th")};
-  return items.filter(it => it.status === tab && (!type || it.type === type) && (!s || [it.name, it.area, it.type, it.dish, it.address, it.feem.review, it.new.review, place(it).pro].join(" ").toLowerCase().includes(s))).sort(tab === "wish" ? by.name : (by[sort] || by.date));
+  return items.filter(it => it.status === tab && inKind(it) && (!type || it.type === type) && (!s || [it.name, it.area, it.type, it.dish, it.address, it.feem.review, it.new.review, place(it).pro].join(" ").toLowerCase().includes(s))).sort(tab === "wish" ? by.name : (kind === "trip" ? by.date : by[sort] || by.date));
 }
 const card = it => `
   <article class="card${it.id === selId ? " on" : ""}" tabindex="0" role="button" data-id="${esc(it.id)}" aria-label="${esc(it.name)}">
     <div class="th">${thumb(it)}</div>
     <div class="cb"><h3><span>${esc(it.name)}</span>${match(it) ? "<em>ชอบตรงกัน</em>" : ""}</h3>
       <div class="meta">${metaHtml(it)}</div>
-      ${it.status === "wish" ? (it.dish ? `<div class="meta">อยากลอง: ${esc(it.dish)}</div>` : "") : `<div class="rows">${rowHtml(it, "feem")}${rowHtml(it, "new")}</div>`}
+      ${bodyHtml(it)}
       ${hasGeo(it) ? "" : `<div class="nopin">ยังไม่ได้ปักหมุด</div>`}
     </div></article>`;
 function emptyState() {
   const art = `<svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="30" cy="36" r="22" fill="#ffc2d4"/><circle cx="42" cy="36" r="22" fill="#e5457a" fill-opacity=".85"/><path d="M36 26c-3-5-11-3-10 3 1 5 10 11 10 11s9-6 10-11c1-6-7-8-10-3z" fill="#fff"/></svg>`;
-  if (items.some(i => i.status === tab)) return `<div class="empty">${art}<h2>ไม่เจอร้านที่ค้นหา</h2><p>ลองเปลี่ยนคำค้น หรือเลือกทุกประเภท</p></div>`;
-  const m = tab === "wish" ? ["ยังไม่มีร้านที่อยากไป", "เจอร้านน่าลองใน Google Maps หรือไอจี วางลิงก์เก็บไว้ที่นี่ก่อน"] : ["ปักหมุดร้านแรกของเรา", "วางลิงก์ร้านจาก Google Maps ระบบจะปักหมุดบนแผนที่ให้ แล้วให้ดาวกันคนละเสียง"];
-  return `<div class="empty">${art}<h2>${m[0]}</h2><p>${m[1]}</p>${me ? `<button class="btn" data-add>+ เพิ่มร้านแรก</button>` : `<button class="btn ghost" data-login>เข้าสู่ระบบเพื่อเพิ่มร้าน</button>`}</div>`;
+  if (items.some(i => i.status === tab && inKind(i))) return `<div class="empty">${art}<h2>ไม่เจอที่ค้นหา</h2><p>ลองเปลี่ยนคำค้น หรือเลือกทุกประเภท</p></div>`;
+  const go = kind === "trip";
+  const m = go ? (tab === "wish" ? ["ยังไม่มีที่เที่ยวที่อยากไป", "เจอที่น่าไปใน Google Maps วางลิงก์เก็บไว้ที่นี่ก่อน"] : ["ปักหมุดที่เที่ยวแรกของเรา", "วางลิงก์สถานที่จาก Google Maps แล้วใส่วันที่ไปกับรูป ไม่ต้องให้ดาว"]) : tab === "wish" ? ["ยังไม่มีร้านที่อยากไป", "เจอร้านน่าลองใน Google Maps หรือไอจี วางลิงก์เก็บไว้ที่นี่ก่อน"] : ["ปักหมุดร้านแรกของเรา", "วางลิงก์ร้านจาก Google Maps ระบบจะปักหมุดบนแผนที่ให้ แล้วให้ดาวกันคนละเสียง"];
+  return `<div class="empty">${art}<h2>${m[0]}</h2><p>${m[1]}</p>${me ? `<button class="btn" data-add>+ เพิ่ม${go ? "ที่เที่ยว" : "ร้าน"}แรก</button>` : `<button class="btn ghost" data-login>เข้าสู่ระบบเพื่อเพิ่ม${go ? "ที่เที่ยว" : "ร้าน"}</button>`}</div>`;
 }
 function renderSummary() {
   const b = been();
-  $("sumBox").hidden = tab !== "been" || !b.length;
+  $("sumBox").hidden = tab !== "been" || kind === "trip" || !b.length;
   if ($("sumBox").hidden) return;
   const rv = b.filter(i => i.revealed);
   const mean = k => rv.length ? rv.reduce((a, i) => a + i[k].stars, 0) / rv.length : 0;
@@ -369,7 +391,7 @@ function renderSummary() {
 }
 function renderOtd() {
   const now = new Date(); let best = null;
-  for (const it of been()) {
+  for (const it of visited().filter(inKind)) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(it.date || ""); if (!m) continue;
     const y = +m[1], mo = +m[2] - 1, d = +m[3];
     const yrs = now.getFullYear() - y - ((now.getMonth() < mo || (now.getMonth() === mo && now.getDate() < d)) ? 1 : 0);
@@ -381,13 +403,14 @@ function renderOtd() {
   $("otd").innerHTML = best && tab === "been" ? `<button class="otd" data-id="${esc(best.it.id)}"><div class="th">${thumb(best.it, 160)}</div><div><small>วันนี้เมื่อ ${best.label} · ${thDate(best.it.date)}</small><b>เราไป ${esc(best.it.name)} ด้วยกัน</b></div></button>` : "";
 }
 function render() {
-  $("cBeen").textContent = been().length;
-  $("cWish").textContent = items.filter(i => i.status === "wish").length;
+  $("cBeen").textContent = visited().filter(inKind).length;
+  $("cWish").textContent = items.filter(i => i.status === "wish" && inKind(i)).length;
+  segSetEl($("kinds"), kind); $("vMap").dataset.kind = kind;
   for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", b.dataset.tab === tab);
-  $("sort").hidden = tab === "wish";
-  $("toolBox").hidden = !items.some(i => i.status === tab);
+  $("sort").hidden = tab === "wish" || kind === "trip";
+  $("toolBox").hidden = !items.some(i => i.status === tab && inKind(i));
   renderSummary(); renderOtd();
-  const ts = [...new Set(items.filter(i => i.status === tab).map(i => i.type).filter(Boolean))];
+  const ts = [...new Set(items.filter(i => i.status === tab && inKind(i)).map(i => i.type).filter(Boolean))];
   if (type && !ts.includes(type)) type = "";
   $("chips").innerHTML = ts.length > 1 ? ["", ...ts].map(t => `<button data-t="${esc(t)}" aria-pressed="${t === type}">${esc(t || "ทุกประเภท")}</button>`).join("") : "";
   const a = list();
@@ -397,7 +420,7 @@ function render() {
   $("meBox").hidden = !me; $("loginBtn").hidden = !!me; $("fab").hidden = !me;
   if (me) { $("meAv").textContent = PEOPLE[me][0]; $("meAv").className = "av" + (me === "new" ? " n" : ""); $("meName").textContent = PEOPLE[me]; }
   sheetFit();
-  $("spinBtn").hidden = !items.length;
+  $("spinBtn").hidden = kind === "trip" || !items.some(i => !isTrip(i));
   if (view !== "map") renderView();
   checkBadges();
   if (openId && $("dlg").open) detail(openId, true);
@@ -412,7 +435,7 @@ function detail(id, keep) {
   const sx = keep ? $("dlg").scrollTop : 0;
   const st0 = keep ? $("dlg").querySelector(".strip") : null, gx = st0 ? st0.scrollLeft : 0;
   if (me && (!rDraft || rDraft.id !== id || rDraft.who !== me)) rDraft = {id, who: me, stars: it[me].stars, review: it[me].review, guess: it.guess[me] || 0};
-  const isBeen = it.status !== "wish";
+  const trip = isTrip(it), went = it.status !== "wish", isBeen = went && !trip, w = trip ? "ที่เที่ยว" : "ร้าน";
   const picker = (pid, sm) => `<div class="pick${sm ? " sm" : ""}" id="${pid}" role="group" aria-label="ให้ดาว">${[1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ดาว">★</button>`).join("")}</div>`;
   const rv = k => {
     const o = other(k), x = it[k];
@@ -436,15 +459,15 @@ function detail(id, keep) {
     <div class="dp">
       <div class="dtitle"><h2>${esc(it.name)}</h2><div class="meta">${metaHtml(it)}${pl.pro && pl.pro !== "กรุงเทพมหานคร" ? `<span>${esc(pl.pro)}</span>` : ""}</div>${it.address ? `<div class="addr">${esc(it.address)}</div>` : ""}</div>
       ${isBeen ? (it.revealed ? `<div class="score"><span class="n">${f1(avg(it))}</span>${stars(avg(it), 22)}${match(it) ? `<span class="match">${HEART}ชอบตรงกัน</span>` : tg ? `<span class="tg" style="--c:${tg[3]}">${tg[2]}</span>` : ""}</div>` : `<div class="score"><span class="wait">${LOCK}ดาวปิดไว้ จะเปิดเมื่อให้ครบทั้งสองคน</span></div>`) : ""}
-      ${it.dish ? `<div class="kv"><span>${isBeen ? "เมนูเด็ด" : "อยากลอง"}: ${esc(it.dish)}</span></div>` : ""}
+      ${it.dish ? trip ? `<p class="tnote">${esc(it.dish)}</p>` : `<div class="kv"><span>${isBeen ? "เมนูเด็ด" : "อยากลอง"}: ${esc(it.dish)}</span></div>` : ""}
       ${isBeen ? `<div class="revs">${rv("feem")}${rv("new")}</div>` : ""}
       <div class="acts">
         ${/^https:\/\//.test(it.map) ? `<a class="btn soft" href="${esc(it.map)}" target="_blank" rel="noopener">เปิด Google Maps</a>` : ""}
         ${hasGeo(it) && map ? `<button class="btn ghost" id="dMap">ดูบนแผนที่</button>` : ""}
         ${isBeen ? `<button class="btn ghost" id="dShare">การ์ดรีวิว</button>` : ""}
-        ${me ? `${!isBeen ? `<button class="btn" id="dGo">ไปมาแล้ว ให้ดาวเลย</button>` : ""}
+        ${me ? `${!went ? `<button class="btn" id="dGo">${trip ? "ไปมาแล้ว" : "ไปมาแล้ว ให้ดาวเลย"}</button>` : ""}
           <label class="btn ghost" style="margin:0;font-size:15px">+ รูป<input id="dFile" type="file" accept="image/*" multiple hidden></label>
-          <button class="btn ghost" id="dEdit">แก้ข้อมูล</button><button class="btn ghost" id="dDel">ลบร้าน</button>` : ""}
+          <button class="btn ghost" id="dEdit">แก้ข้อมูล</button><button class="btn ghost" id="dDel">ลบ${w}</button>` : ""}
       </div></div>`;
   if (me && isBeen) {
     $("rvText").value = rDraft.review;
@@ -479,7 +502,7 @@ function detail(id, keep) {
     $("dFile").onchange = e => uploadAll(id, [...e.target.files]);
     $("dEdit").onclick = () => openEdit(it);
     if ($("dGo")) $("dGo").onclick = () => openEdit(it, "been");
-    $("dDel").onclick = e => { const b = e.currentTarget; twice(b, "แตะอีกครั้งเพื่อลบ", () => act(b, "delete", {id}, "ลบร้านแล้ว", () => $("dlg").close())); };
+    $("dDel").onclick = e => { const b = e.currentTarget; twice(b, "แตะอีกครั้งเพื่อลบ", () => act(b, "delete", {id}, `ลบ${w}แล้ว`, () => $("dlg").close())); };
     $("dlg").querySelectorAll(".del").forEach(b => b.onclick = () => twice(b, "แตะอีกครั้ง", () => act(null, "delPhoto", {id, photo: b.dataset.p}, "ลบรูปแล้ว")));
   }
   const st = $("dlg").querySelector(".strip");
@@ -536,9 +559,9 @@ async function uploadAll(id, files) {
 }
 
 /* ---------- เพิ่ม / แก้ร้าน ---------- */
-let eId = null, eStatus = "been", ePrice = 0, eStars = 0, eFiles = [], eGeo = null, eMap = "", gList = [];
+let eKind = "food", eId = null, eStatus = "been", ePrice = 0, eStars = 0, eFiles = [], eGeo = null, eMap = "", gList = [];
 function segSet(box, v) { for (const b of $(box).children) b.setAttribute("aria-pressed", String(b.dataset.v) === String(v)); }
-$("fTypes").innerHTML = TYPES.map(t => `<button type="button" data-v="${esc(t)}"><img class="ti" src="${foodSrc(foodKey({type: t}))}" alt="">${esc(t)}</button>`).join("");
+const paintTypes = () => $("fTypes").innerHTML = (eKind === "trip" ? TRIPS : TYPES).map(t => `<button type="button" data-v="${esc(t)}"><img class="ti" src="${foodSrc(foodKey({type: t, kind: eKind}))}" alt="">${esc(t)}</button>`).join("");
 $("fPick").innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n} ดาว">★</button>`).join("");
 const paintE = () => { for (const b of $("fPick").children) b.style.setProperty("--f", Math.max(0, Math.min(1, eStars - (b.dataset.n - 1)))); };
 const paintThumbs = () => { $("fThumbs").innerHTML = eFiles.map((f, i) => `<div><img src="${f.u}" alt=""><button type="button" data-i="${i}" aria-label="เอารูปออก">×</button></div>`).join("") + `<label class="addph">+ เพิ่มรูป<input type="file" id="fFile" accept="image/*" multiple hidden></label>`; $("fFile").onchange = e => { for (const f of e.target.files) eFiles.push({f, u: URL.createObjectURL(f)}); paintThumbs(); }; };
@@ -547,13 +570,22 @@ function paintGeo() {
   $("picked").hidden = !eGeo; $("gres").innerHTML = ""; $("ghint").hidden = !!eGeo;
   if (eGeo) $("picked").innerHTML = `${PINSVG}<div><b>ปักหมุดแล้ว</b>${esc(eGeo.addr || `${eGeo.lat}, ${eGeo.lng}`)}</div><button type="button" id="gClear">เปลี่ยน</button>`;
 }
-function syncEdit() { $("dateBox").style.visibility = eStatus === "been" ? "" : "hidden"; $("mineBox").hidden = !!eId || eStatus !== "been"; segSet("fStatus", eStatus); }
+function syncEdit() {
+  const go = eKind === "trip", w = go ? "ที่เที่ยว" : "ร้าน";
+  $("dateBox").style.visibility = eStatus === "been" ? "" : "hidden"; $("mineBox").hidden = !!eId || eStatus !== "been"; segSet("fStatus", eStatus);
+  segSet("fKind", eKind); paintTypes(); segSet("fTypes", $("fType").value);
+  $("priceBox").hidden = $("starBox").hidden = go; $("editDlg").classList.toggle("go", go);
+  $("eT").textContent = eGoing ? "ไปมาแล้ว" : (eId ? "แก้ข้อมูล" : "เพิ่ม") + w;
+  $("eSave").textContent = eId ? "บันทึก" : "บันทึก" + w;
+  $("gLbl").textContent = `หา${w}จาก Google Maps`; $("gq").placeholder = `วางลิงก์ที่แชร์จาก Google Maps หรือพิมพ์ชื่อ${w}`;
+  $("nameLbl").textContent = go ? "ชื่อสถานที่" : "ชื่อร้าน"; $("dishLbl").textContent = go ? "โน้ต" : "เมนูเด็ด"; $("fDish").placeholder = go ? "ไปทำอะไร ประทับใจตรงไหน" : "เมนูที่ต้องสั่ง"; $("fArea").placeholder = go ? "เช่น เขาใหญ่" : "เช่น อารีย์";
+}
+let eGoing = false;
+$("fKind").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.v === eKind) return; eKind = b.dataset.v; if ([...TYPES, ...TRIPS].includes($("fType").value)) $("fType").value = ""; syncEdit(); };
 function openEdit(it, asStatus) {
-  eId = it ? it.id : null; eStatus = asStatus || (it ? it.status : (view === "map" ? tab : "been")); ePrice = it ? it.price : 0; eStars = 0;
+  eKind = it ? it.kind : kind || "food"; eGoing = asStatus === "been"; eId = it ? it.id : null; eStatus = asStatus || (it ? it.status : (view === "map" ? tab : "been")); ePrice = it ? it.price : 0; eStars = 0;
   eGeo = it && hasGeo(it) ? {lat: +it.lat, lng: +it.lng, addr: it.address} : null; eMap = it ? it.map : "";
   eFiles.forEach(x => URL.revokeObjectURL(x.u)); eFiles = [];
-  $("eT").textContent = it ? (asStatus === "been" ? "ไปมาแล้ว" : "แก้ข้อมูลร้าน") : "เพิ่มร้าน";
-  $("eSave").textContent = it ? "บันทึก" : "บันทึกร้าน";
   $("gq").value = ""; $("fName").value = it?.name || ""; $("fType").value = it?.type || ""; $("fArea").value = it?.area || ""; $("fDish").value = it?.dish || "";
   $("fDate").value = it?.date || today(); $("fReview").value = ""; $("eErr").textContent = "";
   $("mineLbl").textContent = `ดาวของ${PEOPLE[me]}`;
@@ -568,7 +600,7 @@ async function gSearch() {
   load($("gGo"), true, "กำลังหา"); $("gres").innerHTML = "";
   try {
     const r = await api("resolve", {q: v}); gList = r.places || [];
-    if (!gList.length) $("gres").innerHTML = `<div class="ghint">ไม่เจอร้านนี้ ลองวางลิงก์จาก Google Maps แทน หรือพิมพ์ชื่อพร้อมย่าน</div>`;
+    if (!gList.length) $("gres").innerHTML = `<div class="ghint">ไม่เจอที่นี่ ลองวางลิงก์จาก Google Maps แทน หรือพิมพ์ชื่อพร้อมย่าน</div>`;
     else if (gList.length === 1 && /https?:/.test(v)) usePlace(0);
     else $("gres").innerHTML = gList.map((p, i) => `<button type="button" data-i="${i}"><b>${esc(p.name)}</b><span>${esc(p.address || p.area)}</span></button>`).join("");
   } catch (x) { $("gres").innerHTML = `<div class="ghint">${esc(em(x))}</div>`; if (x.message === "pin") logout(); }
@@ -597,7 +629,7 @@ $("editForm").onsubmit = async e => {
   if (busy) return;
   const name = $("fName").value.trim();
   if (!name) { $("eErr").textContent = ERR.noname; $("fName").focus(); return; }
-  const item = {id: eId, name, status: eStatus, type: $("fType").value.trim(), area: $("fArea").value.trim(), date: eStatus === "been" ? $("fDate").value : "", map: eMap, price: ePrice, dish: $("fDish").value.trim(),
+  const item = {id: eId, name, status: eStatus, type: eKind === "trip" ? ("เที่ยว: " + $("fType").value.trim()).slice(0, 40).trim() : $("fType").value.trim(), area: $("fArea").value.trim(), date: eStatus === "been" ? $("fDate").value : "", map: eMap, price: eKind === "trip" ? 0 : ePrice, dish: $("fDish").value.trim(),
     lat: eGeo ? eGeo.lat : "", lng: eGeo ? eGeo.lng : "", addr: eGeo ? eGeo.addr : "", clearGeo: !eGeo};
   const before = new Set(items.map(x => x.id));
   busy = true; load($("eSave"), true);
@@ -606,13 +638,14 @@ $("editForm").onsubmit = async e => {
     const id = eId || (items.find(x => !before.has(x.id)) || {}).id;
     if (!eId && id && eStatus === "been") {
       const rv = $("fReview").value.trim();
-      if (eStars || rv) { r = await api("rate", {id, stars: eStars, review: rv}); items = r.items; }
+      if (eKind !== "trip" && (eStars || rv)) { r = await api("rate", {id, stars: eStars, review: rv}); items = r.items; }
       let n = 0;
       for (const x of eFiles) { $("eSave").lastChild.textContent = `อัปโหลดรูป ${++n}/${eFiles.length}`; try { r = await api("photo", {id, data: await shrink(x.f)}); items = r.items; } catch (er) { if (er.message !== "img") throw er; } }
     }
     $("editDlg").close();
     if (item.status !== tab) { tab = item.status; type = ""; }
-    popId = id; render(); toast(eId ? "บันทึกแล้ว" : "ปักหมุดร้านใหม่แล้ว");
+    if (kind && kind !== eKind) { kind = eKind; type = ""; }
+    popId = id; render(); toast(eId ? "บันทึกแล้ว" : eKind === "trip" ? "ปักหมุดที่เที่ยวแล้ว" : "ปักหมุดร้านใหม่แล้ว");
     if (!showOnMap(id) && id) detail(id);
   } catch (x) { $("eErr").textContent = em(x); if (x.message === "pin") logout(); }
   finally { busy = false; load($("eSave"), false); }
@@ -690,17 +723,17 @@ function renderView(enter) {
 
 /* ---------- พิชิตประเทศไทย ---------- */
 let cmap = null, cLayer = null, cMode = "th", cSel = "";
-const CSCALE = [[0, "#f3e8ec", "ยังไม่ได้ไป"], [1, "#ffc2d4", "1 ร้าน"], [2, "#f585a8", "2–3"], [4, "#e5457a", "4–9"], [10, "#a3164a", "10+"]];
+const CSCALE = [[0, "#f3e8ec", "ยังไม่ได้ไป"], [1, "#ffc2d4", "1 ที่"], [2, "#f585a8", "2–3"], [4, "#e5457a", "4–9"], [10, "#a3164a", "10+"]];
 const ccol = n => [...CSCALE].reverse().find(s => n >= s[0])[1];
 function counts(mode) {
   const c = {};
-  for (const it of been()) { const p = place(it); const k = mode === "th" ? p.pro : p.khet; if (k) c[k] = (c[k] || 0) + 1; }
+  for (const it of visited()) { const p = place(it); const k = mode === "th" ? p.pro : p.khet; if (k) c[k] = (c[k] || 0) + 1; }
   return c;
 }
 async function renderConq() {
   if (!TH) { $("cKpi").innerHTML = `<div class="kpi"><span>กำลังโหลดแผนที่...</span></div>`; await loadGeo(); if (!TH) { $("cKpi").innerHTML = `<div class="kpi"><span>โหลดแผนที่ไม่ได้ ลองรีเฟรช</span></div>`; return; } }
   const cp = counts("th"), cb = counts("bkk"), nP = Object.keys(cp).length, nB = Object.keys(cb).length, bs = badges(), got = bs.filter(x => x.got).length;
-  $("cKpi").innerHTML = [[nP, 77, "จังหวัดที่ไปกินแล้ว"], [nB, 50, "เขตในกรุงเทพฯ"], [got, bs.length, "เหรียญรางวัล"]].map(([a, b, l]) => `<div class="kpi"><b>${a}<small>/ ${b}</small></b><span>${l}</span><div class="bar"><i style="width:${a / b * 100}%"></i></div></div>`).join("");
+  $("cKpi").innerHTML = [[nP, 77, "จังหวัดที่ไปแล้ว"], [nB, 50, "เขตในกรุงเทพฯ"], [got, bs.length, "เหรียญรางวัล"]].map(([a, b, l]) => `<div class="kpi"><b>${a}<small>/ ${b}</small></b><span>${l}</span><div class="bar"><i style="width:${a / b * 100}%"></i></div></div>`).join("");
   segSetEl($("cSeg"), cMode);
   $("cTitle").textContent = cMode === "th" ? "ทั้งประเทศ" : "กรุงเทพมหานคร";
   $("cLegend").innerHTML = CSCALE.map(s => `<span><i style="--c:${s[1]}"></i>${s[2]}</span>`).join("");
@@ -724,7 +757,7 @@ function drawCLayer() {
     style: () => ({}),
     onEachFeature: (f, l) => {
       const name = key(f), n = c[name] || 0;
-      l.bindTooltip(`${esc(cMode === "bkk" ? "เขต" + name : name)}<small>${n ? `${n} ร้าน` : "ยังไม่ได้ไป"}</small>`, {sticky: true, className: "ctip", direction: "top"});
+      l.bindTooltip(`${esc(cMode === "bkk" ? "เขต" + name : name)}<small>${n ? `${n} ที่` : "ยังไม่ได้ไป"}</small>`, {sticky: true, className: "ctip", direction: "top"});
       l.on("click", e => { L.DomEvent.stopPropagation(e); cSel = cSel === name ? "" : name; styleC(); drawCList(); });
       l.on("mouseover", () => l.setStyle({weight: 2.5, color: "#2a1720"}));
       l.on("mouseout", () => styleC());
@@ -737,10 +770,10 @@ function drawCLayer() {
 function drawCList() {
   const c = counts(cMode), rows = Object.entries(c).sort((a, b) => b[1] - a[1]), mx = rows.length ? rows[0][1] : 1;
   $("cListT").textContent = cSel ? (cMode === "bkk" ? "เขต" + cSel : cSel) : cMode === "th" ? "จังหวัดที่ไปบ่อยที่สุด" : "เขตที่ไปบ่อยที่สุด";
-  $("cList").innerHTML = cSel ? "" : rows.length ? rows.slice(0, 10).map(([k, n]) => `<div class="prow" data-k="${esc(k)}"><b>${esc(cMode === "bkk" ? "เขต" + k : k)}</b><span class="n">${n} ร้าน</span><div class="bar"><i style="width:${n / mx * 100}%"></i></div></div>`).join("")
-    : `<div class="empty"><h2 style="font-size:17px">ยังไม่มีร้านที่ปักหมุด</h2><p>เพิ่มร้านจาก Google Maps แล้วแผนที่จะเริ่มมีสี</p></div>`;
-  const pick = cSel ? been().filter(it => (cMode === "th" ? place(it).pro : place(it).khet) === cSel) : [];
-  $("cPicked").innerHTML = cSel ? (pick.length ? pick.map(it => `<article class="card" data-id="${esc(it.id)}" role="button" tabindex="0"><div class="th">${thumb(it, 160)}</div><div class="cb"><h3><span>${esc(it.name)}</span></h3><div class="meta">${metaHtml(it)}</div></div></article>`).join("") : `<p class="hint" style="margin:6px 0">ยังไม่ได้ไปกินที่นี่ ไว้ไปด้วยกันนะ</p>`) + `<button class="btn ghost" id="cBack" style="justify-self:start">ดูทั้งหมด</button>` : "";
+  $("cList").innerHTML = cSel ? "" : rows.length ? rows.slice(0, 10).map(([k, n]) => `<div class="prow" data-k="${esc(k)}"><b>${esc(cMode === "bkk" ? "เขต" + k : k)}</b><span class="n">${n} ที่</span><div class="bar"><i style="width:${n / mx * 100}%"></i></div></div>`).join("")
+    : `<div class="empty"><h2 style="font-size:17px">ยังไม่มีที่ปักหมุดไว้</h2><p>เพิ่มร้านหรือที่เที่ยวจาก Google Maps แล้วแผนที่จะเริ่มมีสี</p></div>`;
+  const pick = cSel ? visited().filter(it => (cMode === "th" ? place(it).pro : place(it).khet) === cSel) : [];
+  $("cPicked").innerHTML = cSel ? (pick.length ? pick.map(it => `<article class="card" data-id="${esc(it.id)}" role="button" tabindex="0"><div class="th">${thumb(it, 160)}</div><div class="cb"><h3><span>${esc(it.name)}</span></h3><div class="meta">${metaHtml(it)}</div></div></article>`).join("") : `<p class="hint" style="margin:6px 0">ยังไม่ได้ไปที่นี่ ไว้ไปด้วยกันนะ</p>`) + `<button class="btn ghost" id="cBack" style="justify-self:start">ดูทั้งหมด</button>` : "";
 }
 $("cSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; cMode = b.dataset.v; cSel = ""; renderConq(); };
 $("cList").onclick = e => { const r = e.target.closest(".prow"); if (r) { cSel = r.dataset.k; styleC(); drawCList(); } };
@@ -759,7 +792,8 @@ const MD = {
 };
 function badges() {
   const b = been(), rv = b.filter(i => i.revealed);
-  const pros = new Set(b.map(i => place(i).pro).filter(Boolean)).size, ks = new Set(b.map(i => place(i).khet).filter(Boolean)).size;
+  const vs = visited(), tn = trips().length;
+  const pros = new Set(vs.map(i => place(i).pro).filter(Boolean)).size, ks = new Set(vs.map(i => place(i).khet).filter(Boolean)).size;
   const types = {}; b.forEach(i => { if (i.type) types[i.type] = (types[i.type] || 0) + 1; });
   const exact = rv.filter(i => ["feem", "new"].some(k => i.guess[k] && i.guess[k] === i[other(k)].stars)).length;
   const photos = items.reduce((a, i) => a + i.photos.length, 0);
@@ -769,12 +803,14 @@ function badges() {
     {id: "b25", ic: "star", name: "ครบ 25 ร้าน", desc: "ไปด้วยกัน 25 ร้าน", n: b.length, need: 25},
     {id: "b50", ic: "cup", name: "ครบ 50 ร้าน", desc: "ไปด้วยกัน 50 ร้าน", n: b.length, need: 50},
     {id: "b100", ic: "cup", name: "ร้อยร้านร้อยความทรงจำ", desc: "ไปด้วยกัน 100 ร้าน", n: b.length, need: 100},
-    {id: "d5", ic: "pin", name: "นักสำรวจเมือง", desc: "ไปกินครบ 5 เขตในกรุงเทพฯ", n: ks, need: 5},
-    {id: "d15", ic: "pin", name: "เจ้าถิ่นกรุงเทพฯ", desc: "ไปกินครบ 15 เขต", n: ks, need: 15},
-    {id: "d50", ic: "cup", name: "พิชิตครบ 50 เขต", desc: "ไปกินครบทุกเขตในกรุงเทพฯ", n: ks, need: 50},
-    {id: "p2", ic: "map", name: "กินข้ามจังหวัด", desc: "ไปกินนอกกรุงเทพฯ ครั้งแรก", n: Math.max(0, pros - (b.some(i => place(i).pro === "กรุงเทพมหานคร") ? 1 : 0)), need: 1},
-    {id: "p10", ic: "map", name: "ตะลุยกิน 10 จังหวัด", desc: "ไปกินครบ 10 จังหวัด", n: pros, need: 10},
-    {id: "p77", ic: "cup", name: "พิชิตครบ 77 จังหวัด", desc: "ไปกินครบทุกจังหวัด", n: pros, need: 77},
+    {id: "d5", ic: "pin", name: "นักสำรวจเมือง", desc: "ไปครบ 5 เขตในกรุงเทพฯ", n: ks, need: 5},
+    {id: "d15", ic: "pin", name: "เจ้าถิ่นกรุงเทพฯ", desc: "ไปครบ 15 เขต", n: ks, need: 15},
+    {id: "d50", ic: "cup", name: "พิชิตครบ 50 เขต", desc: "ไปครบทุกเขตในกรุงเทพฯ", n: ks, need: 50},
+    {id: "p2", ic: "map", name: "ข้ามจังหวัด", desc: "ไปนอกกรุงเทพฯ ครั้งแรก", n: Math.max(0, pros - (vs.some(i => place(i).pro === "กรุงเทพมหานคร") ? 1 : 0)), need: 1},
+    {id: "p10", ic: "map", name: "ตะลุย 10 จังหวัด", desc: "ไปครบ 10 จังหวัด", n: pros, need: 10},
+    {id: "p77", ic: "cup", name: "พิชิตครบ 77 จังหวัด", desc: "ไปครบทุกจังหวัด", n: pros, need: 77},
+    {id: "go1", ic: "map", name: "ทริปแรกของเรา", desc: "ปักหมุดที่เที่ยวแรก", n: tn, need: 1},
+    {id: "go10", ic: "map", name: "นักเดินทาง", desc: "ไปเที่ยวด้วยกัน 10 ที่", n: tn, need: 10},
     {id: "m3", ic: "heart", name: "ใจตรงกัน", desc: "ชอบตรงกัน 3 ร้าน", n: rv.filter(match).length, need: 3},
     {id: "f3", ic: "bolt", name: "คู่กัดสายกิน", desc: "ให้ดาวห่างกัน 2 ดาวขึ้นไป 3 ร้าน", n: rv.filter(i => gap(i) >= 2).length, need: 3},
     {id: "g3", ic: "eye", name: "ตาทิพย์", desc: "ทายดาวอีกคนถูกเป๊ะ 3 ครั้ง", n: exact, need: 3},
@@ -851,8 +887,8 @@ function renderNear() {
 function nearDraw() {
   const pool = (nearMode === "wish" ? items.filter(i => i.status === "wish") : been().filter(i => avg(i) >= 4)).filter(hasGeo).map(it => ({it, d: km(myPos, [+it.lat, +it.lng])})).sort((a, b) => a.d - b.d);
   $("nBody").innerHTML = pool.length ? `<div class="nlist">${pool.map(({it, d}) => `<div class="nr"><div class="th">${thumb(it, 200)}</div><div><b>${esc(it.name)}</b><span class="km">${d < 1 ? Math.round(d * 1000) + " ม." : d.toFixed(1) + " กม."}</span> <span class="meta" style="display:inline">${esc(it.area || "")}</span></div>
-      <div class="acts2"><a class="btn soft" href="https://www.google.com/maps/dir/?api=1&destination=${+it.lat},${+it.lng}" target="_blank" rel="noopener">นำทาง</a><button class="btn ghost" data-map="${esc(it.id)}">บนแผนที่</button><button class="btn ghost" data-id="${esc(it.id)}">ดูร้าน</button></div></div>`).join("")}</div>`
-    : `<div class="locbox">${LOC}<h2 style="font-size:20px">${nearMode === "wish" ? "ยังไม่มีร้านที่อยากไปที่ปักหมุดไว้" : "ยังไม่มีร้านโปรด 4 ดาวขึ้นไป"}</h2><p class="hint">${nearMode === "wish" ? "เพิ่มร้านในแท็บอยากไปจากหน้าแผนที่" : "ให้ดาวครบสองคนแล้วร้านโปรดจะขึ้นที่นี่"}</p></div>`;
+      <div class="acts2"><a class="btn soft" href="https://www.google.com/maps/dir/?api=1&destination=${+it.lat},${+it.lng}" target="_blank" rel="noopener">นำทาง</a><button class="btn ghost" data-map="${esc(it.id)}">บนแผนที่</button><button class="btn ghost" data-id="${esc(it.id)}">ดูข้อมูล</button></div></div>`).join("")}</div>`
+    : `<div class="locbox">${LOC}<h2 style="font-size:20px">${nearMode === "wish" ? "ยังไม่มีที่อยากไปที่ปักหมุดไว้" : "ยังไม่มีร้านโปรด 4 ดาวขึ้นไป"}</h2><p class="hint">${nearMode === "wish" ? "เพิ่มร้านหรือที่เที่ยวในแท็บอยากไปจากหน้าแผนที่" : "ให้ดาวครบสองคนแล้วร้านโปรดจะขึ้นที่นี่"}</p></div>`;
 }
 $("nearSeg").onclick = e => { const b = e.target.closest("button"); if (b) { nearMode = b.dataset.v; segSetEl($("nearSeg"), nearMode); if (myPos) nearDraw(); } };
 $("nBody").onclick = e => { const m = e.target.closest("[data-map]"); if (m) { showOnMap(m.dataset.map); return; } const d = e.target.closest("[data-id]"); if (d) detail(d.dataset.id); };
@@ -878,25 +914,27 @@ function monthStats(k) {
   const types = {}; b.forEach(i => { if (i.type) types[i.type] = (types[i.type] || 0) + 1; });
   const tp = Object.entries(types).sort((a, c) => c[1] - a[1])[0];
   const priced = b.filter(i => i.price);
-  return {k, b, rv, n: b.length, prev, best: [...rv].sort((a, c) => avg(c) - avg(a))[0], fight: [...rv].sort((a, c) => gap(c) - gap(a))[0], mF: mean("feem"), mN: mean("new"),
+  const go = trips().filter(i => (i.date || "").startsWith(k)).sort((a, c) => a.date.localeCompare(c.date));
+  return {k, b, go, all: [...b, ...go], rv, n: b.length, prev, best: [...rv].sort((a, c) => avg(c) - avg(a))[0], fight: [...rv].sort((a, c) => gap(c) - gap(a))[0], mF: mean("feem"), mN: mean("new"),
     fresh: fresh.size, type: tp, spend: priced.reduce((a, i) => a + PRICE_MID[i.price] * 2, 0), priced: priced.length, photos: b.reduce((a, i) => a + i.photos.length, 0), matches: rv.filter(match).length};
 }
+const dayColor = it => it.revealed || isTrip(it) ? tierColor(it) : "#f3c6d5";
 function renderMonth() {
   const now = today().slice(0, 7);
-  const ks = [...new Set([...been().map(i => (i.date || "").slice(0, 7)).filter(Boolean), now])].sort().reverse();
-  if (!mKey || !ks.includes(mKey)) mKey = ks.find(k => been().some(i => (i.date || "").startsWith(k))) || now;
+  const ks = [...new Set([...visited().map(i => (i.date || "").slice(0, 7)).filter(Boolean), now])].sort().reverse();
+  if (!mKey || !ks.includes(mKey)) mKey = ks.find(k => visited().some(i => (i.date || "").startsWith(k))) || now;
   $("mMonths").innerHTML = ks.map(k => `<button data-k="${k}" aria-pressed="${k === mKey}">${ymLabel(k)}</button>`).join("");
   const s = monthStats(mKey);
-  $("mActs").hidden = !s.n;
-  if (!s.n) { $("mBody").innerHTML = `<div class="mempty"><h2 style="font-size:22px">${ymLabel(mKey, true)} ยังไม่มีร้าน</h2><p class="hint" style="font-size:15px">ไปกินร้านไหนเดือนนี้ เพิ่มไว้ในแผนที่ แล้วกลับมาดูสรุปได้เลย</p><button class="btn" data-go="map">ไปที่แผนที่</button></div>`; return; }
+  $("mActs").hidden = !s.all.length;
+  if (!s.all.length) { $("mBody").innerHTML = `<div class="mempty"><h2 style="font-size:22px">${ymLabel(mKey, true)} ยังไม่มีร้าน</h2><p class="hint" style="font-size:15px">ไปกินร้านไหนเดือนนี้ เพิ่มไว้ในแผนที่ แล้วกลับมาดูสรุปได้เลย</p><button class="btn" data-go="map">ไปที่แผนที่</button></div>`; return; }
   const [y, m] = mKey.split("-").map(Number), first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
-  const byDay = {}; s.b.forEach(i => { const d = +i.date.slice(8, 10); (byDay[d] = byDay[d] || []).push(i); });
+  const byDay = {}; s.all.forEach(i => { const d = +i.date.slice(8, 10); (byDay[d] = byDay[d] || []).push(i); });
   const td = today();
   const cells = Array.from({length: first}, () => `<div class="d e"></div>`).concat(Array.from({length: days}, (_, i) => {
     const d = i + 1, list = byDay[d], key = `${mKey}-${String(d).padStart(2, "0")}`, t = key === td ? " t" : "";
     if (!list) return `<div class="d${t}">${d}</div>`;
     const top = [...list].sort((a, c) => avg(c) - avg(a))[0];
-    return `<div class="d v${t}" data-id="${esc(top.id)}" style="--tc:${top.revealed ? tierColor(top) : "#f3c6d5"}" title="${esc(list.map(x => x.name).join(", "))}"><i>${d}</i><img src="${foodSrc(foodKey(top))}" alt="${esc(top.name)}">${list.length > 1 ? `<em>${list.length}</em>` : ""}</div>`;
+    return `<div class="d v${t}" data-id="${esc(top.id)}" style="--tc:${dayColor(top)}" title="${esc(list.map(x => x.name).join(", "))}"><i>${d}</i><img src="${foodSrc(foodKey(top))}" alt="${esc(top.name)}">${list.length > 1 ? `<em>${list.length}</em>` : ""}</div>`;
   })).join("");
   const diff = s.n - s.prev;
   const kinder = s.rv.length && s.mF !== s.mN ? `${PEOPLE[s.mF > s.mN ? "feem" : "new"]}ใจดีกว่า` : s.rv.length ? "ใจดีพอๆ กัน" : "รอเปิดดาว";
@@ -904,7 +942,7 @@ function renderMonth() {
     <div>
       <div class="mhero"><div class="k">ฟีม × นิว · สรุปเดือน</div><h2>${ymLabel(mKey, true)}</h2>
         <div class="big"><b>${s.n}</b><span>ร้านที่ไปกินด้วยกัน</span></div>
-        <span class="delta">${s.prev ? (diff > 0 ? `มากกว่าเดือนก่อน ${diff} ร้าน` : diff < 0 ? `น้อยกว่าเดือนก่อน ${-diff} ร้าน` : "เท่ากับเดือนก่อน") : "เดือนแรกที่บันทึกไว้"}</span>
+        <span class="delta">${s.prev ? (diff > 0 ? `มากกว่าเดือนก่อน ${diff} ร้าน` : diff < 0 ? `น้อยกว่าเดือนก่อน ${-diff} ร้าน` : "เท่ากับเดือนก่อน") : "เดือนแรกที่บันทึกไว้"}</span>${s.go.length ? ` <span class="delta">เที่ยว ${s.go.length} ที่</span>` : ""}
         <div class="row3"><div><b>${s.fresh}</b><small>ย่านใหม่ที่เพิ่งไป</small></div><div><b>${s.priced ? fmtB(s.spend) : "–"}</b><small>ค่ากินประมาณ</small></div><div><b>${s.photos}</b><small>รูปที่เก็บไว้</small></div></div>
       </div>
       <div class="mcal"><div class="wk">${["อา","จ","อ","พ","พฤ","ศ","ส"].map(w => `<span>${w}</span>`).join("")}</div><div class="dg">${cells}</div></div>
@@ -917,7 +955,7 @@ function renderMonth() {
         ${s.type ? `<div><small>สายของเดือนนี้</small><b>${esc(s.type[0])}</b><small>${s.type[1]} ร้าน</small></div>` : ""}
         ${s.fight && gap(s.fight) >= 1 ? `<div><small>เถียงกันหนักสุด</small><b>${esc(s.fight.name)}</b><small>ห่าง ${f1(gap(s.fight))} ดาว</small></div>` : ""}
       </div>
-      <div class="mtl"><h3>ทุกร้านในเดือนนี้</h3>${s.b.map(i => `<div class="it" data-id="${esc(i.id)}" role="button" tabindex="0"><div class="dt"><b>${+i.date.slice(8, 10)}</b>${MONTHS[m - 1]}</div><div class="th">${thumb(i, 160)}</div><div class="nm">${esc(i.name)}<div class="meta">${esc(i.area || i.type || "")}</div></div><span class="sc" style="--c:${tierColor(i)}">${i.revealed ? "★ " + f1(avg(i)) : LOCK}</span></div>`).join("")}</div>
+      ${[["ทุกร้านในเดือนนี้", s.b], ["ที่เที่ยวในเดือนนี้", s.go]].filter(x => x[1].length).map(([h, l]) => `<div class="mtl"><h3>${h}</h3>${l.map(i => `<div class="it" data-id="${esc(i.id)}" role="button" tabindex="0"><div class="dt"><b>${+i.date.slice(8, 10)}</b>${MONTHS[m - 1]}</div><div class="th">${thumb(i, 160)}</div><div class="nm">${esc(i.name)}<div class="meta">${esc(i.area || i.type || "")}</div></div><span class="sc" style="--c:${tierColor(i)}">${isTrip(i) ? "" : i.revealed ? "★ " + f1(avg(i)) : LOCK}</span></div>`).join("")}</div>`).join("")}
     </div></div>`;
 }
 $("mMonths").onclick = e => { const b = e.target.closest("[data-k]"); if (b) { mKey = b.dataset.k; renderMonth(); } };
@@ -937,22 +975,22 @@ async function monthImage() {
   c.font = `600 34px ${FD}`; c.fillText("ฟีม × นิว · สรุปเดือน", 100, 130);
   c.font = `700 64px ${FD}`; c.fillText(ymLabel(mKey, true), 100, 210);
   c.font = `700 170px ${FD}`; c.fillText(String(s.n), 96, 390);
-  c.font = `600 40px ${FD}`; c.fillText("ร้านที่ไปกินด้วยกัน", 100 + c.measureText(String(s.n)).width * 0 + (s.n > 9 ? 230 : 130), 380);
+  c.font = `600 40px ${FD}`; c.fillText("ร้านที่ไปกินด้วยกัน" + (s.go.length ? ` · เที่ยว ${s.go.length} ที่` : ""), 100 + c.measureText(String(s.n)).width * 0 + (s.n > 9 ? 230 : 130), 380);
   const cx = 70, cy = 500, cw = 940, cell = cw / 7;
   rr(c, 50, 480, 980, 640, 40); c.fillStyle = "#fff"; c.fill();
   c.font = `600 26px ${FD}`; c.fillStyle = "#80636f"; c.textAlign = "center";
   ["อา","จ","อ","พ","พฤ","ศ","ส"].forEach((w, i) => c.fillText(w, cx + cell * i + cell / 2, cy + 40));
   const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
-  const byDay = {}; s.b.forEach(i => { const d = +i.date.slice(8, 10); (byDay[d] = byDay[d] || []).push(i); });
+  const byDay = {}; s.all.forEach(i => { const d = +i.date.slice(8, 10); (byDay[d] = byDay[d] || []).push(i); });
   const imgs = {};
-  for (const k of new Set(s.b.map(foodKey))) imgs[k] = await loadImg(foodSrc(k));
+  for (const k of new Set(s.all.map(foodKey))) imgs[k] = await loadImg(foodSrc(k));
   const rows = Math.ceil((first + days) / 7), ch = Math.min(cell, 540 / rows);
   for (let d = 1; d <= days; d++) {
     const p = first + d - 1, x = cx + (p % 7) * cell, yy = cy + 64 + Math.floor(p / 7) * ch;
     const list = byDay[d];
     if (list) {
       const top = [...list].sort((a, b2) => avg(b2) - avg(a))[0];
-      c.fillStyle = top.revealed ? tierColor(top) : "#f3c6d5"; c.beginPath(); c.arc(x + cell / 2, yy + ch / 2, ch * .42, 0, 7); c.fill();
+      c.fillStyle = dayColor(top); c.beginPath(); c.arc(x + cell / 2, yy + ch / 2, ch * .42, 0, 7); c.fill();
       c.fillStyle = "#fff"; c.beginPath(); c.arc(x + cell / 2, yy + ch / 2, ch * .36, 0, 7); c.fill();
       const im = imgs[foodKey(top)]; if (im) c.drawImage(im, x + cell / 2 - ch * .25, yy + ch / 2 - ch * .25, ch * .5, ch * .5);
     } else { c.fillStyle = "#c9b4bc"; c.font = `500 24px ${FB}`; c.fillText(String(d), x + cell / 2, yy + ch / 2 + 9); }
@@ -994,6 +1032,8 @@ function renderWrap(enter) {
     const mx = Math.max(...s.months, 1), bm = s.months.indexOf(Math.max(...s.months));
     sl.push({c: "s-blush", h: `<div class="k">เดือนที่ออกไปกินบ่อยสุด</div><h2>${MONTHS[bm]} ไป ${s.months[bm]} ร้าน</h2><div class="mon" style="color:var(--pink)">${s.months.map((v, i) => `<div><i style="height:${v / mx * 100}%"></i><span>${MONTHS[i].replace(/\./g, "")}</span></div>`).join("")}</div>`});
     if (s.area || s.type) sl.push({c: "s-ink", h: `<div class="k">ที่ประจำของเรา</div>${s.area ? `<h2>ย่าน${esc(s.area[0])}</h2><p>ไป ${s.area[1]} ร้าน</p>` : ""}${s.type ? `<h2 style="margin-top:14px">สาย${esc(s.type[0])}</h2><p>${s.type[1]} ร้าน</p>` : ""}`});
+    const go = trips().filter(i => (i.date || "").startsWith(wYear)).sort((a, z) => a.date.localeCompare(z.date));
+    if (go.length) { const ph = go.find(i => i.photos[0]) || go[0]; sl.push({c: "s-white", h: `<div class="k">ที่เที่ยวของเราปีนี้</div><div class="ph">${thumb(ph, 600)}</div><h2>ไปเที่ยวด้วยกัน ${go.length} ที่</h2><p>${esc(go.slice(0, 5).map(i => i.name).join(" · "))}${go.length > 5 ? ` และอีก ${go.length - 5} ที่` : ""}</p>`}); }
     if (s.priced) sl.push({c: "s-pink", h: `<div class="k">ค่ากินโดยประมาณ (สองคน)</div><div class="hg" style="font-size:clamp(52px,8vw,80px)">${fmtB(s.spend)}</div><p>คิดจากระดับราคาของ ${s.priced} ร้านที่ใส่ราคาไว้ เป็นตัวเลขคร่าวๆ</p>`});
     sl.push({c: "s-white", h: `<div class="k">ฟีม × นิว · ปี ${Y}</div><h2>ปีนี้ของเรา</h2><div class="sum">
       <div><span>ร้านที่ไปด้วยกัน</span><b>${s.n} ร้าน</b></div>${s.top ? `<div><span>ร้านโปรด</span><b>${esc(s.top.name)}</b></div>` : ""}
@@ -1175,6 +1215,7 @@ $("locBtn").onclick = () => {
 /* ---------- เหตุการณ์ ---------- */
 const addNew = () => openEdit(null);
 $("fab").onclick = addNew;
+$("kinds").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.v === kind) return; stopTour(); kind = b.dataset.v; type = ""; select(null); fitted = false; render(); };
 document.querySelector(".tabs").onclick = e => { const b = e.target.closest("button"); if (b) { stopTour(); tab = b.dataset.tab; type = ""; select(null); fitted = false; render(); } };
 $("q").oninput = e => { q = e.target.value; render(); };
 $("sort").onchange = e => { sort = e.target.value; render(); };

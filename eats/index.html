@@ -265,8 +265,9 @@ body.sheet-full .fab{opacity:0;pointer-events:none}
   <div class="nomap" id="noMap" hidden>โหลดแผนที่ไม่ได้ ดูรายชื่อร้านในรายการได้</div>
   <div class="ftop">
     <div class="fpill brand"><svg class="lg" viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="9" fill="#ffc2d4"/><circle cx="20" cy="16" r="9" fill="#e5457a" fill-opacity=".9"/></svg>ร้านที่เราไป</div>
+    <div class="kinds" id="kinds" role="group" aria-label="เลือกดู"><button data-v="" aria-pressed="true">ทั้งหมด</button><button data-v="food" aria-pressed="false"><i></i>ร้าน</button><button data-v="trip" aria-pressed="false"><i></i>เที่ยว</button></div>
     <span class="sp"></span>
-    <button class="fpill sq" id="listBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>รายการร้าน</button>
+    <button class="fpill sq" id="listBtn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>รายการ</button>
     <div class="fpill who" id="meBox" hidden><span class="av" id="meAv"></span><b id="meName"></b><button id="outBtn" aria-label="ออกจากระบบ">ออก</button></div>
     <button class="fpill sq" id="loginBtn">เข้าสู่ระบบ</button>
   </div>
@@ -275,11 +276,11 @@ body.sheet-full .fab{opacity:0;pointer-events:none}
     <button class="hot" id="spinBtn" hidden data-tip="วันนี้กินไหนดี" aria-label="วันนี้กินไหนดี"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg></button>
     <button id="tourBtn" hidden data-tip="ย้อนดูเส้นทาง" aria-label="ย้อนดูเส้นทาง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19c3-1 3-6 7-7s5-5 9-7"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="5" r="1.6"/></svg></button>
     <button id="locBtn" data-tip="ตำแหน่งของฉัน" aria-label="ตำแหน่งของฉัน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/></svg></button>
-    <button id="fitBtn" data-tip="ดูทุกร้าน" aria-label="ดูทุกร้าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button id="fitBtn" data-tip="ดูทุกหมุด" aria-label="ดูทุกหมุด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
   <div class="tour" id="tour" hidden><span id="tourTxt"></span><button id="tourStop">หยุด</button></div>
   <div class="peek" id="peek" hidden role="button" tabindex="0"></div>
-  <button class="btn fab" id="fab" hidden>+ เพิ่มร้าน</button>
+  <button class="btn fab" id="fab" hidden>+ เพิ่ม</button>
   <aside class="sheet" id="sheet" aria-label="รายการร้าน">
     <div class="shead" id="shead">
       <div class="grab"><i></i></div>
@@ -303,7 +304,7 @@ body.sheet-full .fab{opacity:0;pointer-events:none}
         <div id="toolBox">
           <div class="tools">
             <div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-              <input id="q" type="search" placeholder="ค้นหาชื่อร้าน ย่าน เมนู" aria-label="ค้นหา"></div>
+              <input id="q" type="search" placeholder="ค้นหาชื่อ ย่าน เมนู" aria-label="ค้นหา"></div>
             <select id="sort" aria-label="เรียงตาม">
               <option value="date">ไปล่าสุด</option>
               <option value="avg">อร่อยที่สุด</option>
@@ -377,7 +378,7 @@ body.sheet-full .fab{opacity:0;pointer-events:none}
 .credit a{color:inherit}
 </style>
 <section class="view pv" id="vConq" data-v="conq" hidden><header class="phead"><b>พิชิตประเทศไทย</b></header><div class="page">
-  <div class="ph1"><div class="eyebrow">ฟีม × นิว</div><h1>พิชิตประเทศไทย</h1><p>ทุกร้านที่ปักหมุดจะระบายสีจังหวัดและเขตที่เราไปกินด้วยกัน ยิ่งไปบ่อยสียิ่งเข้ม</p></div>
+  <div class="ph1"><div class="eyebrow">ฟีม × นิว</div><h1>พิชิตประเทศไทย</h1><p>ทุกร้านและที่เที่ยวที่ปักหมุดจะระบายสีจังหวัดและเขตที่เราไปด้วยกัน ยิ่งไปบ่อยสียิ่งเข้ม</p></div>
   <div class="kpis" id="cKpi"></div>
   <div class="cgrid">
     <div class="card2">
@@ -552,7 +553,7 @@ body.sheet-full .fab{opacity:0;pointer-events:none}
 </style>
 <section class="view pv" id="vNear" data-v="near" hidden><header class="phead"><b>ใกล้ฉัน</b></header><div class="page" style="max-width:820px">
   <div class="ph1"><div class="eyebrow">ฟีม × นิว</div><h1>ใกล้ฉัน</h1><p>ออกมาข้างนอกแล้วนึกไม่ออกว่าจะกินอะไร ดูร้านที่อยากไปหรือร้านโปรดที่ใกล้ที่สุดจากตรงนี้</p></div>
-  <div class="seg" id="nearSeg" style="margin-bottom:14px"><button data-v="wish" aria-pressed="true">ร้านที่อยากไป</button><button data-v="fav" aria-pressed="false">ร้านโปรด 4 ดาวขึ้นไป</button></div>
+  <div class="seg" id="nearSeg" style="margin-bottom:14px"><button data-v="wish" aria-pressed="true">ที่อยากไป</button><button data-v="fav" aria-pressed="false">ร้านโปรด 4 ดาวขึ้นไป</button></div>
   <div id="nBody"></div>
 </div></section>
 <style>
@@ -582,6 +583,38 @@ body.sheet-full .fab{opacity:0;pointer-events:none}
   .fab,.peek{bottom:100px}
   .page{padding-bottom:120px}
 }
+</style>
+<style>
+:root{--go:#1f9d8b;--go-d:#0f7466;--go-soft:#e3f5f2}
+.pin.trip{--c:var(--go)}
+.pin.trip .c{border-radius:17px}
+.pin.wish.trip .c{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--go),0 8px 18px #2a172033}
+.pin.trip::after,.pin.wish.trip::after{background:var(--go)}
+.tile.trip{background:radial-gradient(circle at 50% 42%,#fff 0 34%,#d5efeb 72%)}
+.legend i.sq{border-radius:4px;box-shadow:inset 0 0 0 3px var(--go)}
+.legend i.h.go{border-radius:4px;box-shadow:inset 0 0 0 2px var(--go),0 0 0 1.5px #fff,0 0 0 2.5px var(--go)}
+.legend[hidden]{display:none}
+.kinds{display:flex;gap:2px;padding:4px;border-radius:999px;background:#fffffff2;box-shadow:var(--sh)}
+.kinds button{min-height:40px;padding:0 13px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font:600 14px var(--f-d);color:var(--muted);white-space:nowrap}
+.kinds i{width:9px;height:9px;border-radius:50%;background:var(--pink)}
+.kinds [data-v=trip] i{border-radius:3px;background:var(--go)}
+.kinds button[aria-pressed=true]{background:var(--ink);color:#fff}
+.kinds button[data-v=food][aria-pressed=true]{background:var(--pink)}
+.kinds button[data-v=trip][aria-pressed=true]{background:var(--go-d)}
+.kinds button[aria-pressed=true] i{background:#fff}
+@media(max-width:899px){.legend{top:calc(70px + env(safe-area-inset-top))}}
+@media(max-width:374px){.kinds button{padding:0 10px;font-size:13px}}
+.kindpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kindpick button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font:600 16px var(--f-d);color:var(--muted)}
+.kindpick img{width:30px;height:30px}
+.kindpick button[aria-pressed=true]{background:var(--pink-soft);box-shadow:inset 0 0 0 2px var(--pink);color:var(--pink-d)}
+.kindpick button[data-v=trip][aria-pressed=true]{background:var(--go-soft);box-shadow:inset 0 0 0 2px var(--go);color:var(--go-d)}
+#editDlg.go .seg button[aria-pressed=true]{background:var(--go-d)}
+#editDlg.go #eSave{background:var(--go-d)}
+.tile,.tile.wait,.tile.wish{display:grid;place-items:center;padding:0;gap:0}
+.tile .fi{margin:0;justify-self:center;align-self:center}
+.tnote{white-space:pre-wrap;margin:10px 0 0}
+#priceBox[hidden],#starBox[hidden]{display:none}
 </style>
 <nav class="tabbar" id="tabbar" aria-label="เมนูหลัก"><button data-go="map" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>แผนที่</span></button><button data-go="conq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>พิชิตไทย</span></button><button data-go="battle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg><span>ศึกร้าน</span></button><button data-go="near"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/></svg><span>ใกล้ฉัน</span></button><button data-go="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3M8 17h6"/></svg><span>สรุป</span></button></nav>
 
@@ -706,16 +739,17 @@ dialog[open]{animation:up .22s ease}
 <dialog id="editDlg" aria-labelledby="eT">
   <div class="dh"><h2 id="eT">เพิ่มร้าน</h2><button class="x" data-close aria-label="ปิด">×</button></div>
   <form class="dp" id="editForm" novalidate>
+    <div class="kindpick" id="fKind"><button type="button" data-v="food"><img src="food/dish.png" alt="">ร้านอาหาร</button><button type="button" data-v="trip"><img src="food/go-pin.png" alt="">ที่เที่ยว</button></div>
     <div class="gsearch">
-      <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="#c02c60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>หาร้านจาก Google Maps</div>
+      <div class="lbl"><svg viewBox="0 0 24 24" fill="none" stroke="#c02c60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="gLbl">หาร้านจาก Google Maps</span></div>
       <div class="gs"><input id="gq" placeholder="วางลิงก์ที่แชร์จาก Google Maps หรือพิมพ์ชื่อร้าน" autocomplete="off" aria-label="ลิงก์หรือชื่อร้าน"><button type="button" class="btn" id="gGo">ค้นหา</button></div>
       <div class="gres" id="gres"></div>
       <div class="picked" id="picked" hidden></div>
-      <p class="ghint" id="ghint">ในแอป Google Maps กดที่ร้าน > แชร์ > คัดลอกลิงก์ แล้ววางที่นี่ ได้ชื่อ ที่อยู่ และหมุดในครั้งเดียว</p>
+      <p class="ghint" id="ghint">ในแอป Google Maps กดที่ชื่อสถานที่ > แชร์ > คัดลอกลิงก์ แล้ววางที่นี่ ได้ชื่อ ที่อยู่ และหมุดในครั้งเดียว</p>
     </div>
-    <div class="lbl">ร้านนี้</div>
+    <div class="lbl">ไปหรือยัง</div>
     <div class="seg" id="fStatus"><button type="button" data-v="been">ไปมาแล้ว</button><button type="button" data-v="wish">อยากไป</button></div>
-    <label for="fName">ชื่อร้าน</label><input id="fName" maxlength="100" autocomplete="off">
+    <label for="fName" id="nameLbl">ชื่อร้าน</label><input id="fName" maxlength="100" autocomplete="off">
     <div class="lbl">ประเภท</div>
     <div class="seg" id="fTypes"></div>
     <input id="fType" maxlength="40" placeholder="หรือพิมพ์ประเภทเอง" style="margin-top:8px" aria-label="ประเภท">
@@ -723,14 +757,14 @@ dialog[open]{animation:up .22s ease}
       <div><label for="fArea">ย่าน</label><input id="fArea" maxlength="60" placeholder="เช่น อารีย์"></div>
       <div id="dateBox"><label for="fDate">วันที่ไป</label><input id="fDate" type="date"></div>
     </div>
-    <div class="lbl">ราคาประมาณต่อคน</div>
-    <div class="seg" id="fPrice"><button type="button" data-v="1">฿ ไม่เกิน 300</button><button type="button" data-v="2">฿฿ 300–700</button><button type="button" data-v="3">฿฿฿ 700–1,500</button><button type="button" data-v="4">฿฿฿฿ 1,500+</button></div>
-    <label for="fDish">เมนูเด็ด</label><input id="fDish" maxlength="200" placeholder="เมนูที่ต้องสั่ง">
+    <div id="priceBox"><div class="lbl">ราคาประมาณต่อคน</div>
+    <div class="seg" id="fPrice"><button type="button" data-v="1">฿ ไม่เกิน 300</button><button type="button" data-v="2">฿฿ 300–700</button><button type="button" data-v="3">฿฿฿ 700–1,500</button><button type="button" data-v="4">฿฿฿฿ 1,500+</button></div></div>
+    <label for="fDish" id="dishLbl">เมนูเด็ด</label><input id="fDish" maxlength="200" placeholder="เมนูที่ต้องสั่ง">
     <div id="mineBox">
-      <div class="lbl" id="mineLbl">ดาวของคุณ</div>
+      <div id="starBox"><div class="lbl" id="mineLbl">ดาวของคุณ</div>
       <div class="pick" id="fPick" role="group" aria-label="ให้ดาว"></div>
       <div class="hint">แตะดาวดวงเดิมซ้ำเพื่อให้ครึ่งดาว ดาวจะปิดไว้จนกว่าอีกคนจะให้ดาว</div>
-      <textarea id="fReview" maxlength="2000" placeholder="อร่อยไหม อะไรควรสั่ง บรรยากาศเป็นยังไง" aria-label="รีวิวของคุณ"></textarea>
+      <textarea id="fReview" maxlength="2000" placeholder="อร่อยไหม อะไรควรสั่ง บรรยากาศเป็นยังไง" aria-label="รีวิวของคุณ"></textarea></div>
       <div class="lbl">รูป</div>
       <div class="thumbs" id="fThumbs"></div>
     </div>
@@ -756,6 +790,6 @@ dialog[open]{animation:up .22s ease}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
-<script src="app.js?v=202612251155"></script>
+<script src="app.js?v=202612260949"></script>
 </body>
 </html>
