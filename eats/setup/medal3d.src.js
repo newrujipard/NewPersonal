@@ -10,7 +10,7 @@ function studio(r) {
   const p = new T.PMREMGenerator(r), t = p.fromScene(s, .015).texture; p.dispose(); return t;
 }
 let R = null;
-export async function show(box, url, {locked = false, calm = false} = {}) {
+export async function show(box, urls, {locked = false, calm = false, metal = null, rough = .2, enamel = null, soft = false} = {}) {
   if (!R) {
     const r = new T.WebGLRenderer({antialias: true, alpha: true}); r.setPixelRatio(Math.min(2, devicePixelRatio)); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.05;
     const sc = new T.Scene(); sc.environment = studio(r);
@@ -24,17 +24,21 @@ export async function show(box, url, {locked = false, calm = false} = {}) {
   }
   const {r, sc, cam, piv, st} = R; stop();
   const tk = R.tk = {}; piv.clear(); box.appendChild(r.domElement);
-  const g = await R.ld.loadAsync(url); if (R.tk !== tk) return;
-  g.scene.traverse(o => { if (!o.isMesh) return; const m = o.material; m.envMapIntensity = m.metalness > .5 ? 1.25 : .8;
-    if (locked) { const mt = m.metalness > .5; m.map = null; m.clearcoat = 0; m.color.set(mt ? 0xa8989f : m.name.startsWith("pic") ? 0xc2b4ba : 0xd9ccd2); m.roughness = mt ? .42 : .7; m.needsUpdate = true; } });
+  const g = {scene: new T.Group()}; for (const p of await Promise.all(urls.map(u => R.ld.loadAsync(u)))) g.scene.add(p.scene);
+  if (R.tk !== tk) return;
+  g.scene.traverse(o => { if (!o.isMesh) return; const m = o.material;
+    if (metal && m.name.startsWith("metal")) { m.color.set(metal); m.roughness = rough; }
+    if (enamel && m.name.startsWith("enamel")) m.color.set(enamel);
+    m.envMapIntensity = m.metalness > .5 ? 1.25 : .8;
+    if (locked) { const mt = m.metalness > .5; m.clearcoat = 0; if (m.map) m.onBeforeCompile = h => { h.fragmentShader = h.fragmentShader.replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb = vec3(mix(dot(diffuseColor.rgb, vec3(.3,.6,.1)), .55, .35));"); }; m.color.set(mt ? 0xa8989f : m.name.startsWith("pic") ? 0xf3e6ec : m.name.startsWith("plate") ? 0x8d7f86 : 0xd9ccd2); m.roughness = mt ? .42 : .7; m.needsUpdate = true; } });
   piv.add(g.scene);
   const fit = () => { const w = box.clientWidth, h = box.clientHeight; if (w && h) { r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } };
   fit(); R.ro = new ResizeObserver(fit); R.ro.observe(box);
-  Object.assign(st, {y: calm ? -.35 : -.35 - Math.PI * 4, x: .12, vy: 0, vx: 0}); R.intro = calm ? 0 : 1; const y0 = st.y; let t0 = performance.now(), pt = t0;
+  const tn = soft ? 2 : 4; Object.assign(st, {y: calm ? -.35 : -.35 - Math.PI * tn, x: .12, vy: 0, vx: 0}); R.intro = calm ? 0 : 1; const y0 = st.y; let t0 = performance.now(), pt = t0;
   const loop = n => {
     if (R.tk !== tk) return; R.raf = requestAnimationFrame(loop);
     const dt = Math.min(.05, (n - pt) / 1000); pt = n;
-    if (R.intro) { const k = Math.min(1, (n - t0) / 1700); st.y = y0 + Math.PI * 4 * (1 - Math.pow(1 - k, 3)); if (k >= 1) { R.intro = 0; st.vy = .5; } }
+    if (R.intro) { const k = Math.min(1, (n - t0) / (soft ? 1100 : 1700)); st.y = y0 + Math.PI * tn * (1 - Math.pow(1 - k, 3)); if (k >= 1) { R.intro = 0; st.vy = .5; } }
     else if (!R.drag) { const idle = calm ? 0 : .5; st.y += st.vy * dt; st.vy += (idle - st.vy) * Math.min(1, dt * 1.5); st.x += (.12 - st.x) * Math.min(1, dt * 2.2); }
     piv.rotation.set(st.x, st.y, 0); r.render(sc, cam);
   };

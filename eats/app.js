@@ -732,8 +732,8 @@ function counts(mode) {
 }
 async function renderConq() {
   if (!TH) { $("cKpi").innerHTML = `<div class="kpi"><span>กำลังโหลดแผนที่...</span></div>`; await loadGeo(); if (!TH) { $("cKpi").innerHTML = `<div class="kpi"><span>โหลดแผนที่ไม่ได้ ลองรีเฟรช</span></div>`; return; } }
-  const cp = counts("th"), cb = counts("bkk"), nP = Object.keys(cp).length, nB = Object.keys(cb).length, bs = badges(), got = bs.filter(x => x.got).length;
-  $("cKpi").innerHTML = [[nP, 77, "จังหวัดที่ไปแล้ว"], [nB, 50, "เขตในกรุงเทพฯ"], [got, bs.length, "เหรียญรางวัล"]].map(([a, b, l]) => `<div class="kpi"><b>${a}<small>/ ${b}</small></b><span>${l}</span><div class="bar"><i style="width:${a / b * 100}%"></i></div></div>`).join("");
+  const cp = counts("th"), cb = counts("bkk"), nP = Object.keys(cp).length, nB = Object.keys(cb).length, bs = badges(), got = bs.reduce((a, x) => a + x.lv, 0), all = bs.reduce((a, x) => a + x.need.length, 0);
+  $("cKpi").innerHTML = [[nP, 77, "จังหวัดที่ไปแล้ว"], [nB, 50, "เขตในกรุงเทพฯ"], [got, all, "เหรียญรางวัล"]].map(([a, b, l]) => `<div class="kpi"><b>${a}<small>/ ${b}</small></b><span>${l}</span><div class="bar"><i style="width:${a / b * 100}%"></i></div></div>`).join("");
   segSetEl($("cSeg"), cMode);
   $("cTitle").textContent = cMode === "th" ? "ทั้งประเทศ" : "กรุงเทพมหานคร";
   $("cLegend").innerHTML = CSCALE.map(s => `<span><i style="--c:${s[1]}"></i>${s[2]}</span>`).join("");
@@ -745,8 +745,12 @@ async function renderConq() {
     setTimeout(() => { cmap.invalidateSize(); drawCLayer(); }, 20);
   }
   drawCList();
-  $("bGrid").innerHTML = bs.sort((a, c) => c.got - a.got).map(x => `<button type="button" class="badge${x.got ? "" : " no"}" data-m="${esc(x.id)}"><img class="mimg" src="medals/${medalKey(x)}.webp?v=1" width="336" height="336" loading="lazy" alt=""><b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${x.got ? "" : `<div class="pb"><i style="width:${Math.min(1, x.n / x.need) * 100}%"></i></div><small>${Math.min(x.n, x.need)}/${x.need}</small>`}</button>`).join("");
-  $("bTitle").textContent = `เหรียญรางวัล ${got}/${bs.length}`;
+  $("bGrid").innerHTML = bs.map((x, i) => [x, i]).sort((a, c) => c[0].lv - a[0].lv || a[1] - c[1]).map(([x]) => {
+    const nx = x.need[x.lv] || 0;
+    if (x.one) return `<button type="button" class="badge${x.lv ? "" : " no"}" data-m="${x.id}"><img class="mimg" src="${mImg(x)}" width="336" height="336" loading="lazy" alt=""><b>${esc(x.name)}</b><small class="spc">เหรียญพิเศษ</small><small>${esc(x.desc())}</small></button>`;
+    return `<button type="button" class="badge${x.lv ? "" : " no"}" data-m="${esc(x.id)}"><img class="mimg" src="${mImg(x, Math.max(0, x.lv - 1))}" width="336" height="336" loading="lazy" alt=""><b>${esc(x.name)}</b><span class="lvs">${LV.map((v, i) => `<i class="l${i}${x.lv > i ? " on" : ""}"></i>`).join("")}</span><small>${x.lv ? `ขั้น${LV[x.lv - 1][0]}` : "ยังไม่ได้เหรียญ"}</small>${nx ? `<div class="pb"><i style="width:${Math.min(1, x.n / nx) * 100}%"></i></div><small>${x.n}/${nx} ${x.unit} → ${LV[x.lv][0]}</small>` : `<small>${x.n} ${x.unit} ครบทุกขั้นแล้ว</small>`}</button>`;
+  }).join("");
+  $("bTitle").textContent = `เหรียญรางวัล ${got}/${all}`;
 }
 function segSetEl(el, v) { for (const b of el.children) b.setAttribute("aria-pressed", b.dataset.v === v); }
 function styleC() { if (!cLayer) return; const c = counts(cMode); cLayer.setStyle(f => { const name = cMode === "th" ? f.properties.pro_th : f.properties.amp_th, n = c[name] || 0; return {fillColor: ccol(n), fillOpacity: 1, color: name === cSel ? "#2a1720" : "#fff", weight: name === cSel ? 2.5 : cMode === "th" ? .8 : 1.2}; }); }
@@ -780,26 +784,35 @@ $("cList").onclick = e => { const r = e.target.closest(".prow"); if (r) { cSel =
 $("cPicked").onclick = e => { if (e.target.id === "cBack") { cSel = ""; styleC(); drawCList(); return; } const c = e.target.closest("[data-id]"); if (c) detail(c.dataset.id); };
 
 /* ---------- เหรียญรางวัล ---------- */
-/* เหรียญ 3D ปั้นด้วย Blender: ภาพนิ่ง medals/*.webp, โมเดลหมุนได้ medals/*.glb */
-const medalKey = x => x.id.startsWith("t_") ? "f_" + foodKey({type: x.id.slice(2)}) : x.id;
-let m3 = null, mTurn = 0;
-async function openMedal(id) {
+/* เหรียญ 3D ปั้นด้วย Blender แต่ละหมวดมี 4 ขั้น: ภาพนิ่ง medals/<หมวด>_<ขั้น>.webp, ชิ้นส่วน 3D medals/p/*.glb */
+const LV = [["ทองแดง", "#c47a45", .27], ["เงิน", "#c9ced4", .2], ["ทอง", "#f2b84b", .19], ["แพลทินัม", "#e4eef6", .1]];
+const MCOL = {b: "#e5457a", d: "#2b74bd", p: "#c23030", go: "#0f7466", m: "#ff9fbd", f: "#2a1720", g: "#1c3f86", ph: "#4a3a42", lux: "#0d8f9e"};
+const FCOL = {"bakery":"#f6d9a8","bar":"#9adbd3","bubbletea":"#f3d7c0","burger":"#ffd36b","cafe":"#ead2bd","cake":"#ffd3df","chicken":"#ffe0a0","chinese":"#d8473f","curry":"#ffe3b0","dish":"#ffc2d4","hotpot":"#ffb59a","icecream":"#cfeaf7","jp":"#cfe9e2","korea":"#ffd9c9","noodle":"#ffcf9e","pizza":"#bfe3b4","salad":"#e6f3c4","steak":"#f4c9c2","thai":"#c8e6c9","beer":"#ffe6a6","bento":"#ffd9c9"};
+const mImg = (x, l) => x.one ? `medals/${x.k}.webp?v=2` : `medals/${x.k}_${l}.webp?v=2`;
+let m3 = null, mTurn = 0, mLv = 0;
+async function openMedal(id, l) {
   const x = badges().find(q => q.id === id); if (!x) return;
-  const k = medalKey(x), box = $("medBox"), my = ++mTurn;
-  $("medT").textContent = x.name; $("medD").textContent = x.desc;
-  $("medS").innerHTML = x.got ? `<span class="mok">ได้เหรียญนี้แล้ว</span>` : `<div class="pb"><i style="width:${Math.min(1, x.n / x.need) * 100}%"></i></div><small>อีก ${x.need - x.n} จะได้เหรียญนี้ (${x.n}/${x.need})</small>`;
-  $("medDlg").classList.toggle("no", !x.got); $("medHint").textContent = "กำลังโหลดเหรียญ 3D...";
-  box.innerHTML = `<img src="medals/${k}.webp?v=1" alt="${esc(x.name)}">`;
+  const again = l != null; if (!again) l = Math.max(0, x.lv - 1);
+  mLv = l;
+  const got = x.lv > l, need = x.need[l], box = $("medBox"), my = ++mTurn;
+  $("medDlg").dataset.m = id;
+  $("medT").textContent = x.name; $("medD").textContent = (x.one ? "" : `ขั้น${LV[l][0]} · `) + x.desc(need);
+  $("medLv").innerHTML = x.one ? "" : LV.map((v, i) => `<button type="button" data-l="${i}" class="${x.lv > i ? "" : "no"}" aria-pressed="${i === l}"><img src="${mImg(x, i)}" alt=""><b>${v[0]}</b><small>${x.need[i]} ${x.unit}</small></button>`).join("");
+  $("medS").innerHTML = got ? `<span class="mok">ได้เหรียญนี้แล้ว</span>` : `<div class="pb"><i style="width:${Math.min(1, x.n / need) * 100}%"></i></div><small>ตอนนี้ ${x.n} ${x.unit} อีก ${need - x.n} ${x.unit}จะได้${x.one ? "เหรียญ" : "ขั้น"}นี้</small>`;
+  $("medDlg").classList.toggle("no", !got); $("medHint").textContent = "กำลังโหลดเหรียญ 3D...";
+  if (m3) m3.stop();
+  box.innerHTML = `<img src="${mImg(x, l)}" alt="${esc(x.name)}">`;
   if (!$("medDlg").open) $("medDlg").showModal();
   try {
-    m3 = m3 || await import("./medals/medal3d.js?v=1");
+    m3 = m3 || await import("./medals/medal3d.js?v=2");
     if (my !== mTurn || !$("medDlg").open) return;
-    await m3.show(box, `medals/${k}.glb?v=1`, {locked: !x.got, calm});
+    await m3.show(box, x.one ? [`medals/${x.k}.glb?v=2`] : [`body${l}`, `c_${x.k}`, (x.k === "b" ? "N" : "n") + need].map(p => `medals/p/${p}.glb?v=2`), {locked: !got, calm, soft: again, metal: x.one ? null : LV[l][1], rough: LV[l][2], enamel: x.one ? null : x.k.startsWith("f_") ? FCOL[x.k.slice(2)] : MCOL[x.k]});
     if (my !== mTurn) return;
     box.querySelector("img")?.remove(); $("medHint").textContent = "ลากเพื่อหมุน แตะเพื่อปั่น";
-    if (x.got) burst(box);
+    if (got && !again) burst(box);
   } catch (e) { if (my === mTurn) $("medHint").textContent = "เครื่องนี้แสดง 3D ไม่ได้ ดูเป็นภาพแทน"; }
 }
+$("medLv").onclick = e => { const b = e.target.closest("[data-l]"); if (b && +b.dataset.l !== mLv) openMedal($("medDlg").dataset.m, +b.dataset.l); };
 $("bGrid").onclick = e => { const b = e.target.closest("[data-m]"); if (b) openMedal(b.dataset.m); };
 function badges() {
   const b = been(), rv = b.filter(i => i.revealed);
@@ -808,37 +821,33 @@ function badges() {
   const types = {}; b.forEach(i => { if (i.type) types[i.type] = (types[i.type] || 0) + 1; });
   const exact = rv.filter(i => ["feem", "new"].some(k => i.guess[k] && i.guess[k] === i[other(k)].stars)).length;
   const photos = items.reduce((a, i) => a + i.photos.length, 0);
+  const F = (id, name, unit, need, n, desc, k = id) => ({id, k, name, unit, need, n, desc, lv: need.filter(v => n >= v).length});
   const L2 = [
-    {id: "b1", ic: "pin", name: "ร้านแรกของเรา", desc: "ปักหมุดร้านแรก", n: b.length, need: 1},
-    {id: "b10", ic: "star", name: "ครบ 10 ร้าน", desc: "ไปด้วยกัน 10 ร้าน", n: b.length, need: 10},
-    {id: "b25", ic: "star", name: "ครบ 25 ร้าน", desc: "ไปด้วยกัน 25 ร้าน", n: b.length, need: 25},
-    {id: "b50", ic: "cup", name: "ครบ 50 ร้าน", desc: "ไปด้วยกัน 50 ร้าน", n: b.length, need: 50},
-    {id: "b100", ic: "cup", name: "ร้อยร้านร้อยความทรงจำ", desc: "ไปด้วยกัน 100 ร้าน", n: b.length, need: 100},
-    {id: "d5", ic: "pin", name: "นักสำรวจเมือง", desc: "ไปครบ 5 เขตในกรุงเทพฯ", n: ks, need: 5},
-    {id: "d15", ic: "pin", name: "เจ้าถิ่นกรุงเทพฯ", desc: "ไปครบ 15 เขต", n: ks, need: 15},
-    {id: "d50", ic: "cup", name: "พิชิตครบ 50 เขต", desc: "ไปครบทุกเขตในกรุงเทพฯ", n: ks, need: 50},
-    {id: "p2", ic: "map", name: "ข้ามจังหวัด", desc: "ไปนอกกรุงเทพฯ ครั้งแรก", n: Math.max(0, pros - (vs.some(i => place(i).pro === "กรุงเทพมหานคร") ? 1 : 0)), need: 1},
-    {id: "p10", ic: "map", name: "ตะลุย 10 จังหวัด", desc: "ไปครบ 10 จังหวัด", n: pros, need: 10},
-    {id: "p77", ic: "cup", name: "พิชิตครบ 77 จังหวัด", desc: "ไปครบทุกจังหวัด", n: pros, need: 77},
-    {id: "go1", ic: "map", name: "ทริปแรกของเรา", desc: "ปักหมุดที่เที่ยวแรก", n: tn, need: 1},
-    {id: "go10", ic: "map", name: "นักเดินทาง", desc: "ไปเที่ยวด้วยกัน 10 ที่", n: tn, need: 10},
-    {id: "m3", ic: "heart", name: "ใจตรงกัน", desc: "ชอบตรงกัน 3 ร้าน", n: rv.filter(match).length, need: 3},
-    {id: "f3", ic: "bolt", name: "คู่กัดสายกิน", desc: "ให้ดาวห่างกัน 2 ดาวขึ้นไป 3 ร้าน", n: rv.filter(i => gap(i) >= 2).length, need: 3},
-    {id: "g3", ic: "eye", name: "ตาทิพย์", desc: "ทายดาวอีกคนถูกเป๊ะ 3 ครั้ง", n: exact, need: 3},
-    {id: "ph30", ic: "cam", name: "ช่างภาพประจำโต๊ะ", desc: "เก็บรูปครบ 30 รูป", n: photos, need: 30},
-    {id: "lux", ic: "gem", name: "มื้อพิเศษ", desc: "ไปร้านราคา ฿฿฿฿ ครั้งแรก", n: b.filter(i => i.price === 4).length, need: 1}
+    F("b", "นักกินตัวยง", "ร้าน", [10, 25, 50, 100], b.length, v => `ไปกินด้วยกันครบ ${v} ร้าน`),
+    F("p", "พิชิตประเทศไทย", "จังหวัด", [5, 15, 40, 77], pros, v => v === 77 ? "ไปครบทั้ง 77 จังหวัด" : `ไปครบ ${v} จังหวัด`),
+    F("d", "เจ้าถิ่นกรุงเทพฯ", "เขต", [5, 15, 30, 50], ks, v => v === 50 ? "ไปครบทั้ง 50 เขต" : `ไปครบ ${v} เขต`),
+    F("go", "นักเดินทาง", "ที่", [5, 20, 50, 100], tn, v => `ไปเที่ยวด้วยกันครบ ${v} ที่`),
+    F("m", "ใจตรงกัน", "ร้าน", [3, 10, 30, 60], rv.filter(match).length, v => `ชอบตรงกัน ${v} ร้าน`),
+    F("g", "ตาทิพย์", "ครั้ง", [3, 10, 25, 50], exact, v => `ทายดาวอีกคนถูกเป๊ะ ${v} ครั้ง`),
+    F("f", "คู่กัดสายกิน", "ร้าน", [3, 10, 20, 40], rv.filter(i => gap(i) >= 2).length, v => `ให้ดาวห่างกัน 2 ดาวขึ้นไป ${v} ร้าน`),
+    F("ph", "ช่างภาพประจำโต๊ะ", "รูป", [30, 100, 300, 1000], photos, v => `เก็บรูปครบ ${v} รูป`),
+    F("lux", "มื้อพิเศษ", "ร้าน", [1, 5, 15, 30], b.filter(i => i.price === 4).length, v => `ไปร้านราคา ฿฿฿฿ ครบ ${v} ร้าน`)
   ];
-  for (const [t, n] of Object.entries(types)) L2.push({id: "t_" + t, ic: "star", name: "สาย" + t, desc: `ไป${t}ครบ 5 ร้าน`, n, need: 5});
-  return L2.map(x => ({...x, got: x.n >= x.need}));
+  for (const [t, n] of Object.entries(types).sort((a, c) => c[1] - a[1])) L2.push(F("t_" + t, "สาย" + t, "ร้าน", [5, 20, 50, 100], n, v => `ไปร้าน${t}ครบ ${v} ร้าน`, "f_" + foodKey({type: t})));
+  const one = (id, name, unit, n, d) => L2.push({...F(id, name, unit, [1], n, () => d), one: true});
+  one("b1", "ร้านแรกของเรา", "ร้าน", b.length, "ปักหมุดร้านแรกด้วยกัน");
+  one("p2", "ข้ามจังหวัด", "จังหวัด", Math.max(0, pros - (vs.some(i => place(i).pro === "กรุงเทพมหานคร") ? 1 : 0)), "ไปนอกกรุงเทพฯ ครั้งแรก");
+  one("go1", "ทริปแรกของเรา", "ที่", tn, "ปักหมุดที่เที่ยวแรก");
+  return L2;
 }
 function checkBadges() {
   if (!loaded || !TH) return;
-  const got = badges().filter(x => x.got);
-  const prev = store("eats_badges");
-  store("eats_badges", got.map(x => x.id));
+  const got = badges().flatMap(x => x.one ? (x.lv ? [{id: x.id + ":0", t: x.name}] : []) : LV.slice(0, x.lv).map((v, i) => ({id: `${x.id}:${i}`, t: `${x.name} ขั้น${v[0]}`})));
+  const prev = store("eats_badges4");
+  store("eats_badges4", got.map(x => x.id));
   if (!prev) return;
   const fresh = got.filter(x => !prev.includes(x.id));
-  if (fresh.length) setTimeout(() => { toast(`ปลดล็อกเหรียญ: ${fresh.map(x => x.name).join(", ")}`); burst($("toast")); }, 900);
+  if (fresh.length) setTimeout(() => { toast(`ปลดล็อกเหรียญ: ${fresh.map(x => x.t).join(", ")}`); burst($("toast")); }, 900);
 }
 
 /* ---------- ศึกร้านโปรด ---------- */

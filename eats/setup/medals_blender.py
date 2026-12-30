@@ -204,12 +204,69 @@ def render(o,path,rot=(-14,-20,0),px=420,spp=48):
     sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'; sc.render.filepath=os.path.abspath(path); bpy.ops.render.render(write_still=True); o.rotation_euler=(0,0,0)
 def glb(o,path):
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.export_scene.gltf(filepath=os.path.abspath(path),use_selection=True,export_yup=False,export_apply=True,export_image_format='AUTO')
+# ================= ชุด 4 ขั้น: ประกอบจากตัวเหรียญ + ลายกลาง + ตัวเลข
+TIER=[('#c47a45',.27,'round'),('#c9ced4',.2,'round'),('#f2b84b',.19,'scallop'),('#e4eef6',.1,'sun')]
+FAM={'b':'#e5457a','d':'#2b74bd','p':'#c23030','go':'#0f7466','m':'#ff9fbd','f':'#2a1720','g':'#1c3f86','ph':'#4a3a42','lux':'#0d8f9e'}
+CEN={'d':('d15',.74,.15),'p':('p77',.76,.13),'go':('go10',.8,.13),'m':('m3',.8,.13),'f':('f3',.76,.14),'g':('g3',.8,.13),'ph':('ph30',.8,.13),'lux':('lux',.76,.14)}
+NEED={'b':(10,25,50,100),'d':(5,15,30,50),'p':(5,15,40,77),'go':(5,20,50,100),'m':(3,10,30,60),'f':(3,10,20,40),'g':(3,10,25,50),'ph':(30,100,300,1000),'lux':(1,5,15,30)}
+FNEED=(5,20,50,100)
+def reset(): bpy.ops.wm.read_factory_settings(use_empty=True)
+def join(name):
+    obs=[o for o in bpy.context.scene.objects if o.type=='MESH' and not o.get('done')]; bpy.ops.object.select_all(action='DESELECT')
+    for o in obs:
+        o.select_set(True)
+        if 'keep' not in o: [o.data.uv_layers.remove(l) for l in list(o.data.uv_layers)]
+    bpy.context.view_layer.objects.active=next((o for o in obs if 'keep' in o),obs[0])
+    if len(obs)>1: bpy.ops.object.join()
+    o=bpy.context.object; o.name=name; bpy.ops.object.transform_apply(); o['done']=1; return o
+def gems(G,M):
+    V=[];F=[];K=8
+    for i in range(8):
+        a=2*math.pi*(i+0)/8; cx,cy=.9*math.sin(a),.9*math.cos(a); b=len(V)
+        for r,z in ((.068,.150),(.068,.168),(.04,.202)):
+            for k in range(K): V.append((cx+r*math.cos((k+.5)*2*math.pi/K),cy+r*math.sin((k+.5)*2*math.pi/K),z))
+        for q in range(2):
+            for k in range(K): F.append((b+q*K+k,b+q*K+(k+1)%K,b+(q+1)*K+(k+1)%K,b+(q+1)*K+k))
+        F.append(tuple(b+2*K+k for k in range(K)))
+        relief('set',C(12,12,1.5).difference(C(12,12,1.08)),.12,.06,M,.01,False,1/16.5,12-cx*16.5,12+cy*16.5)
+    add('gem',V,F,[G],None,5)
+def tbody(l,en):
+    c,r,sh=TIER[l]; M=mat('metal',c,1,r); E=mat('enamel',en,0,.28,1); body(sh,M,E,True); beads(56,.745,.05,.0145,M); back(M)
+    if l==3: gems(mat('gem','#6fd6ee',.15,.03,1),M)
+    return M,join('body')
+def center(f,M):
+    global IC
+    IC=IC or icons()
+    if f=='b': laurel(M,.045); relief('st',star(12,3.3,2.2,.95),.045,.09,M,.012); return join('center')
+    if f.startswith('f_'): food(f[2:],M); k,dy=.76,.16
+    else:
+        i,k,dy=CEN[f]
+        for lay in IC[i]: relief('i',lay[0],.045,lay[1],M,.024 if i not in('p77','lux','d15') else .014,False,1/(19. if i!='p77' else 17.5))
+    o=join('center')
+    for v in o.data.vertices: v.co.x*=k; v.co.y=v.co.y*k+dy
+    return o
+def number(n,big,M):
+    t=str(n)
+    if big: text(t,.86 if len(t)<3 else .64,0,-.03,.045,.13,M)
+    else:
+        w=(3.6,4.6,5.9,7.3)[len(t)-1]; y=12+.73*16.5; pl=box(12-w+1.6,y-1.1,12+w-1.6,y+1.1).buffer(1.7)
+        relief('pl',pl,.05,.135,M,.022,False,1/16.5); relief('ins',pl.buffer(-.62),.17,.022,mat('plate','#33202a',0,.3,1),.006,False,1/16.5)
+        text(t,.31,0,-.73,.185,.05,M,.009)
+    return join('num')
+def needs(f): return FNEED if f.startswith('f_') else NEED[f]
+def main2(mode,fs):
+    if mode=='parts':
+        for l in range(4): reset(); M,o=tbody(l,'#ffffff'); glb(o,f'parts/body{l}.glb')
+        for f in fs: reset(); glb(center(f,mat('metal','#ffffff',1,.2)),f'parts/c_{f}.glb')
+        for n in sorted({x for f in fs if f!='b' for x in needs(f)}): reset(); glb(number(n,False,mat('metal','#ffffff',1,.2)),f'parts/n{n}.glb')
+        for n in NEED['b']: reset(); glb(number(n,True,mat('metal','#ffffff',1,.2)),f'parts/N{n}.glb')
+        return
+    for f in fs:
+        for l in ([int(x) for x in mode[1:]] or range(4)):
+            t=time.time(); reset(); M,_=tbody(l,FCOL[f[2:]] if f.startswith('f_') else FAM[f]); center(f,M); number(needs(f)[l],f=='b',M)
+            for o in bpy.context.scene.objects: o['done']=0
+            for o in bpy.context.scene.objects:
+                if o.name.startswith('center') and f.startswith('f_'): o['keep']=1
+            o=join('medal'); render(o,f'out4/{f}_{l}.png',px=400,spp=32); print('##',f,l,round(time.time()-t,1),flush=True)
 if __name__=='__main__':
-    ids=sys.argv[2:]; mode=sys.argv[1]
-    for i in ids:
-        t=time.time(); o=make(i); n=len(o.data.vertices)
-        if 'g' in mode: glb(o,f'glb/{i}.glb')
-        if 'r' in mode: render(o,f'out/{i}.png')
-        if 't' in mode: render(o,f'out/{i}_t.png',px=300,spp=20)
-        if 'b' in mode: render(o,f'out/{i}_b.png',(0,200,0),300,20)
-        print('##',i,n,round(time.time()-t,1),flush=True)
+    os.makedirs('parts',exist_ok=True); os.makedirs('out4',exist_ok=True); main2(sys.argv[1],sys.argv[2:])

@@ -394,7 +394,7 @@ body.sheet-full .fab{opacity:0;pointer-events:none}
     </div>
   </div>
   <div class="h3" id="bTitle">เหรียญรางวัล</div>
-  <p class="hint" style="margin:-4px 0 12px">แตะเหรียญเพื่อหยิบขึ้นมาหมุนดู</p>
+  <p class="hint" style="margin:-4px 0 12px">แต่ละเหรียญมี 4 ขั้น ทองแดง เงิน ทอง แพลทินัม แตะเพื่อหยิบขึ้นมาหมุนดู</p>
   <div class="bgrid" id="bGrid"></div>
   <p class="credit">ขอบเขตจังหวัดและเขต: <a href="https://github.com/chingchai/OpenGISData-Thailand" target="_blank" rel="noopener">OpenGISData-Thailand</a> (CC BY 4.0)</p>
 </div></section>
@@ -739,13 +739,25 @@ dialog[open]{animation:up .22s ease}
 #medBox img{position:absolute;inset:12%;width:76%;height:76%;object-fit:contain}
 #medDlg.no #medBox img{filter:grayscale(1) contrast(.7);opacity:.6}
 #medDlg .x{position:absolute;right:12px;top:12px;z-index:3}
-#medHint{position:relative;margin:-34px 0 14px;font-size:13px;color:var(--muted);pointer-events:none}
+#medHint{position:relative;margin:-30px 0 0;padding-bottom:10px;font-size:13px;color:var(--muted);pointer-events:none}
+.medlv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:12px 14px}
+.medlv:empty{padding:6px}
+.badge .spc{color:var(--pink-d);font-weight:600;margin-top:6px}
+.medlv button{border-radius:14px;padding:6px 2px 8px;border:2px solid transparent;background:var(--bg);color:inherit;display:grid;justify-items:center;gap:0}
+.medlv button[aria-pressed=true]{border-color:var(--pink);background:#fff}
+.medlv img{width:52px;height:52px}.medlv b{font:600 13px/1.4 var(--f-d)}.medlv small{font-size:11.5px;color:var(--muted)}
+.medlv .no img{filter:grayscale(1) contrast(.7) brightness(1.1);opacity:.5}
+.lvs{display:flex;gap:5px;justify-content:center;margin:6px 0 2px}
+.lvs i{width:11px;height:11px;border-radius:50%;background:#efe5e9;box-shadow:inset 0 0 0 1px #e2d3d9}
+.lvs i.on{box-shadow:inset 0 0 0 1px #0002,inset 2px 2px 3px #fff9}
+.lvs .l0.on{background:#c47a45}.lvs .l1.on{background:#b9c0c8}.lvs .l2.on{background:#f0b13c}.lvs .l3.on{background:linear-gradient(135deg,#eaf6fb,#7fd3ea)}
+#medBox{max-height:44vh}
 .medtx{padding:4px 20px 24px}.medtx h2{font-size:24px}.medtx p{margin:4px 0 12px;color:var(--muted)}
 .mok{display:inline-block;background:var(--pink-soft);color:var(--pink-d);border-radius:999px;padding:6px 16px;font:600 14px var(--f-d)}
 #medS .pb{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 auto 8px;max-width:240px}#medS .pb i{display:block;height:100%;background:var(--pink)}
 #medS small{color:var(--muted)}
 </style>
-<dialog id="medDlg" aria-labelledby="medT"><button class="x" data-close aria-label="ปิด">×</button><div id="medBox"></div><p id="medHint" role="status"></p><div class="medtx"><h2 id="medT"></h2><p id="medD"></p><div id="medS"></div></div></dialog>
+<dialog id="medDlg" aria-labelledby="medT"><button class="x" data-close aria-label="ปิด">×</button><div id="medBox"></div><p id="medHint" role="status"></p><div class="medlv" id="medLv" role="group" aria-label="เลือกขั้น"></div><div class="medtx"><h2 id="medT"></h2><p id="medD"></p><div id="medS"></div></div></dialog>
 <dialog id="spinDlg" class="sm" aria-label="สุ่มร้าน">
   <div class="slot">
     <div class="k" id="slotK">วันนี้ไปกินที่...</div>
@@ -808,6 +820,6 @@ dialog[open]{animation:up .22s ease}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
-<script src="app.js?v=202612300635"></script>
+<script src="app.js?v=202612300746"></script>
 </body>
 </html>
