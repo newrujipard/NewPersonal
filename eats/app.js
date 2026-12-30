@@ -745,7 +745,7 @@ async function renderConq() {
     setTimeout(() => { cmap.invalidateSize(); drawCLayer(); }, 20);
   }
   drawCList();
-  $("bGrid").innerHTML = bs.sort((a, c) => c.got - a.got).map(x => `<div class="badge${x.got ? "" : " no"}"><div class="md">${MD[x.ic]}</div><b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${x.got ? "" : `<div class="pb"><i style="width:${Math.min(1, x.n / x.need) * 100}%"></i></div><small>${Math.min(x.n, x.need)}/${x.need}</small>`}</div>`).join("");
+  $("bGrid").innerHTML = bs.sort((a, c) => c.got - a.got).map(x => `<button type="button" class="badge${x.got ? "" : " no"}" data-m="${esc(x.id)}"><img class="mimg" src="medals/${medalKey(x)}.webp?v=1" width="336" height="336" loading="lazy" alt=""><b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${x.got ? "" : `<div class="pb"><i style="width:${Math.min(1, x.n / x.need) * 100}%"></i></div><small>${Math.min(x.n, x.need)}/${x.need}</small>`}</button>`).join("");
   $("bTitle").textContent = `เหรียญรางวัล ${got}/${bs.length}`;
 }
 function segSetEl(el, v) { for (const b of el.children) b.setAttribute("aria-pressed", b.dataset.v === v); }
@@ -780,16 +780,27 @@ $("cList").onclick = e => { const r = e.target.closest(".prow"); if (r) { cSel =
 $("cPicked").onclick = e => { if (e.target.id === "cBack") { cSel = ""; styleC(); drawCList(); return; } const c = e.target.closest("[data-id]"); if (c) detail(c.dataset.id); };
 
 /* ---------- เหรียญรางวัล ---------- */
-const MD = {
-  star: I('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', 1),
-  pin: PINSVG, heart: HEART,
-  bolt: I('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', 1),
-  eye: I('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
-  cam: I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
-  gem: I('<path d="M6 3h12l4 6-10 12L2 9z"/>', 1),
-  map: I('<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/>', 1),
-  cup: I('<path d="M4 7h13v6a6 6 0 0 1-12 0zm13 1h2a2.5 2.5 0 0 1 0 5h-2v-1.6h2a.9.9 0 0 0 0-1.8h-2zM5 20h12v1.6H5z"/>', 1)
-};
+/* เหรียญ 3D ปั้นด้วย Blender: ภาพนิ่ง medals/*.webp, โมเดลหมุนได้ medals/*.glb */
+const medalKey = x => x.id.startsWith("t_") ? "f_" + foodKey({type: x.id.slice(2)}) : x.id;
+let m3 = null, mTurn = 0;
+async function openMedal(id) {
+  const x = badges().find(q => q.id === id); if (!x) return;
+  const k = medalKey(x), box = $("medBox"), my = ++mTurn;
+  $("medT").textContent = x.name; $("medD").textContent = x.desc;
+  $("medS").innerHTML = x.got ? `<span class="mok">ได้เหรียญนี้แล้ว</span>` : `<div class="pb"><i style="width:${Math.min(1, x.n / x.need) * 100}%"></i></div><small>อีก ${x.need - x.n} จะได้เหรียญนี้ (${x.n}/${x.need})</small>`;
+  $("medDlg").classList.toggle("no", !x.got); $("medHint").textContent = "กำลังโหลดเหรียญ 3D...";
+  box.innerHTML = `<img src="medals/${k}.webp?v=1" alt="${esc(x.name)}">`;
+  if (!$("medDlg").open) $("medDlg").showModal();
+  try {
+    m3 = m3 || await import("./medals/medal3d.js?v=1");
+    if (my !== mTurn || !$("medDlg").open) return;
+    await m3.show(box, `medals/${k}.glb?v=1`, {locked: !x.got, calm});
+    if (my !== mTurn) return;
+    box.querySelector("img")?.remove(); $("medHint").textContent = "ลากเพื่อหมุน แตะเพื่อปั่น";
+    if (x.got) burst(box);
+  } catch (e) { if (my === mTurn) $("medHint").textContent = "เครื่องนี้แสดง 3D ไม่ได้ ดูเป็นภาพแทน"; }
+}
+$("bGrid").onclick = e => { const b = e.target.closest("[data-m]"); if (b) openMedal(b.dataset.m); };
 function badges() {
   const b = been(), rv = b.filter(i => i.revealed);
   const vs = visited(), tn = trips().length;
@@ -1238,7 +1249,7 @@ $("tourStop").onclick = stopTour;
 $("fitBtn").onclick = () => { select(null); fit(); };
 document.querySelectorAll("dialog").forEach(d => {
   d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
-  d.addEventListener("close", () => { if (d.id === "dlg") openId = null; if (d.id === "spinDlg") clearTimeout(slotT); });
+  d.addEventListener("close", () => { if (d.id === "dlg") openId = null; if (d.id === "spinDlg") clearTimeout(slotT); if (d.id === "medDlg") { mTurn++; if (m3) m3.stop(); $("medBox").innerHTML = ""; } });
 });
 document.addEventListener("error", e => { const t = e.target; if (t.tagName === "IMG" && t.dataset.fb) { const id = t.dataset.fb; t.dataset.fb = ""; t.src = `https://drive.google.com/thumbnail?id=${id}&sz=w${t.dataset.w}`; } }, true);
 const ro = new ResizeObserver(() => { if (map) map.invalidateSize(); });

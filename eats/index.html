@@ -364,15 +364,16 @@ body.sheet-full .fab{opacity:0;pointer-events:none}
 .picked-list .th{width:56px;height:56px}
 .h3{font:700 20px var(--f-d);margin:30px 0 4px}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
-.badge{border:1px solid var(--line);border-radius:16px;padding:16px 12px;text-align:center;background:#fff}
-.badge .md{width:58px;height:58px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffd2e0,#e5457a);color:#fff;box-shadow:0 0 0 4px #fff,0 0 0 6px var(--pink-mid)}
-.badge .md svg{width:28px;height:28px}
+.badge{border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;align-items:center;padding:12px 10px 14px;text-align:center;background:#fff;width:100%;color:inherit;transition:transform .18s,box-shadow .18s}
+.badge:active{transform:scale(.97)}
+@media(hover:hover){.badge:hover{transform:translateY(-2px);box-shadow:var(--sh)}.badge:hover .mimg{transform:rotate(-6deg) scale(1.05)}}
+.badge .mimg{display:block;width:min(128px,100%);height:auto;aspect-ratio:1;margin:0 auto 6px;transition:transform .25s}
+.badge.no .mimg{filter:grayscale(1) brightness(1.12) contrast(.7);opacity:.5}
 .badge b{display:block;font:600 14.5px/1.25 var(--f-d)}
 .badge small{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:3px}
 .badge.no{background:var(--bg)}
-.badge.no .md{background:#eee3e7;box-shadow:0 0 0 4px var(--bg),0 0 0 6px var(--line);color:#c7b3bb}
 .badge.no b{color:#a8909a}
-.badge .pb{height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
+.badge .pb{align-self:stretch;height:4px;border-radius:2px;background:var(--line);margin-top:8px;overflow:hidden}
 .badge .pb i{display:block;height:100%;background:var(--pink-mid)}
 .credit{font-size:12px;color:var(--muted);margin-top:24px}
 .credit a{color:inherit}
@@ -393,6 +394,7 @@ body.sheet-full .fab{opacity:0;pointer-events:none}
     </div>
   </div>
   <div class="h3" id="bTitle">เหรียญรางวัล</div>
+  <p class="hint" style="margin:-4px 0 12px">แตะเหรียญเพื่อหยิบขึ้นมาหมุนดู</p>
   <div class="bgrid" id="bGrid"></div>
   <p class="credit">ขอบเขตจังหวัดและเขต: <a href="https://github.com/chingchai/OpenGISData-Thailand" target="_blank" rel="noopener">OpenGISData-Thailand</a> (CC BY 4.0)</p>
 </div></section>
@@ -728,6 +730,22 @@ dialog[open]{animation:up .22s ease}
 <dialog id="revDlg" class="sm" aria-labelledby="revName"><div class="rev"><div class="k">เปิดดาวพร้อมกัน</div><h2 id="revName"></h2>
   <div class="flip2"><div class="fc" id="fc_feem"><div class="in"><div class="bk">ฟีม</div><div class="fr"></div></div></div><div class="fc" id="fc_new"><div class="in"><div class="bk">นิว</div><div class="fr"></div></div></div></div>
   <div id="revMsg" aria-live="polite"></div><div class="acts" style="justify-content:center;border:0"><button class="btn" data-close>เยี่ยมเลย</button></div></div></dialog>
+<style>
+#medDlg{width:min(420px,calc(100% - 24px));text-align:center;overflow:hidden}
+#medBox{position:relative;width:100%;aspect-ratio:1;max-height:62vh;background:radial-gradient(circle at 50% 45%,#fff 0,#fdeaf0 62%,#f9dbe5)}
+#medDlg.no #medBox{background:radial-gradient(circle at 50% 45%,#fff 0,#f4eef1 62%,#e9dfe4)}
+#medBox canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;cursor:grab}
+#medBox canvas:active{cursor:grabbing}
+#medBox img{position:absolute;inset:12%;width:76%;height:76%;object-fit:contain}
+#medDlg.no #medBox img{filter:grayscale(1) contrast(.7);opacity:.6}
+#medDlg .x{position:absolute;right:12px;top:12px;z-index:3}
+#medHint{position:relative;margin:-34px 0 14px;font-size:13px;color:var(--muted);pointer-events:none}
+.medtx{padding:4px 20px 24px}.medtx h2{font-size:24px}.medtx p{margin:4px 0 12px;color:var(--muted)}
+.mok{display:inline-block;background:var(--pink-soft);color:var(--pink-d);border-radius:999px;padding:6px 16px;font:600 14px var(--f-d)}
+#medS .pb{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 auto 8px;max-width:240px}#medS .pb i{display:block;height:100%;background:var(--pink)}
+#medS small{color:var(--muted)}
+</style>
+<dialog id="medDlg" aria-labelledby="medT"><button class="x" data-close aria-label="ปิด">×</button><div id="medBox"></div><p id="medHint" role="status"></p><div class="medtx"><h2 id="medT"></h2><p id="medD"></p><div id="medS"></div></div></dialog>
 <dialog id="spinDlg" class="sm" aria-label="สุ่มร้าน">
   <div class="slot">
     <div class="k" id="slotK">วันนี้ไปกินที่...</div>
@@ -790,6 +808,6 @@ dialog[open]{animation:up .22s ease}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
-<script src="app.js?v=202612260949"></script>
+<script src="app.js?v=202612300635"></script>
 </body>
 </html>
